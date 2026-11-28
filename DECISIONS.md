@@ -110,6 +110,10 @@ PDFs are processed in memory, so the service creates no temporary files.
   threshold exists in `Settings` with a default of 0.
 - **Every page is processed, including page 0**, and `page_number` is 0-based.
 - **Each Tesseract call has a timeout**, because it runs as a separate process.
+  A timeout or a Tesseract error becomes `OcrFailedError` naming the page
+  (500: the failure is ours and a retry would fail the same way).
+- **The installation is checked at startup:** the Tesseract binary and every
+  configured language must be present, or the service does not start.
 
 ## 5. Coordinates
 
@@ -248,6 +252,7 @@ This is the core of the service: a name without a location is not auditable.
 |---|---|---|
 | Empty, non-PDF, corrupt or encrypted upload | `InvalidDocumentError` | 400 |
 | File, page count or page size over the limit | `DocumentTooLargeError` | 413 |
+| Tesseract fails or times out on a page | `OcrFailedError` | 500, naming the page |
 | Malformed `names` or question | pydantic validation | 422 |
 | Vector store failure | `VectorStoreError` | 503 |
 | LLM unavailable after retries, or not configured | `LlmUnavailableError` | 503 |
@@ -257,7 +262,8 @@ This is the core of the service: a name without a location is not auditable.
   about HTTP; a single module (`app/api/error_handlers.py`) maps them to
   responses with FastAPI's error shape, `{"detail": "..."}`. No exception is
   silently swallowed. An unexpected error's message is never sent to the
-  client; its traceback is logged.
+  client; its traceback is logged. Domain errors that map to 5xx are logged
+  at error level with their cause.
 - **Logs are JSON lines** from the standard `logging` module with a small
   formatter, so no extra dependency. A middleware assigns a request id
   (returned as `X-Request-ID`) and every line carries it, plus endpoint,

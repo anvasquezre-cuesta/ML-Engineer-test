@@ -19,6 +19,7 @@ from app.domain.errors import (
     DocumentTooLargeError,
     InvalidDocumentError,
     LlmUnavailableError,
+    OcrFailedError,
     VectorStoreError,
 )
 from app.logging_config import REQUEST_ID_HEADER
@@ -28,6 +29,8 @@ logger = logging.getLogger(__name__)
 STATUS_CODE_BY_ERROR: dict[type[DocumentIntelligenceError], int] = {
     InvalidDocumentError: status.HTTP_400_BAD_REQUEST,
     DocumentTooLargeError: status.HTTP_413_CONTENT_TOO_LARGE,
+    # Our failure, not the client's, and not transient (a retry fails the same way).
+    OcrFailedError: status.HTTP_500_INTERNAL_SERVER_ERROR,
     VectorStoreError: status.HTTP_503_SERVICE_UNAVAILABLE,
     LlmUnavailableError: status.HTTP_503_SERVICE_UNAVAILABLE,
 }
@@ -50,10 +53,12 @@ def status_code_for(error: DocumentIntelligenceError) -> int:
 async def handle_domain_error(request: Request, error: DocumentIntelligenceError) -> JSONResponse:
     """Turn a domain exception into a response with its status code and message."""
     status_code = status_code_for(error)
-    logger.warning(
-        "request rejected",
-        extra={"error_type": type(error).__name__, "status_code": status_code},
-    )
+    log_fields = {"error_type": type(error).__name__, "status_code": status_code}
+    if status_code >= status.HTTP_500_INTERNAL_SERVER_ERROR:
+        # A server-side failure needs its cause (the chained exception) in the logs.
+        logger.error("request could not be completed", extra=log_fields, exc_info=error)
+    else:
+        logger.warning("request rejected", extra=log_fields)
     return JSONResponse(status_code=status_code, content={"detail": str(error)})
 
 

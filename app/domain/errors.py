@@ -20,6 +20,10 @@ class DocumentTooLargeError(DocumentIntelligenceError):
     """The file size, page count or page size is over the configured limit."""
 
 
+class OcrFailedError(DocumentIntelligenceError):
+    """The OCR engine failed or did not finish in time on a page."""
+
+
 class VectorStoreError(DocumentIntelligenceError):
     """The vector store could not read or write."""
 

@@ -14,6 +14,54 @@ from PIL import Image
 
 
 @dataclass(frozen=True)
+class Box:
+    """An axis-aligned rectangle; its unit is given by the field holding it.
+
+    Attributes:
+        x: distance from the left edge of the page to the left of the box.
+        y: distance from the top edge of the page to the top of the box.
+        width: horizontal size of the box.
+        height: vertical size of the box.
+    """
+
+    x: float
+    y: float
+    width: float
+    height: float
+
+
+@dataclass(frozen=True)
+class LineId:
+    """Identifies the text line a word belongs to, as numbered by Tesseract.
+
+    Two words are on the same line exactly when their ``LineId`` values are
+    equal. Line numbers restart in every paragraph, and paragraph numbers in
+    every block, so all three numbers are needed.
+    """
+
+    block: int
+    paragraph: int
+    line: int
+
+
+@dataclass(frozen=True)
+class OcrWord:
+    """One word recognised in a page image, with its box in pixels.
+
+    Attributes:
+        text: the word, without surrounding whitespace.
+        confidence: Tesseract's confidence, from 0 to 100.
+        box_px: the word's box in image pixels.
+        line_id: the line the word belongs to.
+    """
+
+    text: str
+    confidence: float
+    box_px: Box
+    line_id: LineId
+
+
+@dataclass(frozen=True)
 class RenderedPage:
     """A PDF page rendered to a grayscale image, ready for OCR.
 

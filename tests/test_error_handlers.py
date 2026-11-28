@@ -10,6 +10,7 @@ from app.domain.errors import (
     DocumentTooLargeError,
     InvalidDocumentError,
     LlmUnavailableError,
+    OcrFailedError,
     VectorStoreError,
 )
 from app.logging_config import REQUEST_ID_HEADER
@@ -28,6 +29,7 @@ def add_route_raising(app: FastAPI, error: Exception) -> None:
     [
         (InvalidDocumentError("The file is not a PDF"), 400),
         (DocumentTooLargeError("The file is over the 20 MB limit"), 413),
+        (OcrFailedError("OCR failed on page 1"), 500),
         (VectorStoreError("The vector store is not reachable"), 503),
         (LlmUnavailableError("The LLM did not answer"), 503),
     ],
@@ -75,3 +77,28 @@ def test_unexpected_error_is_logged_with_its_traceback(
     assert len(failed) == 1
     assert failed[0].exc_info is not None
     assert failed[0].path == "/raise"
+
+
+def test_server_side_domain_error_is_logged_as_error_with_its_cause(
+    app: FastAPI, caplog: pytest.LogCaptureFixture
+) -> None:
+    add_route_raising(app, OcrFailedError("OCR failed on page 1"))
+
+    with TestClient(app) as client:
+        client.get("/raise")
+
+    [record] = [record for record in caplog.records if record.name == "app.api.error_handlers"]
+    assert record.levelname == "ERROR"
+    assert record.exc_info is not None
+
+
+def test_client_side_domain_error_is_logged_as_warning(
+    app: FastAPI, caplog: pytest.LogCaptureFixture
+) -> None:
+    add_route_raising(app, InvalidDocumentError("The file is not a PDF"))
+
+    with TestClient(app) as client:
+        client.get("/raise")
+
+    [record] = [record for record in caplog.records if record.name == "app.api.error_handlers"]
+    assert record.levelname == "WARNING"
