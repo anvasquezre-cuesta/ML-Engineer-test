@@ -249,12 +249,18 @@ This is the core of the service: a name without a location is not auditable.
 | LLM unavailable after retries, or not configured | `LlmUnavailableError` | 503 |
 | Anything else | — | 500 with the request id; details only in logs |
 
-- Services raise domain exceptions and know nothing about HTTP; a single
-  module maps them to responses. No exception is silently swallowed.
+- Services raise domain exceptions (`app/domain/errors.py`) and know nothing
+  about HTTP; a single module (`app/api/error_handlers.py`) maps them to
+  responses with FastAPI's error shape, `{"detail": "..."}`. No exception is
+  silently swallowed. An unexpected error's message is never sent to the
+  client; its traceback is logged.
 - **Logs are JSON lines** from the standard `logging` module with a small
   formatter, so no extra dependency. A middleware assigns a request id
   (returned as `X-Request-ID`) and every line carries it, plus endpoint,
-  document id, page count, per-stage timings and counts.
+  document id, page count, per-stage timings and counts. A well-formed
+  incoming `X-Request-ID` (from a gateway, for example) is reused; anything
+  else is replaced, so callers cannot inject text into the logs. The id lives
+  in a `ContextVar`, which follows the request into the thread pool.
 - **Logs never contain document text or extracted names.** They are personal
   data.
 

@@ -1,0 +1,28 @@
+"""Domain exceptions raised by the services.
+
+Services raise these exceptions and know nothing about HTTP. The mapping to
+HTTP status codes lives in one place, ``app/api/error_handlers.py``.
+
+The message of each exception is shown to the API client, so it must explain
+the problem without including document text or internal details.
+"""
+
+
+class DocumentIntelligenceError(Exception):
+    """Base class for every error the service raises on purpose."""
+
+
+class InvalidDocumentError(DocumentIntelligenceError):
+    """The upload is empty, not a PDF, corrupt or encrypted."""
+
+
+class DocumentTooLargeError(DocumentIntelligenceError):
+    """The file size, page count or page size is over the configured limit."""
+
+
+class VectorStoreError(DocumentIntelligenceError):
+    """The vector store could not read or write."""
+
+
+class LlmUnavailableError(DocumentIntelligenceError):
+    """The LLM is not configured, or did not answer after the retries."""

@@ -45,8 +45,9 @@ Services also use pure functions with no I/O: `page_text`, `name_locator`,
 Routers validate input, call one service method and map the result. Services
 depend only on Protocols, so they are tested with fakes and any tool can be
 replaced by writing an adapter. Cross-cutting modules: `config.py` (all
-settings, `DOCINT_*` environment variables), `errors.py` (domain exceptions →
-HTTP), `logging_config.py` (JSON logs with a request id).
+settings, `DOCINT_*` environment variables), `domain/errors.py` (domain
+exceptions) with `api/error_handlers.py` (their HTTP status codes),
+`logging_config.py` (JSON logs with a request id).
 
 ## 3. Request flows
 
