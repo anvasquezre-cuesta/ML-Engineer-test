@@ -71,8 +71,8 @@ turns them into a reproducible benchmark that runs the service's own code.
 | Empty file | Byte count | 400 |
 | Too large | Upload read in chunks and stopped at the limit + 1 byte; never loads an arbitrarily large file | 413 |
 | Not a PDF | Content must start with `%PDF-`; extension and content type are ignored because the client controls them | 400 |
-| Corrupt or encrypted PDF | Opened with PyMuPDF from memory, forcing `filetype="pdf"` (otherwise PyMuPDF also opens images) | 400 |
-| Too many pages / page too large to render | Page count limit; pixel budget per page (size × DPI) so a crafted PDF cannot exhaust memory | 413 |
+| Corrupt or password-protected PDF, or no pages | Opened with PyMuPDF from memory, forcing `filetype="pdf"` (otherwise PyMuPDF also opens images); a page that fails to render is also rejected. A truncated file is often repaired by PyMuPDF and processed | 400 |
+| Too many pages / page too large to render | Page count limit; pixel budget per page (size × DPI), checked for every page before any is rendered, so a crafted PDF cannot exhaust memory and no OCR work is wasted | 413 |
 | `names` malformed | Parsed as JSON and validated as `list[NamePair]`; names are stripped, so blank names are rejected | 422 |
 | `names` missing | Optional; no names means `fuzzy_matches: []` | — |
 | Question length | Contract enforces 1–2000 characters; blank questions rejected | 422 |
@@ -90,7 +90,7 @@ PDFs are processed in memory, so the service creates no temporary files.
     poor scans and photos but heavier and slower on CPU; OCR-free document
     models (Donut, Nougat) give no word boxes; vision-language models and
     cloud OCR are covered in `DESIGN.md` §6.
-- **Pages are rendered with PyMuPDF at 200 DPI.**
+- **Pages are rendered with PyMuPDF at 200 DPI, in grayscale.**
 
   | DPI (measured) | OCR s/page | Mean confidence | Text vs 300 DPI |
   |---|---|---|---|
@@ -101,6 +101,10 @@ PDFs are processed in memory, so the service creates no temporary files.
 
   The samples are scanned at 150 DPI, so rendering higher only interpolates.
   200 keeps a margin for real documents with small print at a modest cost.
+
+  *Measured,* grayscale vs RGB at 200 DPI: identical words and boxes on all
+  five pages, a third of the memory (3.7 MB vs 11.2 MB per page) and about
+  18 % faster OCR. Tesseract converts to grayscale internally anyway.
 - **No confidence filter by default.** *Measured:* correct words can score low
   (`'Atlas'` 36, `NeurIPS` 58); dropping them would corrupt the text. The
   threshold exists in `Settings` with a default of 0.

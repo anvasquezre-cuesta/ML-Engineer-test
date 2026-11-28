@@ -83,7 +83,7 @@ exceptions) with `api/error_handlers.py` (their HTTP status codes),
 ## 3. Request flows
 
 **Shared front (extract and ingest).** Validate the upload (size, `%PDF-`,
-opens as PDF, page and pixel limits) → render **every** page at 200 DPI →
+opens as PDF, page and pixel limits) → render **every** page at 200 DPI in grayscale →
 Tesseract returns words with pixel boxes and line ids → convert boxes to PDF
 points → build each page's text with a character → word map.
 
