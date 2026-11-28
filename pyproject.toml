@@ -60,4 +60,7 @@ select = ["E", "W", "F", "I", "B", "UP"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+markers = [
+    "e2e: slow end-to-end tests with the real OCR, NER and vector store (deselect with -m 'not e2e')",
+]
 asyncio_default_fixture_loop_scope = "function"

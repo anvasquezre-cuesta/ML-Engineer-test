@@ -1,0 +1,41 @@
+# Runs on every pull request and on pushes to main: lint, formatting and the
+# fast test suite. Slow end-to-end tests are marked `e2e` and excluded here.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      # The OCR adapter calls the Tesseract binary, which is not a Python package.
+      - name: Install Tesseract
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng
+
+      # uv reads the Python version from .python-version and installs it.
+      # setup-uv publishes exact tags only (no floating "v10").
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          enable-cache: true
+
+      # --locked fails if uv.lock is out of date with pyproject.toml.
+      - name: Install dependencies
+        run: uv sync --locked --extra dev
+
+      - name: Lint
+        run: uv run ruff check .
+
+      - name: Check formatting
+        run: uv run ruff format --check .
+
+      - name: Fast tests
+        run: uv run pytest -m "not e2e"

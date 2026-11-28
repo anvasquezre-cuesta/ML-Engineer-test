@@ -7,8 +7,6 @@ threshold (default 90%). Scores in the response are 0..1.
 """
 
 
-def fuzzy_match_names(
-    extracted_names: list[str], query_names: list[dict]
-) -> list[dict]:
+def fuzzy_match_names(extracted_names: list[str], query_names: list[dict]) -> list[dict]:
     """Return matches as ``{"extracted_name", "matched_name", "score"}``."""
     raise NotImplementedError

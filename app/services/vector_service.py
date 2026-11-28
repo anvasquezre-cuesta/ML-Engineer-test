@@ -13,9 +13,7 @@ def init_collection() -> None:
     raise NotImplementedError
 
 
-def store_document_chunks(
-    chunks: list[str], metadata: list[dict] | None = None
-) -> None:
+def store_document_chunks(chunks: list[str], metadata: list[dict] | None = None) -> None:
     """Embed and store chunks with their metadata."""
     raise NotImplementedError
 
