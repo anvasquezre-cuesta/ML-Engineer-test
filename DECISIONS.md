@@ -1,12 +1,320 @@
 # Engineering decisions
 
 Notable engineering decisions and trade-offs, with the reasoning behind each.
+`DESIGN.md` shows how the pieces fit together; this file explains why each
+piece is the way it is.
+
+**About the measurements.** Values marked *measured* come from prototypes run
+on the three sample PDFs (5 pages, 689 words, 55 hand-labelled person-name
+occurrences) on a laptop CPU, without GPU. They are good enough to compare
+options, not to promise accuracy on real-world documents. The `eval/` folder
+turns them into a reproducible benchmark that runs the service's own code.
+
+---
+
+## 1. Architecture
+
+- **Three layers.** `app/api/` (thin HTTP routers), `app/services/`
+  (orchestration and pure logic), `app/adapters/` (one class per external
+  tool). Dependencies only point downwards.
+- **Services depend on Protocols, not libraries.** `app/domain/ports.py`
+  defines `OcrEngine`, `PersonNameRecognizer`, `Embedder`, `VectorStore` and
+  `LlmClient`. Swapping Tesseract, spaCy, Chroma or the LLM provider means
+  writing a new adapter, with no change to the services.
+- **One composition root.** `app/container.py` builds the adapters and
+  services once, during FastAPI's `lifespan`, and routers receive services
+  through `Depends`. Heavy models load once per process, not per request, and
+  tests replace dependencies with `app.dependency_overrides` instead of
+  patching globals.
+- **Internal types are separate from the API contract.** Plain dataclasses in
+  `app/domain/models.py` (OCR words, page text, boxes, chunks); the fixed
+  schemas in `app/models/schemas.py` are only used at the HTTP boundary.
+- **Routes are plain `def`, not `async def`.** OCR, NER and embeddings are
+  CPU-bound and blocking. FastAPI runs `def` routes in a thread pool, so the
+  event loop is never blocked; an `async def` route doing OCR would stall
+  every other request.
+- **The skeleton's module-level functions are replaced.** The suggested
+  `app/services/*_service.py` functions would have to be global singletons.
+  The new layout:
+
+  | Skeleton file | Replaced by |
+  |---|---|
+  | `services/ocr_service.py` | `adapters/tesseract_ocr.py`, `services/pdf_pages.py` |
+  | `services/ner_service.py` | `adapters/spacy_ner.py` |
+  | `services/bbox_service.py` | `services/page_text.py`, `services/name_locator.py` |
+  | `services/fuzzy_service.py` | `services/name_matching.py` |
+  | `services/embedding_service.py` | `adapters/st_embedder.py` |
+  | `services/vector_service.py` | `adapters/chroma_store.py` |
+  | `services/rag_service.py` | `services/chunking.py`, `services/qa_service.py`, `adapters/*_llm.py` |
+
+## 2. Configuration
+
+- **One `Settings` class** (`pydantic-settings`) holds every tunable value:
+  render DPI, OCR language and page-segmentation mode, size and page limits,
+  model names, fuzzy threshold, chunk size and overlap, `top_k`, LLM provider,
+  base URL, model, timeout and retries, vector-store path.
+- **Environment variables with the `DOCINT_` prefix** override any value (for
+  example `DOCINT_OCR_DPI=300`). The prefix avoids clashes with unrelated
+  variables.
+- **Validated at startup.** An invalid value stops the service from starting
+  instead of failing on the first request.
+- **`.env.example`** documents every variable. The real `.env` is ignored by
+  git.
+
+## 3. Input validation
+
+| Check | How | Result |
+|---|---|---|
+| Empty file | Byte count | 400 |
+| Too large | Upload read in chunks and stopped at the limit + 1 byte; never loads an arbitrarily large file | 413 |
+| Not a PDF | Content must start with `%PDF-`; extension and content type are ignored because the client controls them | 400 |
+| Corrupt or encrypted PDF | Opened with PyMuPDF from memory, forcing `filetype="pdf"` (otherwise PyMuPDF also opens images) | 400 |
+| Too many pages / page too large to render | Page count limit; pixel budget per page (size × DPI) so a crafted PDF cannot exhaust memory | 413 |
+| `names` malformed | Parsed as JSON and validated as `list[NamePair]`; names are stripped, so blank names are rejected | 422 |
+| `names` missing | Optional; no names means `fuzzy_matches: []` | — |
+| Question length | Contract enforces 1–2000 characters; blank questions rejected | 422 |
+
+PDFs are processed in memory, so the service creates no temporary files.
+
+## 4. OCR
+
+- **Tesseract 5 through `pytesseract.image_to_data`.** It returns every word
+  with its pixel box, confidence and block/paragraph/line ids, which is what
+  locating names requires. It is free, local, deterministic and installs with
+  `apt` in Docker.
+  - *Measured:* one error in 689 words (`I` read as `|`), mean confidence 95.
+  - *Alternatives:* deep-learning OCR (PaddleOCR, docTR) is more robust on
+    poor scans and photos but heavier and slower on CPU; OCR-free document
+    models (Donut, Nougat) give no word boxes; vision-language models and
+    cloud OCR are covered in `DESIGN.md` §6.
+- **Pages are rendered with PyMuPDF at 200 DPI.**
+
+  | DPI (measured) | OCR s/page | Mean confidence | Text vs 300 DPI |
+  |---|---|---|---|
+  | 150 | 0.35 | 95.1 | identical |
+  | **200** | **0.43** | **95.4** | **identical** |
+  | 300 | 0.60 | 95.4 | — |
+  | 400 | 0.67 | 95.3 | 2 words worse |
+
+  The samples are scanned at 150 DPI, so rendering higher only interpolates.
+  200 keeps a margin for real documents with small print at a modest cost.
+- **No confidence filter by default.** *Measured:* correct words can score low
+  (`'Atlas'` 36, `NeurIPS` 58); dropping them would corrupt the text. The
+  threshold exists in `Settings` with a default of 0.
+- **Every page is processed, including page 0**, and `page_number` is 0-based.
+- **Each Tesseract call has a timeout**, because it runs as a separate process.
+
+## 5. Coordinates
+
+- **Boxes are in PDF points** (72 per inch), as the contract requires.
+- **Scale from real sizes:** `points = pixels × page_width_pt / image_width_px`
+  (and the same for height). This does not depend on assuming the render DPI
+  was applied exactly.
+- **Origin at the top-left, y growing downwards.** This is PyMuPDF's and
+  pdf.js's convention, so the audit viewer can draw boxes without flipping.
+  The contract does not specify the origin, so it is stated here.
+
+## 6. Locating each name
+
+This is the core of the service: a name without a location is not auditable.
+
+- **The page text is built from the OCR words**, joining words with spaces and
+  lines with newlines, while recording which character range belongs to which
+  word. *Measured:* putting everything on one line makes the NER merge
+  neighbouring lines (`Anna Kowalski Notable`) and drops `sm`'s F1 from 0.93
+  to 0.85.
+- **The NER returns each person with its exact character span.** The span
+  identifies exactly which OCR words form *that* occurrence; their boxes are
+  merged into the result.
+- **Why not search for the name string again** (what the skeleton suggests):
+  with repeated names it picks the wrong occurrence, it fails when the OCR
+  spelled the name differently, and it can merge words from different parts
+  of the page. With spans, every occurrence brings its own words.
+- **One box per line.** A name that wraps onto the next line yields one
+  `ExtractedName` per line segment, with the same `name`. A single enclosing
+  box would cover unrelated text.
+- **Titles are not part of the name or the box.** `Dr.`, `Prof.` and similar
+  are outside the NER span; any that slip in are stripped.
+- **Punctuation glued to a word stays inside the box** (`Thompson,`). Trimming
+  it needs character-level boxes; the extra width is 2–3 points. Accepted.
+
+## 7. Named-entity recognition
+
+- **spaCy `en_core_web_trf`** (RoBERTa-based), run page by page.
+
+  | Model (measured) | Precision | Recall | F1 | ms/page | Process memory |
+  |---|---|---|---|---|---|
+  | `en_core_web_sm` | 0.91 | 0.95 | 0.93 | 10 | 0.5 GB |
+  | `en_core_web_md` | 0.93 | 0.95 | 0.94 | 11 | 0.8 GB |
+  | `en_core_web_lg` | 1.00 | 0.98 | 0.99 | 12 | 1.2 GB |
+  | **`en_core_web_trf`** | **1.00** | **1.00** | **1.00** | **79** | **~3 GB** |
+  | BERT (`dslim/bert-base-NER`), simple aggregation | 0.65 | 0.75 | 0.70 | 97 | 1.2 GB |
+
+- **Why `trf`.** In a compliance setting a missed name is the costly error.
+  `trf` was the only model to find all 55 occurrences (`Elizabeth Park` is the
+  hard case: "Park" is a common word). Its 79 ms per page is small next to
+  OCR; its real cost is memory, which drives worker sizing (`DESIGN.md` §5).
+- **The model is configurable.** `lg` is the light alternative for small
+  machines.
+- **It must return character spans**, which rules out an LLM as the default
+  recogniser: it returns names as text, which would force searching for them
+  again (§6).
+- **Post-filters:** keep only `PERSON` entities with at least two words
+  (configurable).
+- *Compatibility checked:* `en_core_web_trf` 3.8 uses
+  `spacy-curated-transformers`, not Hugging Face `transformers`, so it
+  installs alongside `sentence-transformers` without version conflicts.
+
+## 8. Fuzzy matching
+
+- **Normalisation, applied to both sides:** `casefold`, strip accents
+  (Unicode NFKD, drop combining marks), remove titles and punctuation,
+  collapse whitespace. *Measured:* without it, `María González` vs
+  `Maria Gonzalez` scores 86 and would miss the 90 threshold.
+- **Score = `max(ratio, token_sort_ratio)` / 100.** Both are full-string
+  measures; `partial_ratio` and `token_set_ratio` are not used because they
+  reward substrings.
+
+  | Pair, normalised (measured) | `ratio` | `token_sort` | `token_set` | `partial` | **max(ratio, token_sort)** |
+  |---|---|---|---|---|---|
+  | Ann / Ann Smith | 50 | 50 | 100 | 100 | **50** |
+  | Robert Chen / Chen Robert | 55 | 100 | 100 | 71 | **100** |
+  | Fatima Al-Rashidi / Fatima Al Rashidi | 97 | 55 | 97 | 94 | **97** |
+  | Maria Garcia / Maria Garcia Lopez | 80 | 80 | 100 | 100 | **80** |
+  | Rnbert Chen / Robert Chen (OCR error) | 91 | 91 | 91 | 91 | **91** |
+
+  `token_sort_ratio` handles word order; `ratio` covers its one failure,
+  compound surnames written differently.
+- **Threshold 0.90**, configurable, applied with `>=`.
+- **Output:** every (extracted, requested) pair at or above the threshold,
+  highest score first. Returning only the best match per name would hide
+  ambiguous cases from the reviewer.
+- **`rapidfuzz`** is used directly. `thefuzz` gave identical scores
+  (*measured*) and is a wrapper around it, so it and `python-levenshtein` are
+  dropped.
+- **Known limitation:** different but similar names can pass
+  (`Jennifer Liu` / `Jennifer Li` = 0.96). This is inherent to fuzzy matching;
+  the score is returned so a reviewer decides.
+
+## 9. Retrieval-augmented generation
+
+- **Chunking per page**, about 500 characters, cut only at whitespace, with
+  ~15 % overlap. Chunks carry their page, so sources can cite it.
+  *Measured* (10 questions with known answers): 300-character chunks put the
+  answer in the top 3 for 9/10; 500 and 800 for 10/10.
+- **Embeddings: `all-MiniLM-L6-v2`** (384 dimensions), normalised, encoded in
+  batches. *Measured:* same top-3 hit rate as `bge-small-en-v1.5` (10/10),
+  loading 6× faster.
+- **Vector store: embedded, persistent Chroma** with cosine distance; path
+  from `Settings`. A separate service is not needed at this scale; the
+  `VectorStore` Protocol keeps Qdrant a new adapter away.
+- **Chunk ids: `<sha256 of the file bytes>:<page>:<index>`, written with
+  `upsert`.** A different document never overwrites another; re-ingesting the
+  same file replaces its own chunks instead of duplicating them (*measured:*
+  12 chunks after two ingests, not 24); two files with the same name do not
+  collide.
+- **Retrieval: top `k = 5`.** If nothing is retrieved (for example, an empty
+  store), the service answers that the documents do not contain the
+  information, with `sources: []`, and does not call the LLM.
+- **No similarity threshold decides "I don't know".** *Measured:* with MiniLM
+  an answerable question scored 0.45 and an unanswerable one 0.46; with
+  `bge-small` they were 0.02 apart. Only a low floor removes clear junk; the
+  prompt makes the model say when the context does not contain the answer.
+- **Prompt:** answer only from the numbered context, say so when the answer
+  is not there, keep it short. Document text is marked as data, not
+  instructions, because a PDF could contain text that tries to override them.
+- **`sources` are built from the retrieved chunks' metadata**
+  (`file (page N)`, deduplicated), never parsed from the model's output, so
+  they cannot be invented.
+- **Two LLM adapters behind `LlmClient`:** Anthropic (official SDK) and any
+  OpenAI-compatible endpoint (official `openai` SDK, configurable base URL and
+  key: OpenAI, Ollama, vLLM…). Using each provider's SDK keeps the two
+  adapters symmetric and reuses their tested timeout and retry handling,
+  configured from `Settings`. Only transient failures (timeouts, 429, 5xx) are
+  retried.
+- **Local development uses Ollama** through the OpenAI-compatible adapter: no
+  cost, and document text never leaves the machine.
+
+## 10. Errors and observability
+
+| Situation | Domain exception | HTTP |
+|---|---|---|
+| Empty, non-PDF, corrupt or encrypted upload | `InvalidDocumentError` | 400 |
+| File, page count or page size over the limit | `DocumentTooLargeError` | 413 |
+| Malformed `names` or question | pydantic validation | 422 |
+| Vector store failure | `VectorStoreError` | 503 |
+| LLM unavailable after retries, or not configured | `LlmUnavailableError` | 503 |
+| Anything else | — | 500 with the request id; details only in logs |
+
+- Services raise domain exceptions and know nothing about HTTP; a single
+  module maps them to responses. No exception is silently swallowed.
+- **Logs are JSON lines** from the standard `logging` module with a small
+  formatter, so no extra dependency. A middleware assigns a request id
+  (returned as `X-Request-ID`) and every line carries it, plus endpoint,
+  document id, page count, per-stage timings and counts.
+- **Logs never contain document text or extracted names.** They are personal
+  data.
+
+## 11. Testing
+
+| Level | What | Examples |
+|---|---|---|
+| Unit | Pure logic, no I/O | normalisation; full-string vs substring; threshold edge; chunking never splits words; pixel→point conversion; span→box with repeated and wrapped names; unique chunk ids |
+| Service | Services with fake adapters implementing the Protocols | every page reaches the OCR; sources equal the retrieved chunks; no LLM call when nothing is retrieved; LLM failure → `LlmUnavailableError` |
+| API | `TestClient` with overridden dependencies | non-PDF → 400; empty → 400; oversized → 413; bad `names` → 422; store or LLM down → 503 |
+| End to end | Real Tesseract, spaCy and Chroma (temporary directory); fake LLM | the sample PDFs return the expected names on the right pages and inside the page bounds; two ingests both retrievable |
+
+Slow end-to-end tests are marked so the fast suite runs in seconds.
+
+## 12. Evaluation (`eval/`)
+
+A reproducible benchmark that runs the service's own components and reports,
+per configuration, quality, latency (p50/p95), peak memory, model size, cold
+start and cost.
+
+| Dataset | Ground truth |
+|---|---|
+| The three sample PDFs | 55 name occurrences; boxes reviewed in the audit viewer and frozen |
+| Synthetic scanned PDFs, generated by a script | Exact text and boxes; variants with noise, blur, JPEG artefacts, slight skew, low DPI, accented and wrapped names |
+| Labelled name pairs | Same person or not |
+| Questions over the samples | Expected page and key facts; unanswerable questions expect a refusal |
+
+| Stage | Configurations compared |
+|---|---|
+| OCR | Tesseract at 150 / 200 / 300 DPI; docTR |
+| NER | spaCy `sm` / `md` / `lg` / `trf` |
+| Extraction end to end | Presets: light (150 DPI + `sm`), balanced (200 + `lg`), accurate (200 + `trf`) |
+| Fuzzy matching | Seven scorers × thresholds 0.80–0.95 |
+| Retrieval | MiniLM and bge-small × chunk sizes 300 / 500 / 800; BM25 + vector hybrid |
+| Answering | Local models through Ollama (3B, 7B, 8B); API models costed from measured token counts |
+
+Alternative models live in a separate `eval` dependency group, outside the
+main dependencies and the Docker image. Cloud OCR, vision-language models and
+LLM-based NER are discussed in `DESIGN.md` rather than run.
+
+## 13. Dependencies and packaging
+
+- Lower bounds in `pyproject.toml`; exact versions in the committed `uv.lock`.
+- The spaCy model is a regular locked dependency (wheel URL in
+  `[tool.uv.sources]`), so `uv sync` installs it; no separate download step.
+- The Docker image installs the CPU-only PyTorch build. The default Linux
+  wheel bundles CUDA and is several times larger.
+
+## 14. Scope beyond the core
+
+- **Audit viewer:** a single page served by the API that renders the PDF with
+  pdf.js and draws the returned boxes. It is the reviewer's tool and the
+  quickest way to see that boxes land on the names.
+- **Docker:** `Dockerfile` and `docker-compose.yml` bring up the service with
+  `GET /health` passing.
+- **Evaluation:** §12.
 
 ## Use of AI tools
 
 An AI coding assistant was used during development for:
 
 - Reviewing the task statement and the sample documents.
+- Prototyping and measuring alternative models and parameters.
 - Drafting boilerplate, tests and documentation.
 - Discussing design alternatives and their trade-offs.
 
