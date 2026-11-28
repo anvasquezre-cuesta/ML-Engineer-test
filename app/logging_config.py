@@ -25,6 +25,8 @@ from datetime import UTC, datetime
 
 from fastapi import Request, Response
 
+from app.timing import elapsed_ms
+
 REQUEST_ID_HEADER = "X-Request-ID"
 
 # An id sent by the caller (for example a gateway) is reused only if it looks
@@ -148,7 +150,7 @@ async def request_context_middleware(
                 "method": request.method,
                 "path": request.url.path,
                 "status_code": response.status_code,
-                "duration_ms": _elapsed_ms(started_at),
+                "duration_ms": elapsed_ms(started_at),
             },
         )
     except Exception:
@@ -157,7 +159,7 @@ async def request_context_middleware(
             extra={
                 "method": request.method,
                 "path": request.url.path,
-                "duration_ms": _elapsed_ms(started_at),
+                "duration_ms": elapsed_ms(started_at),
             },
         )
         raise
@@ -166,8 +168,3 @@ async def request_context_middleware(
 
     response.headers[REQUEST_ID_HEADER] = request_id
     return response
-
-
-def _elapsed_ms(started_at: float) -> float:
-    """Milliseconds elapsed since ``started_at`` (a ``time.perf_counter`` value)."""
-    return round((time.perf_counter() - started_at) * 1000, 1)

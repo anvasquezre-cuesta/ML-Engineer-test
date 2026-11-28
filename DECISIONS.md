@@ -39,7 +39,7 @@ turns them into a reproducible benchmark that runs the service's own code.
 
   | Skeleton file | Replaced by |
   |---|---|
-  | `services/ocr_service.py` | `adapters/tesseract_ocr.py`, `services/pdf_pages.py` |
+  | `services/ocr_service.py` | `adapters/tesseract_ocr.py`, `services/pdf_pages.py`, `services/coordinates.py`, `services/document_ocr.py` |
   | `services/ner_service.py` | `adapters/spacy_ner.py` |
   | `services/bbox_service.py` | `services/page_text.py`, `services/name_locator.py` |
   | `services/fuzzy_service.py` | `services/name_matching.py` |
@@ -114,6 +114,8 @@ PDFs are processed in memory, so the service creates no temporary files.
   (500: the failure is ours and a retry would fail the same way).
 - **The installation is checked at startup:** the Tesseract binary and every
   configured language must be present, or the service does not start.
+- **One page image in memory at a time.** Pages are rendered, read and
+  released one by one; only the words are kept.
 
 ## 5. Coordinates
 

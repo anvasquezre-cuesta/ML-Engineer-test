@@ -2,15 +2,17 @@
 
 ``build_container`` runs once per process, from the application's
 ``lifespan``. Heavy objects (OCR engine, NER and embedding models, vector
-store, LLM client) will be created here and shared by every request, instead
-of being loaded per request or kept in module-level globals. Routers receive
+store, LLM client) are created here and shared by every request, instead of
+being loaded per request or kept in module-level globals. Routers receive
 them through FastAPI dependencies, and tests can replace them with
 ``app.dependency_overrides``.
 """
 
 from dataclasses import dataclass
 
+from app.adapters.tesseract_ocr import TesseractOcrEngine
 from app.config import Settings
+from app.services.document_ocr import DocumentOcrService
 
 
 @dataclass(frozen=True)
@@ -19,18 +21,37 @@ class Container:
 
     Attributes:
         settings: the validated service configuration.
+        document_ocr: turns PDF bytes into OCR pages with boxes in points.
     """
 
     settings: Settings
+    document_ocr: DocumentOcrService
 
 
 def build_container(settings: Settings) -> Container:
-    """Build the container from validated settings.
+    """Build the adapters and services from validated settings.
 
     Args:
         settings: the configuration every component is built from.
 
     Returns:
         A container ready to be stored in ``app.state``.
+
+    Raises:
+        pytesseract.TesseractNotFoundError: if Tesseract is not installed.
+        ValueError: if the configured OCR language is not installed.
     """
-    return Container(settings=settings)
+    ocr_engine = TesseractOcrEngine(
+        language=settings.ocr_language,
+        page_segmentation_mode=settings.ocr_page_segmentation_mode,
+        timeout_seconds=settings.ocr_timeout_seconds,
+        min_word_confidence=settings.ocr_min_word_confidence,
+    )
+    document_ocr = DocumentOcrService(
+        ocr_engine=ocr_engine,
+        render_dpi=settings.ocr_render_dpi,
+        max_upload_size_bytes=settings.max_upload_size_bytes,
+        max_pages=settings.max_pages_per_document,
+        max_pixels_per_page=settings.max_pixels_per_page,
+    )
+    return Container(settings=settings, document_ocr=document_ocr)

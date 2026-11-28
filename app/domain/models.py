@@ -62,6 +62,23 @@ class OcrWord:
 
 
 @dataclass(frozen=True)
+class PageWord:
+    """One word of a page, with its box in PDF points.
+
+    Attributes:
+        text: the word, without surrounding whitespace.
+        confidence: Tesseract's confidence, from 0 to 100.
+        box_pt: the word's box in PDF points.
+        line_id: the line the word belongs to.
+    """
+
+    text: str
+    confidence: float
+    box_pt: Box
+    line_id: LineId
+
+
+@dataclass(frozen=True)
 class RenderedPage:
     """A PDF page rendered to a grayscale image, ready for OCR.
 
@@ -76,3 +93,21 @@ class RenderedPage:
     image: Image.Image
     width_pt: float
     height_pt: float
+
+
+@dataclass(frozen=True)
+class OcrPage:
+    """The OCR result for one page, with every box in PDF points.
+
+    Attributes:
+        page_number: 0-based index of the page in the document.
+        width_pt: page width in PDF points.
+        height_pt: page height in PDF points.
+        words: the page's words in reading order. A tuple, so the page cannot
+            be modified after it is built.
+    """
+
+    page_number: int
+    width_pt: float
+    height_pt: float
+    words: tuple[PageWord, ...]
