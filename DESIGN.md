@@ -11,6 +11,37 @@ output is **each person's name with its page and bounding box**. Fuzzy
 matching against a requested list and question answering (RAG) reuse the same
 OCR output.
 
+### Assumptions and requirements
+
+The task fixes the API, not the operating context, so these are assumptions
+to confirm with the business owner. Each one drives a default.
+
+| Topic | Assumption | Consequence |
+|---|---|---|
+| Volume | ~1,000 PDFs/hour, ~2 pages each, peaks several times higher | Average load fits one core; peaks and memory size the workers (§5) |
+| Latency | Extraction is interactive: a few seconds for short documents. Answers may take longer | Synchronous API now; asynchronous jobs for long documents at scale (§5) |
+| Compute | CPU only, no GPU | Models chosen and measured on CPU |
+| Privacy | Documents hold personal data (KYC, contracts) and must not leave the infrastructure | Open-source models running locally by default; external APIs are opt-in |
+| Accuracy | A missed name costs more than a slow one | Most accurate NER by default; a reviewer checks every box |
+| Cost | No per-page or per-token fees by default | Tesseract, spaCy, MiniLM, Chroma and a local LLM |
+
+**Questions for the business owner:** real document mix (scan quality,
+languages, handwriting, photos); peak volume and latency targets per
+endpoint; whether any data may go to an external API, and under which
+agreement; what a reviewer does with a missed or a wrong name; how long
+documents and vectors are kept, and who may query them.
+
+**Configurations by business constraint.** The OCR, NER and LLM choices are
+`Settings` values, with no code change. The deployment column (§5) and the
+low-confidence OCR fallback (§8) are architecture, not settings.
+
+| Priority | OCR | NER | LLM | Deployment |
+|---|---|---|---|---|
+| Low latency | 150 DPI | `en_core_web_lg` | Small local model | More workers per machine (less memory each) |
+| Maximum accuracy (default) | 200 DPI; stronger OCR for low-confidence pages (§8) | `en_core_web_trf` | Larger model, local or API | ~3 GB per worker |
+| Private / on-premises | Tesseract | Local spaCy | Ollama or vLLM through the OpenAI-compatible adapter | Nothing leaves the network |
+| High volume | 200 DPI | `trf`, or `lg` if memory-bound | Shared inference server | Queue + worker pool + shared vector database (§5) |
+
 ## 2. Components
 
 ```mermaid
