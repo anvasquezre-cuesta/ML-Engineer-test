@@ -1,0 +1,116 @@
+"""Service configuration.
+
+Every tunable value of the service lives in ``Settings``. Defaults come from
+the measurements in ``DECISIONS.md``; any value can be overridden with an
+environment variable named ``DOCINT_<FIELD_NAME>`` (for example
+``DOCINT_OCR_RENDER_DPI=300``) or with a ``.env`` file.
+
+Settings are validated when the application starts, so a wrong value stops the
+service immediately instead of failing on the first request.
+"""
+
+from pathlib import Path
+from typing import Literal, Self
+
+from pydantic import Field, SecretStr, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+BYTES_PER_MEGABYTE = 1024 * 1024
+
+LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR"]
+LlmProvider = Literal["openai_compatible", "anthropic"]
+
+
+class Settings(BaseSettings):
+    """All tunable values, read from ``DOCINT_*`` environment variables.
+
+    Raises:
+        pydantic.ValidationError: when a value has the wrong type, is out of
+            its allowed range, or two values contradict each other.
+    """
+
+    model_config = SettingsConfigDict(
+        env_prefix="DOCINT_",
+        env_file=".env",
+        env_file_encoding="utf-8",
+        # An empty variable (``DOCINT_LLM_API_KEY=``) means "use the default",
+        # not "an empty string".
+        env_ignore_empty=True,
+        # A .env file may also hold variables for other tools (Docker Compose,
+        # for example), so unknown keys are ignored rather than rejected.
+        extra="ignore",
+    )
+
+    # --- Logging ---
+    log_level: LogLevel = "INFO"
+
+    # --- Input limits (protect memory and CPU from oversized uploads) ---
+    max_upload_size_mb: int = Field(default=20, gt=0)
+    max_pages_per_document: int = Field(default=100, gt=0)
+    # Pixel budget for one rendered page (width x height). At 200 DPI an A4
+    # page is about 3.9 million pixels; the budget rejects crafted PDFs with
+    # huge pages before they are rendered.
+    max_pixels_per_page: int = Field(default=25_000_000, gt=0)
+
+    # --- OCR ---
+    ocr_render_dpi: int = Field(default=200, ge=72, le=600)
+    ocr_language: str = Field(default="eng", min_length=1)
+    # Tesseract page segmentation mode 3: fully automatic layout analysis
+    # (Tesseract's own default), which fits memos and reports.
+    ocr_page_segmentation_mode: int = Field(default=3, ge=0, le=13)
+    # Tesseract confidence is 0-100. Correct words can score low, so the
+    # default keeps every word.
+    ocr_min_word_confidence: float = Field(default=0.0, ge=0.0, le=100.0)
+    ocr_timeout_seconds: float = Field(default=30.0, gt=0.0)
+
+    # --- Named-entity recognition ---
+    ner_model: str = Field(default="en_core_web_trf", min_length=1)
+    ner_min_name_words: int = Field(default=2, ge=1)
+
+    # --- Fuzzy matching ---
+    fuzzy_match_threshold: float = Field(default=0.90, ge=0.0, le=1.0)
+
+    # --- Retrieval (chunking, embeddings, vector store) ---
+    embedding_model: str = Field(default="sentence-transformers/all-MiniLM-L6-v2", min_length=1)
+    embedding_batch_size: int = Field(default=32, gt=0)
+    chunk_size_chars: int = Field(default=500, gt=0)
+    chunk_overlap_chars: int = Field(default=75, ge=0)
+    retrieval_top_k: int = Field(default=5, gt=0)
+    # Cosine similarity below which a retrieved chunk is dropped as junk. Kept
+    # low on purpose: answerable and unanswerable questions score almost the
+    # same, so the prompt, not this floor, decides "not in the documents".
+    retrieval_min_similarity: float = Field(default=0.10, ge=-1.0, le=1.0)
+    vector_store_path: Path = Path("data/chroma")
+    # Chroma requires collection names of at least 3 characters.
+    vector_collection_name: str = Field(default="documents", min_length=3)
+
+    # --- LLM ---
+    # Default: a local OpenAI-compatible server (Ollama), so document text
+    # never leaves the machine and development costs nothing.
+    llm_provider: LlmProvider = "openai_compatible"
+    llm_base_url: str | None = "http://localhost:11434/v1"
+    llm_api_key: SecretStr | None = None
+    llm_model: str = Field(default="qwen2.5:7b", min_length=1)
+    llm_timeout_seconds: float = Field(default=60.0, gt=0.0)
+    llm_max_retries: int = Field(default=2, ge=0)
+    llm_max_output_tokens: int = Field(default=512, gt=0)
+    llm_temperature: float = Field(default=0.0, ge=0.0, le=2.0)
+
+    @property
+    def max_upload_size_bytes(self) -> int:
+        """Upload size limit converted to bytes."""
+        return self.max_upload_size_mb * BYTES_PER_MEGABYTE
+
+    @model_validator(mode="after")
+    def check_chunk_overlap_is_smaller_than_chunk(self) -> Self:
+        """Reject an overlap that would make chunking never advance.
+
+        Raises:
+            ValueError: if ``chunk_overlap_chars >= chunk_size_chars``.
+        """
+        if self.chunk_overlap_chars >= self.chunk_size_chars:
+            raise ValueError(
+                f"chunk_overlap_chars ({self.chunk_overlap_chars}) must be smaller than "
+                f"chunk_size_chars ({self.chunk_size_chars})"
+            )
+        return self

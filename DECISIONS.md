@@ -58,8 +58,11 @@ turns them into a reproducible benchmark that runs the service's own code.
   variables.
 - **Validated at startup.** An invalid value stops the service from starting
   instead of failing on the first request.
-- **`.env.example`** documents every variable. The real `.env` is ignored by
-  git.
+- **An empty variable means "use the default"** (`DOCINT_LLM_API_KEY=` is no
+  key, not an empty key). Unknown keys in `.env` are ignored, because the file
+  may also hold variables for other tools.
+- **`.env.example`** documents every variable with its default; a test checks
+  it lists every setting. The real `.env` is ignored by git.
 
 ## 3. Input validation
 
