@@ -6,11 +6,12 @@ Services receive adapters through their constructor, so tests pass fakes and
 a library can be replaced by writing a new adapter.
 """
 
+from collections.abc import Sequence
 from typing import Protocol
 
 from PIL import Image
 
-from app.domain.models import CharSpan, OcrWord
+from app.domain.models import CharSpan, DocumentChunk, OcrWord, RetrievedChunk
 
 
 class OcrEngine(Protocol):
@@ -45,5 +46,42 @@ class PersonNameRecognizer(Protocol):
 
         Returns:
             One span per name occurrence, in text order.
+        """
+        ...
+
+
+class Embedder(Protocol):
+    """Turns text into vectors whose distance reflects meaning."""
+
+    def embed_documents(self, texts: Sequence[str]) -> list[list[float]]:
+        """Return one normalised vector per text, in the same order."""
+        ...
+
+    def embed_query(self, text: str) -> list[float]:
+        """Return the normalised vector of a search query."""
+        ...
+
+
+class VectorStore(Protocol):
+    """Stores chunk vectors and finds the ones closest to a query."""
+
+    def replace_document(
+        self,
+        document_id: str,
+        chunks: Sequence[DocumentChunk],
+        embeddings: Sequence[Sequence[float]],
+    ) -> None:
+        """Store a document's chunks, removing any chunks it had before.
+
+        Raises:
+            VectorStoreError: if the store cannot be written.
+        """
+        ...
+
+    def search(self, query_embedding: Sequence[float], top_k: int) -> list[RetrievedChunk]:
+        """Return up to ``top_k`` stored chunks, most similar first.
+
+        Raises:
+            VectorStoreError: if the store cannot be read.
         """
         ...

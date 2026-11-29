@@ -187,3 +187,40 @@ class ExtractionResult:
 
     located_names: tuple[LocatedName, ...]
     matches: tuple[NameMatch, ...]
+
+
+@dataclass(frozen=True)
+class DocumentChunk:
+    """A piece of a document's text, as stored in the vector store.
+
+    Attributes:
+        chunk_id: ``<document_id>:<page_number>:<chunk_index>``, unique across
+            documents.
+        document_id: SHA-256 of the file's bytes; the same file always gets
+            the same id, different files never share one.
+        file_name: the uploaded file's name, without any directory.
+        page_number: 0-based page the text comes from.
+        chunk_index: position of the chunk within its page.
+        text: the chunk's text.
+    """
+
+    chunk_id: str
+    document_id: str
+    file_name: str
+    page_number: int
+    chunk_index: int
+    text: str
+
+
+@dataclass(frozen=True)
+class RetrievedChunk:
+    """A stored chunk returned by a similarity search.
+
+    Attributes:
+        chunk: the stored chunk.
+        similarity: cosine similarity to the query, from -1 to 1 (higher is
+            closer).
+    """
+
+    chunk: DocumentChunk
+    similarity: float

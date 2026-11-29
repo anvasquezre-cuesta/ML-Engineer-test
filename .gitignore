@@ -16,6 +16,9 @@ venv/
 .env.*
 !.env.example
 
+# Local vector store data (DOCINT_VECTOR_STORE_PATH)
+data/
+
 # OS / IDE
 .DS_Store
 .idea/

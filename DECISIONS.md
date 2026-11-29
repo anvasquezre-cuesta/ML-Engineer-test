@@ -257,10 +257,12 @@ This is the core of the service: a name without a location is not auditable.
   *Measured* (10 questions with known answers): 300-character chunks put the
   answer in the top 3 for 9/10; 500 and 800 for 10/10.
 - **Embeddings: `all-MiniLM-L6-v2`** (384 dimensions), normalised, encoded in
-  batches. *Measured:* same top-3 hit rate as `bge-small-en-v1.5` (10/10),
+  batches, on CPU. Calls are serialised with a lock: the Hugging Face
+  tokenizer can fail ("Already borrowed") when two threads use it at once. *Measured:* same top-3 hit rate as `bge-small-en-v1.5` (10/10),
   loading 6× faster.
 - **Vector store: embedded, persistent Chroma** with cosine distance; path
-  from `Settings`. A separate service is not needed at this scale; the
+  from `Settings`. Chroma's anonymous telemetry is turned off, and every
+  Chroma failure is wrapped as `VectorStoreError` (503). A separate service is not needed at this scale; the
   `VectorStore` Protocol keeps Qdrant a new adapter away.
 - **Chunk ids: `<sha256 of the file bytes>:<page>:<index>`, written with
   `upsert`.** A different document never overwrites another; re-ingesting the
