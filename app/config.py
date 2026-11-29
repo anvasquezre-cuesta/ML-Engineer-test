@@ -1,7 +1,7 @@
 """Service configuration.
 
 Every tunable value of the service lives in ``Settings``. Defaults come from
-the measurements in ``DECISIONS.md``; any value can be overridden with an
+the measurements in ``docs/decisions-detail.md``; any value can be overridden with an
 environment variable named ``DOCINT_<FIELD_NAME>`` (for example
 ``DOCINT_OCR_RENDER_DPI=300``) or with a ``.env`` file.
 

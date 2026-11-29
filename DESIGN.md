@@ -9,8 +9,8 @@ For compliance, a reviewer must find each person named in a scanned document
 on its page, so the core output is **each name with its page and bounding
 box**; fuzzy matching and question answering (RAG) reuse the same OCR output.
 The task fixes the API, not the operating context, so these assumptions
-drive the defaults (open questions for the business owner: `DECISIONS.md`
-§2):
+drive the defaults (open questions for the business owner:
+`docs/decisions-detail.md` §2):
 
 | Topic | Assumption | Consequence |
 |---|---|---|

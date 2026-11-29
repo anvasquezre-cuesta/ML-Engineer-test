@@ -36,7 +36,7 @@ def test_normalize_name(raw: str, expected: str) -> None:
     assert normalize_name(raw) == expected
 
 
-# The measured pairs in DECISIONS.md §8; a change in scoring shows up here.
+# The measured pairs in docs/decisions-detail.md §8; a change in scoring shows up here.
 @pytest.mark.parametrize(
     ("first", "second", "expected_score"),
     [

@@ -3,7 +3,7 @@
 A small, reproducible benchmark of the service's own components (the same
 adapters and services the API uses, wired from `Settings`), run over
 alternative models and parameters. It backs the choices in `DECISIONS.md`
-with numbers. Results: [`RESULTS.md`](RESULTS.md).
+(detail: `docs/decisions-detail.md` §12) with numbers. Results: [`RESULTS.md`](RESULTS.md).
 
 ## What is measured
 
