@@ -1,5 +1,11 @@
 # ML Engineer Take-Home — Document Intelligence Service
 
+> **Implementation.** The task statement below is unchanged. To run, test and
+> evaluate the service see [`RUNNING.md`](RUNNING.md) (it replaces "Getting
+> started"; no `spacy download` step is needed). Architecture:
+> [`DESIGN.md`](DESIGN.md). Decisions and measurements:
+> [`DECISIONS.md`](DECISIONS.md). Benchmark: [`eval/`](eval/README.md).
+
 Build, from scratch, a small production-quality service that extracts person
 names (with their locations) from scanned PDFs, fuzzy-matches them against a
 provided list, and answers questions about ingested documents using RAG

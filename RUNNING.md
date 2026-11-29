@@ -1,0 +1,147 @@
+# Running the service
+
+How to run, configure, test and evaluate the implementation. The design is in
+[`DESIGN.md`](DESIGN.md), the reasoning behind each choice in
+[`DECISIONS.md`](DECISIONS.md).
+
+Two ways to run it: [with Docker](#with-docker) (nothing to install besides
+Docker) or [locally](#locally) (faster, uses the host's GPU for the LLM on a
+Mac).
+
+## With Docker
+
+```bash
+docker compose up -d --build
+```
+
+This starts three containers: the service on port 8000, Ollama (a local LLM
+server), and a one-off container that downloads the LLM model (`qwen2.5:3b`,
+about 2 GB) and exits. The first build downloads the Python dependencies and
+models and takes several minutes; the image is about 4.3 GB.
+
+- `GET http://localhost:8000/health` answers once the models are loaded
+  (about 15 seconds after the container starts).
+- `/api/ask` answers 503 until the model download has finished
+  (`docker compose logs -f ollama-model`).
+- Ingested documents and the LLM model are kept in Docker volumes across
+  restarts. `docker compose down` stops everything; `docker compose down -v`
+  also deletes the volumes.
+
+**Memory.** The service needs about 4 GB (the spaCy transformer model is most
+of it) and `qwen2.5:3b` about 2.5 GB, which fits Docker Desktop's default
+8 GB. With more memory, a larger model answers better:
+
+```bash
+OLLAMA_MODEL=qwen2.5:7b docker compose up -d
+```
+
+On macOS the LLM runs on the CPU inside Docker, so answers take a few
+seconds.
+
+## Locally
+
+### Prerequisites
+
+| Tool | Why | Install (macOS) |
+|---|---|---|
+| [uv](https://docs.astral.sh/uv/) | Python 3.12 and the dependencies | `brew install uv` |
+| Tesseract 5 with English data | OCR | `brew install tesseract` (Debian/Ubuntu: `apt install tesseract-ocr`) |
+| Ollama (optional) | Local LLM for `/api/ask` | `brew install ollama` |
+
+### Start
+
+```bash
+uv sync --extra dev        # creates .venv with Python 3.12; includes the spaCy model
+uv run uvicorn app.main:app --reload
+```
+
+`uv sync` installs everything from `uv.lock`, including the spaCy model
+`en_core_web_trf` (no separate `spacy download` step). The first start
+downloads the embedding model from Hugging Face (about 90 MB) and takes about
+10 seconds to load the models.
+
+For `/api/ask`, run a local LLM in another terminal:
+
+```bash
+ollama serve
+ollama pull qwen2.5:7b     # about 4.7 GB; the service's default model
+```
+
+Without an LLM the service still starts: extraction and ingestion work, and
+questions answer 503 with a message saying the model is unavailable.
+
+## Configuration
+
+Every setting is an environment variable starting with `DOCINT_`, also read
+from a `.env` file. [`.env.example`](.env.example) lists all of them with
+their defaults and a comment each; invalid values stop the service at startup
+with a message naming the setting.
+
+The LLM provider is a setting:
+
+| Provider | Settings |
+|---|---|
+| Local Ollama (default) | Nothing; or `DOCINT_LLM_MODEL=qwen2.5:3b` for a smaller model |
+| OpenAI or any OpenAI-compatible server (vLLM, LM Studio...) | `DOCINT_LLM_BASE_URL`, `DOCINT_LLM_API_KEY`, `DOCINT_LLM_MODEL` |
+| Anthropic | `DOCINT_LLM_PROVIDER=anthropic`, `DOCINT_LLM_API_KEY`, `DOCINT_LLM_MODEL`, and `DOCINT_LLM_MAX_OUTPUT_TOKENS=4096` |
+
+## Using the API
+
+Interactive documentation: `http://localhost:8000/docs`. Audit viewer (upload
+a PDF, see every name boxed on its page): `http://localhost:8000/viewer`.
+
+```bash
+# Names with page and bounding box (PDF points, top-left origin), and fuzzy matches
+curl -F pdf_file=@sample_pdfs/meeting_minutes.pdf \
+     -F 'names=[{"first_name": "Thomas", "last_name": "Müller"}, {"first_name": "Kevin", "last_name": "OBrien"}]' \
+     http://localhost:8000/api/extract
+
+# Index documents for questions
+for pdf in sample_pdfs/*.pdf; do
+  curl -F pdf_file=@"$pdf" http://localhost:8000/api/ingest
+done
+
+# Ask; sources are "<file> (page N)", pages numbered from 0
+curl -H 'Content-Type: application/json' \
+     -d '{"question": "Who was promoted to Vice President of Engineering?"}' \
+     http://localhost:8000/api/ask
+```
+
+`names` is optional. Errors come back as JSON with a `detail` message: 400 for
+a file that is not a usable PDF, 413 for one over the size, page or pixel
+limits, 422 for an invalid request, 500 if OCR fails on a page, 503 when the
+LLM or the vector store is unavailable. Every response carries an
+`X-Request-ID` header that also appears in the service's JSON logs.
+
+## Tests
+
+```bash
+uv run pytest -m "not e2e"                  # fast suite with fake models, ~2 s
+uv run pytest -m "e2e and not llm"          # real OCR, NER, embeddings and Chroma on the sample PDFs, ~30 s
+uv run pytest -m llm                        # also calls the local LLM; skipped if Ollama is not running
+uv run ruff check . && uv run ruff format --check .
+```
+
+CI (`.github/workflows/ci.yml`) runs lint, the fast suite, and the end-to-end
+tests that do not need an LLM.
+
+## Evaluation
+
+```bash
+uv sync --extra dev --group eval            # adds the alternative spaCy models
+uv run python -m eval.run_extraction        # one script per stage; see eval/README.md
+uv run python -m eval.report                # rewrites eval/RESULTS.md
+```
+
+What is measured and how to read it: [`eval/README.md`](eval/README.md).
+Latest results: [`eval/RESULTS.md`](eval/RESULTS.md).
+
+## Troubleshooting
+
+| Symptom | Cause and fix |
+|---|---|
+| `uv sync` picks another Python | An active conda or system environment. Create the environment with `uv venv --managed-python`, then `uv sync --extra dev` |
+| `TesseractNotFoundError` at startup | Tesseract is not installed or not on `PATH` |
+| Requests reach a different service on port 8000 | A local `uvicorn` and the Docker service both bound port 8000; stop one of them |
+| `/api/ask` answers 503 | The LLM is not running, or the model is not pulled yet (`ollama list`) |
+| The Docker service restarts or is killed | Not enough memory for the service plus the model; use `qwen2.5:3b` or raise Docker's memory limit |
