@@ -190,6 +190,7 @@ stronger on photos, handwriting and poor scans, which motivates the hybrid in
 | NER misses or invents a name | Most accurate model by default; reviewer sees every box in the audit viewer; measured in `eval/` |
 | Similar names cross the threshold | Score returned; all candidate pairs listed for the reviewer |
 | Same document ingested twice | Content-hash ids + `upsert` |
+| Embedding model changed with documents already stored | The collection records its model; a mismatch stops the service at startup |
 | Vector store unavailable | Bounded retries, then `VectorStoreError` → 503; re-ingest writes before deleting, so a failure never loses a document |
 | LLM slow or down | Timeout + retries on transient errors → 503 with a clear message |
 | LLM answers beyond the context | Rules in the prompt; `sources` built from retrieval metadata; the model only picks excerpt numbers, checked against those it was given |

@@ -150,4 +150,5 @@ Latest results: [`eval/RESULTS.md`](eval/RESULTS.md).
 | `TesseractNotFoundError` at startup | Tesseract is not installed or not on `PATH` |
 | Requests reach a different service on port 8000 | A local `uvicorn` and the Docker service both bound port 8000; stop one of them |
 | `/api/ask` answers 503 | The LLM is not running, or the model is not pulled yet (`ollama list`) |
+| Startup fails: "holds vectors from ..." | `DOCINT_EMBEDDING_MODEL` differs from the model that built the stored collection. Use that model, or set a new `DOCINT_VECTOR_COLLECTION_NAME` and re-ingest |
 | The Docker service restarts or is killed | Not enough memory for the service plus the model; use `qwen2.5:3b` or raise Docker's memory limit |

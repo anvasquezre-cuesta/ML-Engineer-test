@@ -292,6 +292,12 @@ This is the core of the service: a name without a location is not auditable.
     embedded store runs inside the process: a call in progress cannot be
     cancelled safely from another thread. A client-server store would add a
     network timeout in its adapter.
+  - **The collection records its embedding model** (collection metadata)
+    and the service refuses to start with a different one: query vectors
+    from another model are not comparable (*checked*: a different vector
+    size fails every search with 503; the same size would return wrong
+    chunks silently). Collections from before this check are accepted with
+    a warning.
   - `pip-audit` reports five advisories for `chromadb` 1.5.9, all in its
     server mode (HTTP API, authentication, tenants). The embedded client
     used here exposes none of those endpoints.
@@ -560,6 +566,7 @@ reproduced first, then fixed with a test.
 | Small issues: a possessive followed by punctuation (`Park's,`) kept the possessive, and the plural form (`Jones'`) was not removed; the request-id check accepted a trailing newline; an ingest that stored nothing answered `"ok"`; two documents quoted an old measurement and a wrong variable name | Code review | Trim before and after the possessive; `fullmatch`; `"no_text"` status (§9); documents corrected | `test_clean_person_span_…`, `test_request_id_pattern_must_match_the_whole_value`, `test_pdf_without_text_is_reported_as_no_text` |
 | `sources` listed every retrieved excerpt, not the ones the answer came from: ~3.5 sources from 2–3 files per answer, never one | Design and evaluator reviews; measured from the benchmark's own answers | The model returns the excerpt numbers it used; sources are built only from those that exist; fallback to all if none (§9). Source precision added to the benchmark. Precise sources also exposed an end-to-end test that expected the wrong page (the budget is on page 1); it had passed only because every page was cited | `test_sources_are_only_the_excerpts_the_model_cites`, `test_only_excerpts_that_were_given_can_be_cited`, *eval* §12 |
 | The OpenAI-compatible adapter always sent `max_tokens`, which OpenAI's recent models reject (400, so every question was a 503 with OpenAI) | Running the benchmark against OpenAI | The field name is a setting, `max_tokens` by default (Ollama ignores the newer name) (§9) | `test_openai_compatible_can_name_the_limit_max_completion_tokens`, *eval* §12 |
+| Changing `DOCINT_EMBEDDING_MODEL` with documents already stored broke `/ask` (503 on every question when the vector size differs, wrong results when it does not) | Code review, reproduced | The collection records its embedding model; a different one stops the service at startup with a message naming both (§9) | `test_a_collection_refuses_a_different_embedding_model` |
 
 ## Use of AI tools
 

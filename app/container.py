@@ -76,6 +76,7 @@ def build_container(settings: Settings) -> Container:
     vector_store = ChromaVectorStore(
         path=settings.vector_store_path,
         collection_name=settings.vector_collection_name,
+        embedding_model=settings.embedding_model,
         max_retries=settings.vector_store_max_retries,
         retry_backoff_seconds=settings.vector_store_retry_backoff_seconds,
     )

@@ -13,6 +13,10 @@ Resilience in embedded mode:
   before giving up (a busy SQLite file, for example, clears quickly). Every
   operation is safe to repeat: searches change nothing, and writes use
   content-derived ids, so writing the same chunks twice leaves one copy.
+- **One embedding model per collection.** The model that wrote the vectors
+  is stored in the collection's metadata; opening it with another model is
+  refused, since its query vectors would not be comparable (a different
+  size fails every search, the same size gives wrong results silently).
 - **No timeout.** Chroma runs inside this process; a call in progress cannot
   be cancelled safely from another thread. A client-server store (Chroma
   server, Qdrant) would get a network timeout as well; the ``VectorStore``
@@ -35,7 +39,9 @@ from app.domain.models import DocumentChunk, RetrievedChunk
 logger = logging.getLogger(__name__)
 
 # Cosine distance = 1 - cosine similarity; it ignores vector length.
-COLLECTION_METADATA = {"hnsw:space": "cosine"}
+DISTANCE_METADATA = {"hnsw:space": "cosine"}
+# Collection metadata key naming the embedding model that wrote its vectors.
+EMBEDDING_MODEL_KEY = "embedding_model"
 
 # What a search returns besides the ids.
 SEARCH_FIELDS = ["documents", "metadatas", "distances"]
@@ -50,6 +56,7 @@ class ChromaVectorStore:
         self,
         path: Path,
         collection_name: str,
+        embedding_model: str,
         max_retries: int,
         retry_backoff_seconds: float,
     ) -> None:
@@ -58,12 +65,15 @@ class ChromaVectorStore:
         Args:
             path: directory where Chroma keeps its files.
             collection_name: the collection holding every document's chunks.
+            embedding_model: the model that embeds chunks and questions; a
+                new collection records it, an existing one must match it.
             max_retries: extra attempts after a failed operation.
             retry_backoff_seconds: pause before the first retry; it doubles
                 for each later one.
 
         Raises:
-            VectorStoreError: if the store cannot be opened.
+            VectorStoreError: if the store cannot be opened, or the
+                collection was built with a different embedding model.
         """
         self._max_retries = max_retries
         self._retry_backoff_seconds = retry_backoff_seconds
@@ -74,14 +84,41 @@ class ChromaVectorStore:
                 # nothing about the documents should leave the machine.
                 settings=ChromaSettings(anonymized_telemetry=False),
             )
+            # An existing collection keeps the metadata it was created with.
             self._collection = client.get_or_create_collection(
-                name=collection_name, metadata=COLLECTION_METADATA
+                name=collection_name,
+                metadata={**DISTANCE_METADATA, EMBEDDING_MODEL_KEY: embedding_model},
             )
             # Chroma rejects a single call with more items than this.
             self._max_batch_size = client.get_max_batch_size()
         except Exception as error:  # Chroma raises many types; all mean the same here.
             raise VectorStoreError("The vector store could not be opened") from error
+        self._check_embedding_model(collection_name, embedding_model)
         logger.info("vector store opened", extra={"path": str(path), "collection": collection_name})
+
+    def _check_embedding_model(self, collection_name: str, embedding_model: str) -> None:
+        """Refuse a collection whose vectors come from another embedding model.
+
+        Collections created before the model was recorded have no entry; they
+        are accepted with a warning.
+
+        Raises:
+            VectorStoreError: if the recorded model differs from ``embedding_model``.
+        """
+        metadata = self._collection.metadata or {}
+        recorded_model = metadata.get(EMBEDDING_MODEL_KEY)
+        if recorded_model is None:
+            logger.warning(
+                "vector store collection does not record its embedding model",
+                extra={"collection": collection_name},
+            )
+            return
+        if recorded_model != embedding_model:
+            raise VectorStoreError(
+                f"The collection '{collection_name}' holds vectors from {recorded_model}, "
+                f"but DOCINT_EMBEDDING_MODEL is {embedding_model}. Use that model, or "
+                "re-ingest the documents into a new DOCINT_VECTOR_COLLECTION_NAME."
+            )
 
     def replace_document(
         self,

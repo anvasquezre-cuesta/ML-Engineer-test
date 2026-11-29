@@ -2,7 +2,9 @@
 
 from pathlib import Path
 
+import chromadb
 import pytest
+from chromadb.config import Settings as ChromaSettings
 
 from app.adapters.chroma_store import ChromaVectorStore
 from app.domain.errors import VectorStoreError
@@ -20,11 +22,14 @@ def make_chunk(document_id: str, page_number: int, chunk_index: int, text: str) 
     )
 
 
-def open_store(path: Path, max_retries: int = 2) -> ChromaVectorStore:
+def open_store(
+    path: Path, max_retries: int = 2, embedding_model: str = "test-embedder"
+) -> ChromaVectorStore:
     """A store with no pause between retries, so tests stay fast."""
     return ChromaVectorStore(
         path=path,
         collection_name="test-chunks",
+        embedding_model=embedding_model,
         max_retries=max_retries,
         retry_backoff_seconds=0.0,
     )
@@ -161,3 +166,29 @@ def test_retries_stop_after_the_configured_number(tmp_path: Path) -> None:
     with pytest.raises(VectorStoreError, match="could not be searched"):
         store.search([1.0, 0.0], top_k=1)
     assert flaky.calls == 2
+
+
+def test_a_collection_refuses_a_different_embedding_model(tmp_path: Path) -> None:
+    path = tmp_path / "chroma"
+    open_store(path, embedding_model="model-a").replace_document(
+        "doc-a", [make_chunk("doc-a", 0, 0, "a")], [[1.0, 0.0]]
+    )
+
+    with pytest.raises(VectorStoreError, match="holds vectors from model-a"):
+        open_store(path, embedding_model="model-b")
+
+    # The same model reopens it normally.
+    assert len(open_store(path, embedding_model="model-a").search([1.0, 0.0], top_k=1)) == 1
+
+
+def test_a_collection_without_a_recorded_model_is_accepted(tmp_path: Path) -> None:
+    path = tmp_path / "chroma"
+    # Same client settings as the adapter: Chroma allows one per path.
+    client = chromadb.PersistentClient(
+        path=str(path), settings=ChromaSettings(anonymized_telemetry=False)
+    )
+    client.get_or_create_collection("test-chunks", metadata={"hnsw:space": "cosine"})
+
+    store = open_store(path, embedding_model="model-a")
+
+    assert store.search([1.0, 0.0], top_k=1) == []
