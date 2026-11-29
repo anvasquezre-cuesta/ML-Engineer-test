@@ -84,6 +84,24 @@ enough to compare options, not to promise accuracy on real-world documents.
 - **`.env.example`** documents every variable with its default; a test checks
   it lists every setting. The real `.env` is ignored by git.
 
+**Configurations by business constraint.** The OCR, NER and LLM choices are
+settings, with no code change; the deployment column (`DESIGN.md` §4) and the
+low-confidence OCR fallback (`DESIGN.md` §7) are architecture, not settings.
+
+| Priority | OCR | NER | LLM | Deployment |
+|---|---|---|---|---|
+| Low latency | 150 DPI | `en_core_web_lg` | Small local model | More workers per machine (less memory each) |
+| Maximum accuracy (default) | 200 DPI; stronger OCR for low-confidence pages | `en_core_web_trf` | Larger model, local or API | ~3 GB per worker |
+| Private / on-premises | Tesseract | Local spaCy | Ollama or vLLM through the OpenAI-compatible adapter | Nothing leaves the network |
+| High volume | 200 DPI | `trf`, or `lg` if memory-bound | Shared inference server | Queue + worker pool + shared vector database |
+
+**Open questions for the business owner** (the assumptions in `DESIGN.md` §1
+stand in for the answers): the real document mix (scan quality, languages,
+handwriting, photos); peak volume and latency targets per endpoint; whether
+any data may go to an external API, and under which agreement; what a
+reviewer does with a missed or a wrong name; how long documents and vectors
+are kept, and who may query them.
+
 ## 3. Input validation
 
 | Check | How | Result |
@@ -113,7 +131,7 @@ size limit is enforced from the headers, before the body arrives.
   - *Alternatives:* deep-learning OCR (PaddleOCR, docTR) is more robust on
     poor scans and photos but heavier and slower on CPU; OCR-free document
     models (Donut, Nougat) give no word boxes; vision-language models and
-    cloud OCR are covered in `DESIGN.md` §6.
+    cloud OCR are covered in `DESIGN.md` §5.
 - **Pages are rendered with PyMuPDF at 200 DPI, in grayscale.**
 
   | DPI (measured) | OCR s/page | Mean confidence | Text vs 300 DPI |
@@ -217,7 +235,7 @@ This is the core of the service: a name without a location is not auditable.
 - **Why `trf`.** In a compliance setting a missed name is the costly error.
   `trf` was the only model to find all 55 occurrences (`Elizabeth Park` is the
   hard case: "Park" is a common word). Its ~70 ms per page is small next to
-  OCR; its real cost is memory, which drives worker sizing (`DESIGN.md` §5).
+  OCR; its real cost is memory, which drives worker sizing (`DESIGN.md` §4).
 - **The model is configurable.** `lg` is the light alternative for small
   machines.
 - **It must return character spans**, which rules out an LLM as the default
@@ -233,7 +251,7 @@ This is the core of the service: a name without a location is not auditable.
   threads at once, so calls are serialised. The wait is short (tens of ms per
   page, while OCR takes hundreds and runs in parallel), and one copy per
   thread would multiply ~3 GB. At scale each worker process has its own
-  model (`DESIGN.md` §5).
+  model (`DESIGN.md` §4).
 - *Compatibility checked:* `en_core_web_trf` 3.8 uses
   `spacy-curated-transformers`, not Hugging Face `transformers`, so it
   installs alongside `sentence-transformers` without version conflicts.
@@ -431,7 +449,7 @@ This is the core of the service: a name without a location is not auditable.
   behind the same port. A LiteLLM gateway speaks the OpenAI API, so the
   existing OpenAI-compatible adapter already works with it unchanged;
   LangGraph would fit if questions became multi-step (the routing in
-  `DESIGN.md` §8).
+  `DESIGN.md` §7).
 - **Local development uses Ollama** through the OpenAI-compatible adapter: no
   cost, and document text never leaves the machine.
 
