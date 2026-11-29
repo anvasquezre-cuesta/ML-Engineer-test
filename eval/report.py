@@ -1,0 +1,244 @@
+"""Write ``eval/RESULTS.md`` from the JSON files in ``eval/results/``.
+
+Only formats what the ``run_*`` scripts measured; it computes nothing new,
+so the report can be regenerated at any time without re-running models.
+
+Usage::
+
+    uv run python -m eval.report
+"""
+
+from typing import Any
+
+from eval.measurement import EVAL_DIR, read_results
+
+
+def markdown_table(header: list[str], rows: list[list[Any]]) -> str:
+    """Format a Markdown table; every cell is converted with ``str``."""
+    lines = [
+        "| " + " | ".join(header) + " |",
+        "|" + "---|" * len(header),
+    ]
+    lines.extend("| " + " | ".join(str(cell) for cell in row) + " |" for row in rows)
+    return "\n".join(lines)
+
+
+def run_note(document: dict[str, Any]) -> str:
+    """One line saying when and where a result file was produced."""
+    return f"_Run {document['run_at']} on {document['machine']}._"
+
+
+def extraction_section() -> str:
+    """Name extraction: OCR resolution x NER model."""
+    document = read_results("extraction")
+    rows = [
+        [
+            config["config"] + (f" ({config['preset']})" if config["preset"] else ""),
+            config["precision"],
+            config["recall"],
+            config["f1"],
+            f"{config['true_positives']} / {config['false_positives']} / "
+            f"{config['false_negatives']}",
+            f"{config['ocr_ms_per_page_p50']} / {config['ocr_ms_per_page_p95']}",
+            f"{config['ner_ms_per_page_p50']} / {config['ner_ms_per_page_p95']}",
+            config["load_ms"],
+            config["peak_memory_mb"],
+        ]
+        for config in document["results"]
+    ]
+    table = markdown_table(
+        [
+            "Configuration",
+            "Precision",
+            "Recall",
+            "F1",
+            "TP / FP / FN",
+            "OCR ms/page p50 / p95",
+            "NER ms/page p50 / p95",
+            "Load ms",
+            "Peak MB",
+        ],
+        rows,
+    )
+    error_lines = []
+    for config in document["results"]:
+        for error in config["errors"]:
+            error_lines.append(
+                f"- `{config['config']}`, {error['file']} page {error['page']}: "
+                f"missed {error['missed'] or '-'}; extra {error['extra'] or '-'}"
+            )
+    return "\n\n".join(
+        [
+            "## 1. Name extraction (OCR resolution x NER model)",
+            "55 hand-labelled name occurrences on the 5 sample pages "
+            "(`tests/sample_name_labels.py`). Command: `python -m eval.run_extraction`.",
+            run_note(document),
+            table,
+            "Errors per configuration (names as extracted):",
+            "\n".join(error_lines) or "None.",
+        ]
+    )
+
+
+def fuzzy_section() -> str:
+    """Fuzzy matching: scorers x thresholds."""
+    document = read_results("fuzzy")
+    results = document["results"]
+    threshold = results["configured_threshold"]
+    rows = []
+    for scorer in results["scorers"]:
+        configured = scorer["at_configured_threshold"]
+        best = scorer["best"]
+        rows.append(
+            [
+                scorer["scorer"],
+                configured["precision"],
+                configured["recall"],
+                configured["f1"],
+                best["threshold"],
+                best["f1"],
+            ]
+        )
+    table = markdown_table(
+        [
+            "Scorer",
+            f"Precision @ {threshold}",
+            f"Recall @ {threshold}",
+            f"F1 @ {threshold}",
+            "Best threshold",
+            "Best F1",
+        ],
+        rows,
+    )
+    service = results["scorers"][0]
+    error_lines = [
+        f"- {error['error']}: `{error['extracted_name']}` / `{error['requested_name']}` "
+        f"({error['case']}, score {error['score']})"
+        for error in service["errors_at_configured_threshold"]
+    ]
+    return "\n\n".join(
+        [
+            "## 2. Fuzzy matching (scorer x threshold)",
+            f"{results['pair_count']} labelled name pairs "
+            f"({results['same_person_count']} same person), `eval/data/name_pairs.csv`. "
+            "Thresholds swept from 0.80 to 0.95. Command: `python -m eval.run_fuzzy`.",
+            run_note(document),
+            table,
+            f"Errors of the service's scorer at {threshold}:",
+            "\n".join(error_lines) or "None.",
+        ]
+    )
+
+
+def retrieval_section() -> str:
+    """Retrieval: embedding model x chunk size."""
+    document = read_results("retrieval")
+    rows = [
+        [
+            config["config"],
+            config["chunk_count"],
+            config["hit_at_1"],
+            config["hit_at_3"],
+            config["hit_at_5"],
+            config["mrr"],
+            f"{config['query_ms_p50']} / {config['query_ms_p95']}",
+            config["peak_memory_mb"],
+            f"{config['answerable_top_similarity_min']} - "
+            f"{config['answerable_top_similarity_max']}",
+            max(config["unanswerable_top_similarities"]),
+        ]
+        for config in document["results"]
+    ]
+    table = markdown_table(
+        [
+            "Configuration",
+            "Chunks",
+            "hit@1",
+            "hit@3",
+            "hit@5",
+            "MRR",
+            "Query ms p50 / p95",
+            "Peak MB",
+            "Top similarity, answerable (min - max)",
+            "Top similarity, unanswerable (max)",
+        ],
+        rows,
+    )
+    return "\n\n".join(
+        [
+            "## 3. Retrieval (embedding model x chunk size)",
+            "Answerable questions of `eval/data/questions.json`; a chunk is relevant when it "
+            "comes from the right file and contains the evidence quote. Overlap is 15 % of "
+            "the chunk size. Command: `python -m eval.run_retrieval`.",
+            run_note(document),
+            table,
+            "When the highest similarity of an unanswerable question is above the lowest of "
+            "an answerable one, no similarity threshold can separate them.",
+        ]
+    )
+
+
+def answers_section() -> str:
+    """Answering: local LLMs."""
+    document = read_results("answers")
+    results = document["results"]
+    rows = [
+        [
+            model["model"],
+            f"{model['answerable_correct']} / {model['answerable_count']}",
+            f"{model['unanswerable_correct']} / {model['unanswerable_count']}",
+            model["cold_start_ms"],
+            f"{model['answer_ms_p50']} / {model['answer_ms_p95']}",
+            model["prompt_tokens_estimated"],
+            model["answer_tokens_estimated"],
+        ]
+        for model in results["models"]
+    ]
+    table = markdown_table(
+        [
+            "Model",
+            "Answerable correct",
+            "Unanswerable correct",
+            "Cold start ms",
+            "Answer ms p50 / p95",
+            "Prompt tokens (est.)",
+            "Answer tokens (est.)",
+        ],
+        rows,
+    )
+    error_lines = [
+        f'- `{model["model"]}`: "{answer["question"]}" -> "{answer["answer"]}"'
+        for model in results["models"]
+        for answer in model["answers"]
+        if not answer["correct"]
+    ]
+    return "\n\n".join(
+        [
+            "## 4. Answering (local LLMs through Ollama)",
+            f"Retrieval as in the service: `{results['embedding_model']}`, "
+            f"{results['chunk_size_chars']}-character chunks, top {results['retrieval_top_k']}. "
+            "Command: `python -m eval.run_answers`.",
+            run_note(document),
+            table,
+            "Wrong answers:",
+            "\n".join(error_lines) or "None.",
+        ]
+    )
+
+
+def main() -> None:
+    """Write ``eval/RESULTS.md``."""
+    sections = [
+        "# Evaluation results",
+        "Generated by `python -m eval.report` from `eval/results/*.json`; "
+        "see `eval/README.md` for what each number means. Do not edit by hand.",
+        extraction_section(),
+        fuzzy_section(),
+        retrieval_section(),
+        answers_section(),
+    ]
+    (EVAL_DIR / "RESULTS.md").write_text("\n\n".join(sections) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

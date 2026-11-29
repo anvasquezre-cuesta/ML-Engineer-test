@@ -4,11 +4,12 @@ Notable engineering decisions and trade-offs, with the reasoning behind each.
 `DESIGN.md` shows how the pieces fit together; this file explains why each
 piece is the way it is.
 
-**About the measurements.** Values marked *measured* come from prototypes run
-on the three sample PDFs (5 pages, 689 words, 55 hand-labelled person-name
-occurrences) on a laptop CPU, without GPU. They are good enough to compare
-options, not to promise accuracy on real-world documents. The `eval/` folder
-turns them into a reproducible benchmark that runs the service's own code.
+**About the measurements.** Values marked *measured* come from first
+prototypes run on the three sample PDFs (5 pages, 689 words, 55
+hand-labelled person-name occurrences) on a laptop CPU, without GPU. Values
+marked *eval* come from the reproducible benchmark in `eval/` (§12), which
+runs the service's own code; results in `eval/RESULTS.md`. Both are good
+enough to compare options, not to promise accuracy on real-world documents.
 
 ---
 
@@ -175,17 +176,21 @@ This is the core of the service: a name without a location is not auditable.
 
 - **spaCy `en_core_web_trf`** (RoBERTa-based), run page by page.
 
-  | Model (measured) | Precision | Recall | F1 | ms/page | Process memory |
+  | Model (*eval*, 200 DPI) | Precision | Recall | F1 | NER ms/page (p50) | Peak process memory |
   |---|---|---|---|---|---|
-  | `en_core_web_sm` | 0.91 | 0.95 | 0.93 | 10 | 0.5 GB |
-  | `en_core_web_md` | 0.93 | 0.95 | 0.94 | 11 | 0.8 GB |
-  | `en_core_web_lg` | 1.00 | 0.98 | 0.99 | 12 | 1.2 GB |
-  | **`en_core_web_trf`** | **1.00** | **1.00** | **1.00** | **79** | **~3 GB** |
-  | BERT (`dslim/bert-base-NER`), simple aggregation | 0.65 | 0.75 | 0.70 | 97 | 1.2 GB |
+  | `en_core_web_sm` | 0.89 | 0.87 | 0.88 | 7 | 0.7 GB |
+  | `en_core_web_md` | 0.96 | 0.96 | 0.96 | 8 | 1.1 GB |
+  | `en_core_web_lg` | 1.00 | 0.98 | 0.99 | 7 | 1.4 GB |
+  | **`en_core_web_trf`** | **1.00** | **1.00** | **1.00** | **67** | **3.0 GB** |
+  | BERT (`dslim/bert-base-NER`), simple aggregation (*measured*, prototype only) | 0.65 | 0.75 | 0.70 | 97 | 1.2 GB |
+
+  Memory is the whole process (OCR included). The smaller models merge a
+  name with the next word (`Anna Kowalski Notable`), keep a list dash
+  (`- Jennifer Liu`) or miss `Elizabeth Park`.
 
 - **Why `trf`.** In a compliance setting a missed name is the costly error.
   `trf` was the only model to find all 55 occurrences (`Elizabeth Park` is the
-  hard case: "Park" is a common word). Its 79 ms per page is small next to
+  hard case: "Park" is a common word). Its ~70 ms per page is small next to
   OCR; its real cost is memory, which drives worker sizing (`DESIGN.md` §5).
 - **The model is configurable.** `lg` is the light alternative for small
   machines.
@@ -254,12 +259,15 @@ This is the core of the service: a name without a location is not auditable.
   is an exact slice of the page text (the same text extraction builds), so
   paragraph breaks are kept; a "word" longer than a chunk becomes a chunk on
   its own rather than being cut. The samples give 2, 5 and 5 chunks.
-  *Measured* (10 questions with known answers): 300-character chunks put the
-  answer in the top 3 for 9/10; 500 and 800 for 10/10.
+  *eval* (18 answerable questions): the chunk holding the answer is in the
+  top 3 for 17/18 with 300-character chunks, 18/18 with 500 and 17/18 with
+  800.
 - **Embeddings: `all-MiniLM-L6-v2`** (384 dimensions), normalised, encoded in
   batches, on CPU. Calls are serialised with a lock: the Hugging Face
-  tokenizer can fail ("Already borrowed") when two threads use it at once. *Measured:* same top-3 hit rate as `bge-small-en-v1.5` (10/10),
-  loading 6× faster.
+  tokenizer can fail ("Already borrowed") when two threads use it at once.
+  *eval:* `bge-small-en-v1.5` is not clearly better (at 500 characters: same
+  top-3 and top-5 hits, MRR 0.87 for both) and its queries take twice as
+  long (11 vs 6 ms).
 - **Vector store: embedded, persistent Chroma** with cosine distance; path
   from `Settings`. Chroma's anonymous telemetry is turned off, and every
   Chroma failure is wrapped as `VectorStoreError` (503). A separate service is not needed at this scale; the
@@ -275,9 +283,11 @@ This is the core of the service: a name without a location is not auditable.
 - **Retrieval: top `k = 5`.** If nothing is retrieved (for example, an empty
   store), the service answers that the documents do not contain the
   information, with `sources: []`, and does not call the LLM.
-- **No similarity threshold decides "I don't know".** *Measured:* with MiniLM
-  an answerable question scored 0.45 and an unanswerable one 0.46; with
-  `bge-small` they were 0.02 apart. Only a low floor removes clear junk; the
+- **No similarity threshold decides "I don't know".** *eval:* with MiniLM
+  the lowest top similarity of an answerable question is 0.33 and the
+  highest of an unanswerable one 0.52; with `bge-small`, 0.58 and 0.68. The
+  ranges overlap, so any threshold drops answerable questions or lets
+  unanswerable ones through. Only a low floor removes clear junk; the
   prompt makes the model say when the context does not contain the answer.
 - **Prompt:** answer only from the numbered context, keep it short, and when
   the answer is not there reply with one exact sentence ("The documents do not
@@ -361,29 +371,37 @@ scanned pages.
 
 ## 12. Evaluation (`eval/`)
 
-A reproducible benchmark that runs the service's own components and reports,
-per configuration, quality, latency (p50/p95), peak memory, model size, cold
-start and cost.
+A reproducible benchmark (`eval/README.md`) that runs the service's own
+components over alternative models and parameters, and reports quality,
+latency (p50 / p95), load time and peak memory. One command per stage
+writes raw results to `eval/results/`; `python -m eval.report` turns them
+into `eval/RESULTS.md`.
 
 | Dataset | Ground truth |
 |---|---|
-| The three sample PDFs | 55 name occurrences; boxes reviewed in the audit viewer and frozen |
-| Synthetic scanned PDFs, generated by a script | Exact text and boxes; variants with noise, blur, JPEG artefacts, slight skew, low DPI, accented and wrapped names |
-| Labelled name pairs | Same person or not |
-| Questions over the samples | Expected page and key facts; unanswerable questions expect a refusal |
+| The three sample PDFs | 55 hand-labelled name occurrences, shared with the end-to-end tests |
+| 65 name pairs | Same person or not; includes the known hard cases (nicknames, names one or two letters apart) |
+| 24 questions over the samples | 18 with an evidence quote and the key facts of the answer; 6 the documents do not answer |
 
-| Stage | Configurations compared |
-|---|---|
-| OCR | Tesseract at 150 / 200 / 300 DPI; docTR |
-| NER | spaCy `sm` / `md` / `lg` / `trf` |
-| Extraction end to end | Presets: light (150 DPI + `sm`), balanced (200 + `lg`), accurate (200 + `trf`) |
-| Fuzzy matching | Seven scorers × thresholds 0.80–0.95 |
-| Retrieval | MiniLM and bge-small × chunk sizes 300 / 500 / 800; BM25 + vector hybrid |
-| Answering | Local models through Ollama (3B, 7B, 8B); API models costed from measured token counts |
+| Stage | Compared | Result | Decision |
+|---|---|---|---|
+| Extraction | 150 / 200 / 300 DPI × spaCy `sm` / `md` / `lg` / `trf` | `trf` finds 55/55 at every resolution; F1 `lg` 0.99, `md` 0.96, `sm` 0.88. Resolution only changes OCR time (~330 → 515 ms per page) | 200 DPI + `trf` (§4, §7) |
+| Fuzzy matching | 8 scorers × thresholds 0.80–0.95 | `max(ratio, token_sort_ratio)` at 0.90 has the best F1 (0.84, recall 0.94); without normalisation 0.71. Errors: nicknames, and different names one or two letters apart | Kept (§8) |
+| Retrieval | MiniLM, `bge-small` × 300 / 500 / 800-character chunks | MiniLM at 500: answer in the top 3 for 18/18, MRR 0.87; `bge-small` not clearly better and slower per query; no similarity threshold separates unanswerable questions | Kept (§9) |
+| Answering | `qwen2.5:3b`, `qwen2.5:7b` through Ollama | `7b`: 24/24, ~1.7 s per answer. `3b`: 18/18 answerable, but for 3 of 6 unanswerable it wrote its own refusal instead of the exact sentence, so the service did not recognise it and returned sources | `7b` locally; `3b` only where memory is short (§14) |
 
-Alternative models live in a separate `eval` dependency group, outside the
-main dependencies and the Docker image. Cloud OCR, vision-language models and
-LLM-based NER are discussed in `DESIGN.md` rather than run.
+- **Box positions are not scored here.** They were reviewed in the audit
+  viewer on the three samples and are checked by the end-to-end tests.
+- **Limits:** small data (one question is ~6 % of hit@k), no held-out set,
+  and the name pairs were written knowing which cases each scorer fails.
+  The numbers compare options; they do not estimate accuracy elsewhere.
+- **Not run, argued in `DESIGN.md`:** deep-learning or cloud OCR, synthetic
+  degraded scans with exact boxes, hybrid BM25 retrieval, rerankers,
+  LLM-based NER and API LLMs. The answering benchmark records prompt and
+  answer sizes, so an API model's cost per question can be computed from its
+  price (`eval/README.md`).
+- The alternative spaCy models live in a separate `eval` dependency group,
+  outside the main dependencies and the Docker image.
 
 ## 13. Dependencies and packaging
 
@@ -422,9 +440,9 @@ LLM-based NER are discussed in `DESIGN.md` rather than run.
   - The compose default LLM is `qwen2.5:3b`, not the `7b` used locally: the
     service needs about 4 GB (the spaCy transformer model is most of it) and
     `7b` about 5 GB more, over Docker Desktop's default 8 GB; `3b` needs about
-    2.5 GB. *Checked:* it answers the sample questions correctly, including
-    the not-in-the-documents case. `OLLAMA_MODEL=qwen2.5:7b` selects the
-    larger model where memory allows.
+    2.5 GB. *eval* (§12): it answers the 18 answerable questions, but
+    rewords the not-in-the-documents sentence for 3 of 6 unanswerable ones.
+    `OLLAMA_MODEL=qwen2.5:7b` selects the larger model where memory allows.
   - Inside Docker on macOS the model runs on CPU (no Apple GPU), so local
     development keeps using Ollama on the host.
 - **Evaluation:** §12.
