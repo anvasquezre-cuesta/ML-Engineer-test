@@ -29,6 +29,7 @@ from app.config import Settings
 from app.container import build_document_ocr, build_name_extractor
 from app.domain.models import LocatedName, OcrPage
 from app.services.name_extraction import PersonNameExtractor
+from app.timing import elapsed_ms
 from eval.measurement import peak_memory_mb, read_sample_pdfs, write_results
 from eval.metrics import DetectionCounts, compare_occurrences, percentile
 from tests.sample_name_labels import SAMPLE_NAME_LABELS
@@ -65,11 +66,6 @@ def count_occurrences(located_names: list[LocatedName]) -> Counter[str]:
     """
     occurrences = {(located.name, located.span) for located in located_names}
     return Counter(name for name, _ in occurrences)
-
-
-def elapsed_ms_since(started_at: float) -> float:
-    """Milliseconds since ``started_at`` (a ``time.perf_counter()`` value)."""
-    return (time.perf_counter() - started_at) * 1000
 
 
 def score_pages(
@@ -112,7 +108,7 @@ def run_configuration(config_name: str) -> dict[str, Any]:
     load_started_at = time.perf_counter()
     document_ocr = build_document_ocr(settings)
     name_extractor = build_name_extractor(settings)
-    load_ms = elapsed_ms_since(load_started_at)
+    load_ms = elapsed_ms(load_started_at)
 
     ocr_ms_per_page: list[float] = []
     ner_ms_per_page: list[float] = []
@@ -121,12 +117,12 @@ def run_configuration(config_name: str) -> dict[str, Any]:
         for file_name, pdf_bytes in sample_pdfs.items():
             ocr_started_at = time.perf_counter()
             pages = document_ocr.read(pdf_bytes)
-            ocr_ms_per_page.extend([elapsed_ms_since(ocr_started_at) / len(pages)] * len(pages))
+            ocr_ms_per_page.extend([elapsed_ms(ocr_started_at) / len(pages)] * len(pages))
             pages_by_file[file_name] = pages
             for page in pages:
                 ner_started_at = time.perf_counter()
                 name_extractor.extract([page])
-                ner_ms_per_page.append(elapsed_ms_since(ner_started_at))
+                ner_ms_per_page.append(elapsed_ms(ner_started_at))
 
     counts, errors = score_pages(name_extractor, pages_by_file)
     word_count = sum(len(page.words) for pages in pages_by_file.values() for page in pages)

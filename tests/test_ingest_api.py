@@ -40,6 +40,15 @@ def test_ingest_returns_the_contract(app: FastAPI, client: TestClient) -> None:
     assert stub.calls == [(b"%PDF-stub", "memo.pdf")]
 
 
+def test_pdf_without_text_is_reported_as_no_text(app: FastAPI, client: TestClient) -> None:
+    app.dependency_overrides[get_ingestion_service] = lambda: StubIngestionService(chunks_stored=0)
+
+    response = post_ingest(client, b"%PDF-stub")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "no_text", "chunks_stored": 0}
+
+
 def test_vector_store_failure_returns_503(app: FastAPI, client: TestClient) -> None:
     stub = StubIngestionService(
         error=VectorStoreError("The vector store could not save the document")

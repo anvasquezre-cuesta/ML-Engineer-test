@@ -8,7 +8,12 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from app.logging_config import REQUEST_ID_HEADER, JsonFormatter, request_id_var
+from app.logging_config import (
+    _VALID_INCOMING_REQUEST_ID,
+    REQUEST_ID_HEADER,
+    JsonFormatter,
+    request_id_var,
+)
 
 
 def make_record(message: str, **extra_fields: object) -> logging.LogRecord:
@@ -70,6 +75,12 @@ def test_well_formed_incoming_request_id_is_reused(client: TestClient) -> None:
     response = client.get("/health", headers={REQUEST_ID_HEADER: "gateway-42"})
 
     assert response.headers[REQUEST_ID_HEADER] == "gateway-42"
+
+
+@pytest.mark.parametrize("candidate", ["gateway-42\n", "", "x" * 65, "a b"])
+def test_request_id_pattern_must_match_the_whole_value(candidate: str) -> None:
+    # fullmatch: with "^...$" and .match, a trailing newline would pass.
+    assert _VALID_INCOMING_REQUEST_ID.fullmatch(candidate) is None
 
 
 def test_malformed_incoming_request_id_is_replaced(client: TestClient) -> None:

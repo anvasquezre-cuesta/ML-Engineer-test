@@ -28,6 +28,7 @@ from pathlib import Path
 from typing import Any
 
 from app.config import Settings
+from app.timing import elapsed_ms
 from eval.measurement import peak_memory_mb, write_results
 from eval.metrics import hit_at_k, percentile, reciprocal_rank
 from eval.rag_fixtures import build_indexed_store, first_relevant_rank, load_questions
@@ -59,11 +60,6 @@ CONFIGURATIONS: dict[str, RetrievalConfig] = {
 }
 
 
-def elapsed_ms_since(started_at: float) -> float:
-    """Milliseconds since ``started_at`` (a ``time.perf_counter()`` value)."""
-    return (time.perf_counter() - started_at) * 1000
-
-
 def run_configuration(config_name: str) -> dict[str, Any]:
     """Measure one configuration in this process and return its results."""
     config = CONFIGURATIONS[config_name]
@@ -79,7 +75,7 @@ def run_configuration(config_name: str) -> dict[str, Any]:
     with tempfile.TemporaryDirectory() as store_directory:
         started_at = time.perf_counter()
         embedder, vector_store, chunk_count = build_indexed_store(settings, Path(store_directory))
-        load_and_ingest_ms = elapsed_ms_since(started_at)
+        load_and_ingest_ms = elapsed_ms(started_at)
 
         query_ms: list[float] = []
         ranks: list[int | None] = []
@@ -89,7 +85,7 @@ def run_configuration(config_name: str) -> dict[str, Any]:
         for question in questions:
             query_started_at = time.perf_counter()
             retrieved = vector_store.search(embedder.embed_query(question.question), top_k)
-            query_ms.append(elapsed_ms_since(query_started_at))
+            query_ms.append(elapsed_ms(query_started_at))
 
             top_similarity = round(retrieved[0].similarity, 3)
             if not question.answerable:

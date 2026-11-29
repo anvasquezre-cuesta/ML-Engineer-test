@@ -111,7 +111,8 @@ curl -H 'Content-Type: application/json' \
      http://localhost:8000/api/ask
 ```
 
-`names` is optional. Errors come back as JSON with a `detail` message: 400 for
+`names` is optional. `/api/ingest` answers `"status": "no_text"` with
+`chunks_stored: 0` when OCR finds no text (a blank scan). Errors come back as JSON with a `detail` message: 400 for
 a file that is not a usable PDF, 413 for one over the size, page or pixel
 limits, 422 for an invalid request, 500 if OCR fails on a page, 503 when the
 LLM or the vector store is unavailable. Every response carries an

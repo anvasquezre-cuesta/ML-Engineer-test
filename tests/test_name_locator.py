@@ -50,6 +50,8 @@ def make_page(lines: list[list[str]]) -> OcrPage:
         ("dr Sarah Williams", "Sarah Williams"),
         ("Elizabeth Park's", "Elizabeth Park"),
         ("Elizabeth Park’s", "Elizabeth Park"),
+        ("Elizabeth Park's,", "Elizabeth Park"),
+        ("Chris Jones'", "Chris Jones"),
         ("Kevin O'Brien", "Kevin O'Brien"),
         ("(Margaret Thompson),", "Margaret Thompson"),
         ("Drew Barrymore", "Drew Barrymore"),

@@ -27,6 +27,8 @@ from app.services.question_answering import QuestionAnsweringService
 router = APIRouter()
 
 INGEST_SUCCESS_STATUS = "ok"
+# The PDF was valid but OCR found no text (a blank scan): nothing is searchable.
+INGEST_NO_TEXT_STATUS = "no_text"
 
 # Used in answer sources when the client sends no file name.
 DEFAULT_FILE_NAME = "document.pdf"
@@ -49,7 +51,8 @@ def ingest(
     """
     pdf_bytes = read_upload(pdf_file, settings.max_upload_size_bytes)
     chunks_stored = service.ingest(pdf_bytes, file_name=display_file_name(pdf_file.filename))
-    return IngestResponse(status=INGEST_SUCCESS_STATUS, chunks_stored=chunks_stored)
+    status = INGEST_SUCCESS_STATUS if chunks_stored > 0 else INGEST_NO_TEXT_STATUS
+    return IngestResponse(status=status, chunks_stored=chunks_stored)
 
 
 def display_file_name(uploaded_name: str | None) -> str:

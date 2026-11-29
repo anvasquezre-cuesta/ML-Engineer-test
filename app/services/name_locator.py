@@ -25,8 +25,9 @@ from app.services.person_titles import TITLE_ALTERNATION
 # ``start``, while "^" would only match at the very beginning of the page.
 LEADING_TITLES = re.compile(rf"(?:(?:{TITLE_ALTERNATION})\.?\s+)+", re.IGNORECASE)
 
-# The NER includes a possessive in the entity ("Elizabeth Park's").
-TRAILING_POSSESSIVE = re.compile(r"['’]s$")
+# The NER includes a possessive in the entity ("Elizabeth Park's", and the
+# plural form "Chris Jones'").
+TRAILING_POSSESSIVE = re.compile(r"['’]s?$")
 
 # Characters removed from the ends of a name after the steps above.
 EDGE_CHARACTERS_TO_TRIM = " \n,.;:()"
@@ -52,16 +53,24 @@ def clean_person_span(text: str, span: CharSpan) -> CharSpan:
     if title_match:
         start = title_match.end()
 
+    # Trim before and after removing the possessive: in "Park's," the comma
+    # hides the possessive, and removing it can leave a space behind.
+    start, end = trim_edges(text, start, end)
     possessive_match = TRAILING_POSSESSIVE.search(text, start, end)
     if possessive_match:
         end = possessive_match.start()
+    start, end = trim_edges(text, start, end)
 
+    return CharSpan(start=start, end=end)
+
+
+def trim_edges(text: str, start: int, end: int) -> tuple[int, int]:
+    """Move ``start`` and ``end`` inwards past spaces and punctuation."""
     while start < end and text[start] in EDGE_CHARACTERS_TO_TRIM:
         start += 1
     while end > start and text[end - 1] in EDGE_CHARACTERS_TO_TRIM:
         end -= 1
-
-    return CharSpan(start=start, end=end)
+    return start, end
 
 
 def name_from_span(text: str, span: CharSpan) -> str:

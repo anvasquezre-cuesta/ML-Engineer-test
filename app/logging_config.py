@@ -31,7 +31,7 @@ REQUEST_ID_HEADER = "X-Request-ID"
 
 # An id sent by the caller (for example a gateway) is reused only if it looks
 # like an id; anything else could inject arbitrary text into the logs.
-_VALID_INCOMING_REQUEST_ID = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
+_VALID_INCOMING_REQUEST_ID = re.compile(r"[A-Za-z0-9._-]{1,64}")
 
 # Attributes every LogRecord has. Anything else on a record was passed by the
 # caller through ``extra={...}`` and is written as an additional JSON field.
@@ -116,7 +116,7 @@ def configure_logging(level: str) -> None:
 def _choose_request_id(request: Request) -> str:
     """Reuse a well-formed incoming ``X-Request-ID``, or create a new one."""
     incoming_request_id = request.headers.get(REQUEST_ID_HEADER)
-    if incoming_request_id and _VALID_INCOMING_REQUEST_ID.match(incoming_request_id):
+    if incoming_request_id and _VALID_INCOMING_REQUEST_ID.fullmatch(incoming_request_id):
         return incoming_request_id
     return uuid.uuid4().hex
 

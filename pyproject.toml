@@ -27,8 +27,7 @@ dependencies = [
     # directly so [tool.uv.sources] can pick its CPU-only build on Linux.
     "torch>=2.15.0",
     "chromadb>=1.5.9",
-    # LLM / HTTP
-    "httpx>=0.29.0",
+    # LLM
     "anthropic>=2.14.0",
     "openai>=3.60.0",
 ]
@@ -37,8 +36,9 @@ dependencies = [
 dev = [
     "pytest>=9.2.0",
     "pytest-asyncio>=1.5.0",
-    "pytest-cov>=7.1.0",
     "ruff>=0.17.6",
+    # The tests replace the openai SDK's transport (it is built on httpx).
+    "httpx>=0.29.0",
 ]
 
 [dependency-groups]

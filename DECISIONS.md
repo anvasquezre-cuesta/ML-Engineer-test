@@ -56,11 +56,11 @@ enough to compare options, not to promise accuracy on real-world documents.
 
 - **One `Settings` class** (`pydantic-settings`) holds every tunable value:
   render DPI, OCR language and page-segmentation mode (0 and 2 rejected: they
-  return no words), size and page limits,
-  model names, fuzzy threshold, chunk size and overlap, `top_k`, LLM provider,
-  base URL, model, timeout and retries, vector-store path.
+  return no words), size, page and `names` limits, model names, fuzzy
+  threshold, chunk size and overlap, `top_k`, LLM provider, base URL, model,
+  timeout, retries and structured output, vector-store path and retries.
 - **Environment variables with the `DOCINT_` prefix** override any value (for
-  example `DOCINT_OCR_DPI=300`). The prefix avoids clashes with unrelated
+  example `DOCINT_OCR_RENDER_DPI=300`). The prefix avoids clashes with unrelated
   variables.
 - **Validated at startup.** An invalid value stops the service from starting
   instead of failing on the first request.
@@ -300,6 +300,9 @@ This is the core of the service: a name without a location is not auditable.
   collide. Each chunk also stores `document_id`, `file_name` (client input:
   no directory, no control characters, at most 255 characters),
   `page_number` and `chunk_index`.
+- **A PDF with no text** (a blank scan) is valid: `/api/ingest` answers
+  `"status": "no_text"` with `chunks_stored: 0`, so the client can tell it
+  apart from a document that is now searchable (`"ok"`).
 - **Re-ingesting a document replaces it, write first:** the new chunks are
   upserted, then the document's chunks that are not among them are deleted
   by id. It is never duplicated and never keeps stale chunks (for example
@@ -537,6 +540,7 @@ reproduced first, then fixed with a test.
 | A render DPI allowed by the settings (600) put every Letter page over the pixel budget, so all documents were refused with 413; page-segmentation modes 0 and 2 returned no words, so every document looked empty | Code review | Both rejected at startup with a message naming the settings (§2, §3) | `test_render_dpi_must_fit_ordinary_pages_in_the_pixel_budget`, `test_page_segmentation_modes_without_text_are_rejected` |
 | The `names` field had no limit on how many names or how long (each is compared with every extracted name) | Security pass | At most 1,000 names of 100 characters, configurable; 422 otherwise (§3) | `test_names_over_the_limits_are_rejected_with_422` |
 | Pages of different sizes and rotated pages were never tested; the coordinate frame (visible page, after rotation) was not written down | Code review; rotation checked with real OCR | Tests for mixed sizes and a 90° page; frame and the upside-down limit documented (§5) | `test_pages_of_different_sizes_keep_their_own_size`, `test_rotated_page_is_read_as_displayed` |
+| Small issues: a possessive followed by punctuation (`Park's,`) kept the possessive, and the plural form (`Jones'`) was not removed; the request-id check accepted a trailing newline; an ingest that stored nothing answered `"ok"`; two documents quoted an old measurement and a wrong variable name | Code review | Trim before and after the possessive; `fullmatch`; `"no_text"` status (§9); documents corrected | `test_clean_person_span_…`, `test_request_id_pattern_must_match_the_whole_value`, `test_pdf_without_text_is_reported_as_no_text` |
 
 ## Use of AI tools
 
@@ -546,6 +550,8 @@ An AI coding assistant was used during development for:
 - Prototyping and measuring alternative models and parameters.
 - Drafting boilerplate, tests and documentation.
 - Discussing design alternatives and their trade-offs.
+- Reviewing the finished code, design and commit history before delivery
+  (the findings and fixes are in §15).
 
 All design decisions were made by me. Every line of code was reviewed by me,
 and I can explain and modify any part of it.

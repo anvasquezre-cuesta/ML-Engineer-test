@@ -8,8 +8,9 @@ Consecutive chunks overlap: each one starts with the last words of the
 previous one (up to ``overlap_chars``). A sentence that falls on a boundary is
 then complete in at least one chunk, so it can still be retrieved.
 
-*Measured* (10 questions with known answers): 500-character chunks put the
-answer in the top 3 for 10/10 questions; 300-character chunks for 9/10.
+*eval* (``eval/run_retrieval.py``, 18 answerable questions): with
+500-character chunks the chunk holding the answer is in the top 3 for 18/18;
+with 300 or 800 characters, 17/18.
 """
 
 import re
