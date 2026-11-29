@@ -77,6 +77,21 @@ def test_invalid_environment_variable_is_rejected(monkeypatch: pytest.MonkeyPatc
         Settings(_env_file=None)
 
 
+@pytest.mark.parametrize("mode", [0, 2])
+def test_page_segmentation_modes_without_text_are_rejected(mode: int) -> None:
+    with pytest.raises(ValidationError, match="returns no text"):
+        Settings(_env_file=None, ocr_page_segmentation_mode=mode)
+
+
+def test_render_dpi_must_fit_ordinary_pages_in_the_pixel_budget() -> None:
+    # 600 DPI: a Legal page is 5100 x 8400 = 42.8 million pixels.
+    with pytest.raises(ValidationError, match="over max_pixels_per_page"):
+        Settings(_env_file=None, ocr_render_dpi=600)
+
+    allowed = Settings(_env_file=None, ocr_render_dpi=600, max_pixels_per_page=50_000_000)
+    assert allowed.ocr_render_dpi == 600
+
+
 @pytest.mark.parametrize("overlap_chars", [500, 600])
 def test_chunk_overlap_must_be_smaller_than_chunk_size(overlap_chars: int) -> None:
     with pytest.raises(ValidationError, match="must be smaller than"):

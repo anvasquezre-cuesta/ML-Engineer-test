@@ -48,25 +48,33 @@ def extract(
     A plain ``def``: OCR and NER are CPU-bound, so FastAPI runs this in its
     thread pool and the event loop keeps serving other requests.
     """
-    requested_names = [full_name(pair) for pair in parse_requested_names(names)]
+    name_pairs = parse_requested_names(
+        names, settings.max_requested_names, settings.max_requested_name_chars
+    )
+    requested_names = [full_name(pair) for pair in name_pairs]
     pdf_bytes = read_upload(pdf_file, settings.max_upload_size_bytes)
 
     result = service.extract(pdf_bytes, requested_names)
     return to_extraction_response(result)
 
 
-def parse_requested_names(names_json: str | None) -> list[NamePair]:
+def parse_requested_names(
+    names_json: str | None, max_names: int, max_name_chars: int
+) -> list[NamePair]:
     """Parse the ``names`` form field.
 
     Args:
         names_json: a JSON list of name pairs, or ``None``/blank when omitted.
+        max_names: most name pairs accepted.
+        max_name_chars: longest first or last name accepted.
 
     Returns:
         The name pairs; empty when the field was omitted.
 
     Raises:
         RequestValidationError: (answered as 422) if the field is not valid
-            JSON, not a list of name pairs, or a name is blank.
+            JSON, not a list of name pairs, has too many pairs, or a name is
+            blank or too long.
     """
     if names_json is None or not names_json.strip():
         return []
@@ -81,21 +89,22 @@ def parse_requested_names(names_json: str | None) -> list[NamePair]:
             ]
         ) from error
 
-    # The contract only requires one character, so "  " would pass; a name
-    # made of spaces cannot be matched against anything.
+    if len(name_pairs) > max_names:
+        raise names_error(NAMES_FIELD_LOCATION, f"at most {max_names} names are accepted")
     for index, pair in enumerate(name_pairs):
+        location = (*NAMES_FIELD_LOCATION, index)
+        # The contract only requires one character, so "  " would pass; a name
+        # made of spaces cannot be matched against anything.
         if not pair.first_name.strip() or not pair.last_name.strip():
-            raise RequestValidationError(
-                [
-                    {
-                        "type": "value_error",
-                        "loc": (*NAMES_FIELD_LOCATION, index),
-                        "msg": "first_name and last_name must not be blank",
-                        "input": pair.model_dump(),
-                    }
-                ]
-            )
+            raise names_error(location, "first_name and last_name must not be blank")
+        if max(len(pair.first_name), len(pair.last_name)) > max_name_chars:
+            raise names_error(location, f"names longer than {max_name_chars} characters")
     return name_pairs
+
+
+def names_error(location: tuple[str | int, ...], message: str) -> RequestValidationError:
+    """A 422 error pointing at the ``names`` field (or one of its entries)."""
+    return RequestValidationError([{"type": "value_error", "loc": location, "msg": message}])
 
 
 def full_name(pair: NamePair) -> str:

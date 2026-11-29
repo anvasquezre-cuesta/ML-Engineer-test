@@ -12,10 +12,19 @@ service immediately instead of failing on the first request.
 from pathlib import Path
 from typing import Literal, Self
 
-from pydantic import Field, SecretStr, model_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BYTES_PER_MEGABYTE = 1024 * 1024
+
+# The largest common office page, US Legal (8.5 x 14 in). At the configured
+# render DPI it must fit the pixel budget, or ordinary documents would be
+# rejected as too large.
+LARGEST_COMMON_PAGE_INCHES = (8.5, 14.0)
+
+# Tesseract page segmentation modes that return no words: 0 only detects
+# orientation and script, 2 is not implemented.
+PAGE_SEGMENTATION_MODES_WITHOUT_TEXT = {0, 2}
 
 LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR"]
 LlmProvider = Literal["openai_compatible", "anthropic"]
@@ -51,6 +60,10 @@ class Settings(BaseSettings):
     # page is about 3.9 million pixels; the budget rejects crafted PDFs with
     # huge pages before they are rendered.
     max_pixels_per_page: int = Field(default=25_000_000, gt=0)
+    # Requested names are each compared with every extracted name; these
+    # bound that work and the size of one name.
+    max_requested_names: int = Field(default=1000, gt=0)
+    max_requested_name_chars: int = Field(default=100, gt=0)
 
     # --- OCR ---
     ocr_render_dpi: int = Field(default=200, ge=72, le=600)
@@ -111,6 +124,38 @@ class Settings(BaseSettings):
     def max_upload_size_bytes(self) -> int:
         """Upload size limit converted to bytes."""
         return self.max_upload_size_mb * BYTES_PER_MEGABYTE
+
+    @field_validator("ocr_page_segmentation_mode")
+    @classmethod
+    def check_page_segmentation_mode_returns_text(cls, mode: int) -> int:
+        """Reject the Tesseract modes that never return words.
+
+        Raises:
+            ValueError: if the mode is 0 or 2.
+        """
+        if mode in PAGE_SEGMENTATION_MODES_WITHOUT_TEXT:
+            raise ValueError(f"page segmentation mode {mode} returns no text; use 1 or 3-13")
+        return mode
+
+    @model_validator(mode="after")
+    def check_common_pages_fit_the_pixel_budget(self) -> Self:
+        """Reject a render DPI at which ordinary pages exceed the pixel budget.
+
+        Raises:
+            ValueError: if a US Legal page at ``ocr_render_dpi`` has more
+                pixels than ``max_pixels_per_page``.
+        """
+        width_inches, height_inches = LARGEST_COMMON_PAGE_INCHES
+        page_pixels = round(width_inches * self.ocr_render_dpi) * round(
+            height_inches * self.ocr_render_dpi
+        )
+        if page_pixels > self.max_pixels_per_page:
+            raise ValueError(
+                f"at ocr_render_dpi={self.ocr_render_dpi} a US Legal page has {page_pixels} "
+                f"pixels, over max_pixels_per_page ({self.max_pixels_per_page}); "
+                "lower the DPI or raise the budget"
+            )
+        return self
 
     @model_validator(mode="after")
     def check_chunk_overlap_is_smaller_than_chunk(self) -> Self:

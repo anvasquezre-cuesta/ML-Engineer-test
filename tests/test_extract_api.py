@@ -152,6 +152,31 @@ def test_malformed_names_are_rejected_with_422(
     assert stub.calls == []  # Rejected before any expensive work.
 
 
+@pytest.mark.parametrize(
+    ("names", "message"),
+    [
+        (
+            '[{"first_name": "A", "last_name": "B"}, {"first_name": "C", "last_name": "D"}]',
+            "at most 1",
+        ),
+        ('[{"first_name": "Robert", "last_name": "Chenchenchen"}]', "longer than 10"),
+    ],
+    ids=["too-many-names", "name-too-long"],
+)
+def test_names_over_the_limits_are_rejected_with_422(names: str, message: str) -> None:
+    settings = Settings(_env_file=None, max_requested_names=1, max_requested_name_chars=10)
+    app = create_app(settings, container_builder=build_fake_container)
+    stub = StubExtractionService()
+    use_stub(app, stub)
+
+    with TestClient(app) as limited_client:
+        response = post_extract(limited_client, b"%PDF-stub", names=names)
+
+    assert response.status_code == 422
+    assert message in response.json()["detail"][0]["msg"]
+    assert stub.calls == []
+
+
 def test_missing_pdf_file_is_rejected_with_422(client: TestClient) -> None:
     response = client.post(EXTRACT_URL, data={"names": "[]"})
 
