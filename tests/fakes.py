@@ -11,6 +11,7 @@ from app.container import Container
 from app.domain.errors import OcrFailedError
 from app.domain.models import Box, CharSpan, LineId, OcrWord
 from app.services.document_ocr import DocumentOcrService
+from app.services.extraction import ExtractionService
 from app.services.name_extraction import PersonNameExtractor
 
 
@@ -73,4 +74,14 @@ def build_fake_container(settings: Settings) -> Container:
         recognizer=FakePersonRecognizer(names=[]),
         min_name_words=settings.ner_min_name_words,
     )
-    return Container(settings=settings, document_ocr=document_ocr, name_extractor=name_extractor)
+    extraction = ExtractionService(
+        document_ocr=document_ocr,
+        name_extractor=name_extractor,
+        fuzzy_match_threshold=settings.fuzzy_match_threshold,
+    )
+    return Container(
+        settings=settings,
+        document_ocr=document_ocr,
+        name_extractor=name_extractor,
+        extraction=extraction,
+    )

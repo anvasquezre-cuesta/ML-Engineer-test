@@ -173,3 +173,17 @@ class NameMatch:
     extracted_name: str
     requested_name: str
     score: float
+
+
+@dataclass(frozen=True)
+class ExtractionResult:
+    """Everything extraction found in one document.
+
+    Attributes:
+        located_names: every name line segment with its page and box, in page
+            order, then reading order.
+        matches: requested names matched by an extracted name, best first.
+    """
+
+    located_names: tuple[LocatedName, ...]
+    matches: tuple[NameMatch, ...]

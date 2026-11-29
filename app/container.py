@@ -14,6 +14,7 @@ from app.adapters.spacy_ner import SpacyPersonRecognizer
 from app.adapters.tesseract_ocr import TesseractOcrEngine
 from app.config import Settings
 from app.services.document_ocr import DocumentOcrService
+from app.services.extraction import ExtractionService
 from app.services.name_extraction import PersonNameExtractor
 
 
@@ -25,11 +26,13 @@ class Container:
         settings: the validated service configuration.
         document_ocr: turns PDF bytes into OCR pages with boxes in points.
         name_extractor: finds person names, with boxes, on OCR pages.
+        extraction: the full extraction use case (OCR, names, fuzzy matching).
     """
 
     settings: Settings
     document_ocr: DocumentOcrService
     name_extractor: PersonNameExtractor
+    extraction: ExtractionService
 
 
 def build_container(settings: Settings) -> Container:
@@ -68,4 +71,9 @@ def build_container(settings: Settings) -> Container:
         settings=settings,
         document_ocr=document_ocr,
         name_extractor=name_extractor,
+        extraction=ExtractionService(
+            document_ocr=document_ocr,
+            name_extractor=name_extractor,
+            fuzzy_match_threshold=settings.fuzzy_match_threshold,
+        ),
     )
