@@ -91,10 +91,17 @@ class Settings(BaseSettings):
     llm_base_url: str | None = "http://localhost:11434/v1"
     llm_api_key: SecretStr | None = None
     llm_model: str = Field(default="qwen2.5:7b", min_length=1)
-    llm_timeout_seconds: float = Field(default=60.0, gt=0.0)
+    # Per attempt: a question can wait up to timeout x (1 + retries) before a
+    # 503. Local answers take ~1-8 s, so 30 s leaves room for a cold start
+    # while capping the worst case at 90 s.
+    llm_timeout_seconds: float = Field(default=30.0, gt=0.0)
     llm_max_retries: int = Field(default=2, ge=0)
     llm_max_output_tokens: int = Field(default=512, gt=0)
     llm_temperature: float = Field(default=0.0, ge=0.0, le=2.0)
+    # Ask the provider to enforce the reply's JSON structure (OpenAI-compatible
+    # "json_schema" response format, Anthropic structured outputs). Turn off
+    # for servers that do not support it; the reply is validated either way.
+    llm_structured_output: bool = True
 
     @property
     def max_upload_size_bytes(self) -> int:

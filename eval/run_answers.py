@@ -2,7 +2,9 @@
 
 Indexes the sample PDFs once with the service's default settings, then asks
 every question in ``eval/data/questions.json`` through the service's own
-``QuestionAnsweringService``, once per model. An answer is correct when:
+``QuestionAnsweringService``, once per model and per structured-output
+mode (the provider enforcing the reply's JSON schema, or the prompt alone).
+An answer is correct when:
 
 - answerable question: it mentions every key fact and its sources include
   the right file;
@@ -11,9 +13,13 @@ every question in ``eval/data/questions.json`` through the service's own
   own words but still cites sources is wrong: a client would take those
   sources as evidence.
 
-Reports accuracy on each kind of question, answer time (cold start, p50,
-p95) and the prompt and answer sizes in estimated tokens, from which the cost
-of an API model can be computed (see ``eval/README.md``).
+A reply the service cannot read (not the expected JSON) counts as wrong and
+is reported separately.
+
+Reports accuracy on each kind of question, unreadable replies, answer time
+(cold start, p50, p95) and the mean prompt and answer sizes in tokens as the
+server counts them, from which the cost of an API model can be computed (see
+``eval/README.md``).
 
 Needs a running Ollama server with the models pulled
 (``ollama pull qwen2.5:3b``, ``ollama pull qwen2.5:7b``).
@@ -31,7 +37,8 @@ from typing import Any
 
 from app.config import Settings
 from app.container import build_llm_client
-from app.domain.models import Answer
+from app.domain.errors import LlmUnavailableError
+from app.domain.models import Answer, LlmReply, ResponseSchema
 from app.domain.ports import Embedder, LlmClient, VectorStore
 from app.services.question_answering import QuestionAnsweringService
 from eval.measurement import write_results
@@ -39,29 +46,34 @@ from eval.metrics import percentile
 from eval.rag_fixtures import EvalQuestion, build_indexed_store, load_questions
 
 MODELS = ["qwen2.5:3b", "qwen2.5:7b"]
-
-# Rough size of an English token in characters, used only to estimate token
-# counts (the LLM port returns text, not the provider's token usage).
-CHARACTERS_PER_TOKEN = 4
+# True: the provider enforces the reply's JSON schema; False: the prompt alone.
+STRUCTURED_OUTPUT_MODES = [False, True]
 
 
 @dataclass
 class RecordingLlmClient:
-    """Wraps an ``LlmClient`` and records the size of every prompt and reply.
+    """Wraps an ``LlmClient`` and records the token counts of every reply.
 
     Implements the same port, so the question answering service uses it
     without knowing it is being measured.
     """
 
     inner: LlmClient
-    prompt_characters: list[int] = field(default_factory=list)
-    reply_characters: list[int] = field(default_factory=list)
+    input_tokens: list[int] = field(default_factory=list)
+    output_tokens: list[int] = field(default_factory=list)
 
-    def complete(self, system_prompt: str, user_prompt: str) -> str:
-        """Call the wrapped client and record the sizes."""
-        reply = self.inner.complete(system_prompt, user_prompt)
-        self.prompt_characters.append(len(system_prompt) + len(user_prompt))
-        self.reply_characters.append(len(reply))
+    def complete(
+        self,
+        system_prompt: str,
+        user_prompt: str,
+        response_schema: ResponseSchema | None = None,
+    ) -> LlmReply:
+        """Call the wrapped client and record the token counts it reports."""
+        reply = self.inner.complete(system_prompt, user_prompt, response_schema)
+        if reply.input_tokens is not None:
+            self.input_tokens.append(reply.input_tokens)
+        if reply.output_tokens is not None:
+            self.output_tokens.append(reply.output_tokens)
         return reply
 
 
@@ -76,16 +88,20 @@ def is_correct(answer: Answer, question: EvalQuestion) -> bool:
     return mentions_every_fact and cites_right_file
 
 
-def estimated_tokens(characters: list[int]) -> int:
-    """Average size in estimated tokens."""
-    return round(sum(characters) / len(characters) / CHARACTERS_PER_TOKEN)
+def mean_or_none(values: list[int]) -> int | None:
+    """Rounded mean, or None when the server reported no counts."""
+    return round(sum(values) / len(values)) if values else None
 
 
 def evaluate_model(
-    model: str, embedder: Embedder, vector_store: VectorStore, questions: list[EvalQuestion]
+    model: str,
+    structured_output: bool,
+    embedder: Embedder,
+    vector_store: VectorStore,
+    questions: list[EvalQuestion],
 ) -> dict[str, Any]:
-    """Ask every question with one model and score the answers."""
-    settings = Settings(_env_file=None, llm_model=model)
+    """Ask every question with one model and mode, and score the answers."""
+    settings = Settings(_env_file=None, llm_model=model, llm_structured_output=structured_output)
     llm_client = RecordingLlmClient(build_llm_client(settings))
     question_answering = QuestionAnsweringService(
         embedder=embedder,
@@ -104,15 +120,21 @@ def evaluate_model(
     answers: list[dict[str, Any]] = []
     for question in questions:
         started_at = time.perf_counter()
-        answer = question_answering.answer(question.question)
+        try:
+            answer = question_answering.answer(question.question)
+        except LlmUnavailableError as error:
+            # The model answered, but not in the expected JSON (or was cut off).
+            answer = None
+            failure = str(error)
         answer_ms.append((time.perf_counter() - started_at) * 1000)
         answers.append(
             {
                 "question": question.question,
                 "answerable": question.answerable,
-                "answer": answer.text,
-                "sources": list(answer.sources),
-                "correct": is_correct(answer, question),
+                "answer": answer.text if answer else f"[unreadable: {failure}]",
+                "sources": list(answer.sources) if answer else [],
+                "correct": answer is not None and is_correct(answer, question),
+                "unreadable": answer is None,
             }
         )
 
@@ -120,6 +142,8 @@ def evaluate_model(
     unanswerable = [entry for entry in answers if not entry["answerable"]]
     return {
         "model": model,
+        "structured_output": structured_output,
+        "unreadable_count": sum(entry["unreadable"] for entry in answers),
         "answerable_correct": sum(entry["correct"] for entry in answerable),
         "answerable_count": len(answerable),
         "unanswerable_correct": sum(entry["correct"] for entry in unanswerable),
@@ -127,8 +151,8 @@ def evaluate_model(
         "cold_start_ms": round(cold_start_ms),
         "answer_ms_p50": round(percentile(answer_ms, 50)),
         "answer_ms_p95": round(percentile(answer_ms, 95)),
-        "prompt_tokens_estimated": estimated_tokens(llm_client.prompt_characters),
-        "answer_tokens_estimated": estimated_tokens(llm_client.reply_characters),
+        "prompt_tokens_mean": mean_or_none(llm_client.input_tokens),
+        "answer_tokens_mean": mean_or_none(llm_client.output_tokens),
         "answers": answers,
     }
 
@@ -139,7 +163,11 @@ def main() -> None:
     questions = load_questions()
     with tempfile.TemporaryDirectory() as store_directory:
         embedder, vector_store, _ = build_indexed_store(settings, Path(store_directory))
-        results = [evaluate_model(model, embedder, vector_store, questions) for model in MODELS]
+        results = [
+            evaluate_model(model, structured_output, embedder, vector_store, questions)
+            for model in MODELS
+            for structured_output in STRUCTURED_OUTPUT_MODES
+        ]
     write_results(
         "answers",
         {

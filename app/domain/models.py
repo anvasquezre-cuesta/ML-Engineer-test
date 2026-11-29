@@ -8,7 +8,9 @@ in PDF points (72 per inch). Coordinates have their origin at the top-left
 corner of the page, with y growing downwards.
 """
 
+from collections.abc import Mapping
 from dataclasses import dataclass
+from typing import Any
 
 from PIL import Image
 
@@ -232,9 +234,40 @@ class Answer:
 
     Attributes:
         text: the answer.
-        sources: citations (``"<file> (page N)"``) of the excerpts the answer
-            was built from; empty when the documents do not contain it.
+        sources: citations (``"<file> (page N)"``) of the excerpts that were
+            given to the model; empty when the documents do not contain it.
     """
 
     text: str
     sources: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class ResponseSchema:
+    """The JSON structure a language model must reply with.
+
+    Attributes:
+        name: a short identifier; some providers require one.
+        json_schema: a JSON Schema object (``"type": "object"``, its
+            properties, ``required`` and ``"additionalProperties": false``).
+    """
+
+    name: str
+    json_schema: Mapping[str, Any]
+
+
+@dataclass(frozen=True)
+class LlmReply:
+    """What a language model returned for one request.
+
+    Attributes:
+        text: the reply text.
+        input_tokens: prompt size as counted by the provider; None if the
+            provider did not report it.
+        output_tokens: reply size as counted by the provider; None if not
+            reported.
+    """
+
+    text: str
+    input_tokens: int | None
+    output_tokens: int | None

@@ -21,6 +21,7 @@ from app.adapters.unconfigured_llm import UnconfiguredLlmClient
 from app.config import Settings
 from app.container import build_llm_client
 from app.domain.errors import LlmUnavailableError
+from app.domain.models import LlmReply, ResponseSchema
 
 Handler = Callable[[httpx.Request], httpx.Response]
 Handler2 = Callable[[httpx2.Request], httpx2.Response]
@@ -37,7 +38,18 @@ OPENAI_REPLY = {
             "finish_reason": "stop",
         }
     ],
+    "usage": {"prompt_tokens": 120, "completion_tokens": 4, "total_tokens": 124},
 }
+
+SCHEMA = ResponseSchema(
+    name="model_reply",
+    json_schema={
+        "type": "object",
+        "properties": {"found": {"type": "boolean"}},
+        "required": ["found"],
+        "additionalProperties": False,
+    },
+)
 
 ANTHROPIC_REPLY = {
     "id": "msg_1",
@@ -66,7 +78,9 @@ class RecordingHandler:
         return self._responses.pop(0)
 
 
-def openai_client(handler: Handler, max_retries: int = 0) -> OpenAiCompatibleLlmClient:
+def openai_client(
+    handler: Handler, max_retries: int = 0, structured_output: bool = True
+) -> OpenAiCompatibleLlmClient:
     client = OpenAiCompatibleLlmClient(
         base_url="http://llm.test/v1",
         api_key=None,
@@ -75,6 +89,7 @@ def openai_client(handler: Handler, max_retries: int = 0) -> OpenAiCompatibleLlm
         max_retries=max_retries,
         max_output_tokens=100,
         temperature=0.0,
+        structured_output=structured_output,
     )
     client._client = openai.OpenAI(
         base_url="http://llm.test/v1",
@@ -85,13 +100,16 @@ def openai_client(handler: Handler, max_retries: int = 0) -> OpenAiCompatibleLlm
     return client
 
 
-def anthropic_client(handler: Handler2, max_retries: int = 0) -> AnthropicLlmClient:
+def anthropic_client(
+    handler: Handler2, max_retries: int = 0, structured_output: bool = True
+) -> AnthropicLlmClient:
     client = AnthropicLlmClient(
         api_key="test-key",
         model="test-model",
         timeout_seconds=5,
         max_retries=max_retries,
         max_output_tokens=100,
+        structured_output=structured_output,
     )
     client._client = anthropic.Anthropic(
         api_key="test-key",
@@ -109,7 +127,7 @@ def test_openai_compatible_sends_rules_and_prompt_and_returns_the_reply() -> Non
 
     reply = openai_client(handler).complete("the rules", "the excerpts and question")
 
-    assert reply == "Robert Chen."
+    assert reply == LlmReply(text="Robert Chen.", input_tokens=120, output_tokens=4)
     body = json.loads(handler.requests[0].content)
     assert body["model"] == "test-model"
     assert body["messages"] == [
@@ -118,6 +136,50 @@ def test_openai_compatible_sends_rules_and_prompt_and_returns_the_reply() -> Non
     ]
     assert body["max_tokens"] == 100
     assert body["temperature"] == 0.0
+    assert "response_format" not in body  # No schema was given.
+
+
+def test_openai_compatible_sends_the_schema_as_a_strict_json_schema_format() -> None:
+    handler = RecordingHandler(httpx.Response(200, json=OPENAI_REPLY))
+
+    openai_client(handler).complete("r", "p", SCHEMA)
+
+    body = json.loads(handler.requests[0].content)
+    assert body["response_format"] == {
+        "type": "json_schema",
+        "json_schema": {"name": "model_reply", "strict": True, "schema": SCHEMA.json_schema},
+    }
+
+
+def test_openai_compatible_leaves_the_schema_out_when_structured_output_is_off() -> None:
+    handler = RecordingHandler(httpx.Response(200, json=OPENAI_REPLY))
+
+    openai_client(handler, structured_output=False).complete("r", "p", SCHEMA)
+
+    assert "response_format" not in json.loads(handler.requests[0].content)
+
+
+def test_openai_compatible_reply_without_usage_has_no_token_counts() -> None:
+    reply = {key: value for key, value in OPENAI_REPLY.items() if key != "usage"}
+
+    answer = openai_client(RecordingHandler(httpx.Response(200, json=reply))).complete("r", "p")
+
+    assert (answer.input_tokens, answer.output_tokens) == (None, None)
+
+
+def test_openai_compatible_reply_with_no_choices_becomes_unavailable() -> None:
+    reply = {**OPENAI_REPLY, "choices": []}
+
+    with pytest.raises(LlmUnavailableError, match="no answer"):
+        openai_client(RecordingHandler(httpx.Response(200, json=reply))).complete("r", "p")
+
+
+def test_openai_compatible_reply_cut_at_the_token_limit_becomes_unavailable() -> None:
+    cut_choice = {**OPENAI_REPLY["choices"][0], "finish_reason": "length"}
+    reply = {**OPENAI_REPLY, "choices": [cut_choice]}
+
+    with pytest.raises(LlmUnavailableError, match="DOCINT_LLM_MAX_OUTPUT_TOKENS"):
+        openai_client(RecordingHandler(httpx.Response(200, json=reply))).complete("r", "p")
 
 
 def test_openai_compatible_retries_a_server_error_then_succeeds() -> None:
@@ -126,7 +188,7 @@ def test_openai_compatible_retries_a_server_error_then_succeeds() -> None:
         httpx.Response(200, json=OPENAI_REPLY),
     )
 
-    assert openai_client(handler, max_retries=1).complete("r", "p") == "Robert Chen."
+    assert openai_client(handler, max_retries=1).complete("r", "p").text == "Robert Chen."
     assert len(handler.requests) == 2
 
 
@@ -154,12 +216,32 @@ def test_anthropic_sends_system_and_user_and_returns_the_text() -> None:
 
     reply = anthropic_client(handler).complete("the rules", "the excerpts and question")
 
-    assert reply == "Robert Chen."
+    assert reply == LlmReply(text="Robert Chen.", input_tokens=10, output_tokens=3)
     body = json.loads(handler.requests[0].content)
     assert body["system"] == "the rules"
     assert body["messages"] == [{"role": "user", "content": "the excerpts and question"}]
     assert body["max_tokens"] == 100
     assert "temperature" not in body  # The current API rejects sampling parameters.
+    assert "output_config" not in body  # No schema was given.
+
+
+def test_anthropic_sends_the_schema_as_an_output_format() -> None:
+    handler = RecordingHandler(httpx2.Response(200, json=ANTHROPIC_REPLY))
+
+    anthropic_client(handler).complete("r", "p", SCHEMA)
+
+    body = json.loads(handler.requests[0].content)
+    assert body["output_config"] == {
+        "format": {"type": "json_schema", "schema": SCHEMA.json_schema}
+    }
+
+
+def test_anthropic_leaves_the_schema_out_when_structured_output_is_off() -> None:
+    handler = RecordingHandler(httpx2.Response(200, json=ANTHROPIC_REPLY))
+
+    anthropic_client(handler, structured_output=False).complete("r", "p", SCHEMA)
+
+    assert "output_config" not in json.loads(handler.requests[0].content)
 
 
 def test_anthropic_reads_only_the_text_blocks() -> None:
@@ -173,11 +255,16 @@ def test_anthropic_reads_only_the_text_blocks() -> None:
 
     answer = anthropic_client(RecordingHandler(httpx2.Response(200, json=reply))).complete("r", "p")
 
-    assert answer == "Robert Chen."
+    assert answer.text == "Robert Chen."
 
 
-def test_anthropic_reply_cut_off_before_any_text_becomes_unavailable() -> None:
-    reply = {**ANTHROPIC_REPLY, "content": [], "stop_reason": "max_tokens"}
+@pytest.mark.parametrize(
+    "content",
+    [[], [{"type": "text", "text": '{"found": true, "ans'}]],
+    ids=["before-any-text", "mid-answer"],
+)
+def test_anthropic_reply_cut_at_the_token_limit_becomes_unavailable(content: list) -> None:
+    reply = {**ANTHROPIC_REPLY, "content": content, "stop_reason": "max_tokens"}
 
     with pytest.raises(LlmUnavailableError, match="DOCINT_LLM_MAX_OUTPUT_TOKENS"):
         anthropic_client(RecordingHandler(httpx2.Response(200, json=reply))).complete("r", "p")

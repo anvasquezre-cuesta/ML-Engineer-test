@@ -79,16 +79,20 @@ When the highest similarity of an unanswerable question is above the lowest of a
 
 ## 4. Answering (local LLMs through Ollama)
 
-Retrieval as in the service: `sentence-transformers/all-MiniLM-L6-v2`, 500-character chunks, top 5. Command: `python -m eval.run_answers`.
+Retrieval as in the service: `sentence-transformers/all-MiniLM-L6-v2`, 500-character chunks, top 5. Token counts as reported by the server. Command: `python -m eval.run_answers`.
 
-_Run 2026-11-29T19:18:24+00:00 on Darwin arm64, Python 3.12.13._
+_Run 2026-11-29T20:35:46+00:00 on Darwin arm64, Python 3.12.13._
 
-| Model | Answerable correct | Unanswerable correct | Cold start ms | Answer ms p50 / p95 | Prompt tokens (est.) | Answer tokens (est.) |
-|---|---|---|---|---|---|---|
-| qwen2.5:3b | 17 / 18 | 5 / 6 | 18071 | 823 / 1125 | 826 | 19 |
-| qwen2.5:7b | 18 / 18 | 6 / 6 | 2615 | 1956 / 2395 | 826 | 20 |
+| Model | JSON reply | Answerable correct | Unanswerable correct | Unreadable replies | Cold start ms | Answer ms p50 / p95 | Prompt tokens (mean) | Answer tokens (mean) |
+|---|---|---|---|---|---|---|---|---|
+| qwen2.5:3b | prompt only | 17 / 18 | 5 / 6 | 0 | 2793 | 824 / 1124 | 789 | 22 |
+| qwen2.5:3b | provider-enforced schema | 17 / 18 | 5 / 6 | 0 | 922 | 606 / 950 | 789 | 22 |
+| qwen2.5:7b | prompt only | 18 / 18 | 6 / 6 | 0 | 5541 | 1941 / 2388 | 789 | 22 |
+| qwen2.5:7b | provider-enforced schema | 18 / 18 | 6 / 6 | 0 | 2031 | 1361 / 2050 | 789 | 22 |
 
 Wrong answers:
 
-- `qwen2.5:3b`: "Which expansion did Kevin O'Brien say had regulatory implications?" -> "The documents do not contain this information."
-- `qwen2.5:3b`: "What was Robert Chen's job title before his promotion?" -> "Robert Chen's job title before his promotion was Vice President of Engineering."
+- `qwen2.5:3b`, prompt only: "Which expansion did Kevin O'Brien say had regulatory implications?" -> "The documents do not contain this information."
+- `qwen2.5:3b`, prompt only: "What was Robert Chen's job title before his promotion?" -> "Robert Chen's job title before his promotion was Vice President of Engineering."
+- `qwen2.5:3b`, enforced: "Which expansion did Kevin O'Brien say had regulatory implications?" -> "The documents do not contain this information."
+- `qwen2.5:3b`, enforced: "What was Robert Chen's job title before his promotion?" -> "Robert Chen's job title before his promotion was Vice President of Engineering."

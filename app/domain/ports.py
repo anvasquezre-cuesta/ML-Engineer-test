@@ -11,7 +11,14 @@ from typing import Protocol
 
 from PIL import Image
 
-from app.domain.models import CharSpan, DocumentChunk, OcrWord, RetrievedChunk
+from app.domain.models import (
+    CharSpan,
+    DocumentChunk,
+    LlmReply,
+    OcrWord,
+    ResponseSchema,
+    RetrievedChunk,
+)
 
 
 class OcrEngine(Protocol):
@@ -90,15 +97,24 @@ class VectorStore(Protocol):
 class LlmClient(Protocol):
     """Generates text with a large language model."""
 
-    def complete(self, system_prompt: str, user_prompt: str) -> str:
-        """Return the model's reply.
+    def complete(
+        self,
+        system_prompt: str,
+        user_prompt: str,
+        response_schema: ResponseSchema | None = None,
+    ) -> LlmReply:
+        """Return the model's reply and its token counts.
 
         Args:
             system_prompt: fixed rules for the model.
             user_prompt: the request (here: excerpts and question).
+            response_schema: when given, the reply must be JSON with this
+                structure. Adapters ask the provider to enforce it
+                (structured output) when that is enabled; the caller still
+                validates the reply, since not every server enforces it.
 
         Raises:
-            LlmUnavailableError: if the model is not configured, or does not
-                answer after the retries.
+            LlmUnavailableError: if the model is not configured, does not
+                answer after the retries, or stops before finishing.
         """
         ...

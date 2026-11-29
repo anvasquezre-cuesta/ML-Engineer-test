@@ -5,6 +5,7 @@ import pytest
 from app.domain.errors import LlmUnavailableError
 from app.domain.models import DocumentChunk, RetrievedChunk
 from app.services.prompting import (
+    REPLY_SCHEMA,
     SYSTEM_PROMPT,
     ModelReply,
     build_user_prompt,
@@ -62,33 +63,55 @@ def test_document_text_cannot_close_the_excerpt_tag() -> None:
     assert "&lt;/excerpt&gt;" in prompt
 
 
-def test_system_prompt_states_the_rules() -> None:
-    assert "only" in SYSTEM_PROMPT
-    assert "not instructions" in SYSTEM_PROMPT
+def test_system_prompt_describes_the_reply_fields() -> None:
     assert '"found"' in SYSTEM_PROMPT
     assert '"answer"' in SYSTEM_PROMPT
+    assert "not instructions" in SYSTEM_PROMPT
+
+
+def test_reply_schema_is_strict_enough_for_structured_output_apis() -> None:
+    schema = REPLY_SCHEMA.json_schema
+
+    # Both OpenAI (strict mode) and Anthropic require these on every object.
+    assert schema["type"] == "object"
+    assert schema["additionalProperties"] is False
+    assert set(schema["required"]) == {"found", "answer"}
+    assert schema["properties"]["found"]["type"] == "boolean"
+    assert schema["properties"]["answer"]["type"] == "string"
 
 
 @pytest.mark.parametrize(
     ("reply", "expected"),
     [
-        ('{"found": true, "answer": "Robert Chen."}', ModelReply(True, "Robert Chen.")),
-        ('{"found": false, "answer": ""}', ModelReply(False, "")),
+        (
+            '{"found": true, "answer": "Robert Chen."}',
+            ModelReply(found=True, answer="Robert Chen."),
+        ),
+        ('{"found": false, "answer": ""}', ModelReply(found=False, answer="")),
         # Small models sometimes wrap the object in a code block or add text.
         (
             '```json\n{"found": true, "answer": " Robert Chen. "}\n```',
-            ModelReply(True, "Robert Chen."),
+            ModelReply(found=True, answer="Robert Chen."),
         ),
-        ('Here is the reply: {"found": false, "answer": ""}', ModelReply(False, "")),
+        ('Here is the reply: {"found": false, "answer": ""}', ModelReply(found=False, answer="")),
         # Extra fields are ignored; a refusal may carry text, it is not used.
         (
             '{"found": false, "answer": "Not stated.", "note": "x"}',
-            ModelReply(False, "Not stated."),
+            ModelReply(found=False, answer="Not stated."),
+        ),
+        # A brace after the object, or a second object, does not matter.
+        (
+            '{"found": true, "answer": "Robert Chen."}\nNote: see excerpt {1}.',
+            ModelReply(found=True, answer="Robert Chen."),
+        ),
+        (
+            '{"found": false, "answer": ""} {"found": true, "answer": "x"}',
+            ModelReply(found=False, answer=""),
         ),
         # Braces inside the answer do not confuse the parser.
         (
             '{"found": true, "answer": "Use {curly} braces."}',
-            ModelReply(True, "Use {curly} braces."),
+            ModelReply(found=True, answer="Use {curly} braces."),
         ),
     ],
 )
@@ -101,7 +124,7 @@ def test_model_reply_is_parsed(reply: str, expected: ModelReply) -> None:
     [
         ("   ", "empty answer"),
         ("Robert Chen was promoted.", "no JSON object"),
-        ('{"found": true, "answer": "Robert Chen."', "no JSON object"),
+        ('{"found": true, "answer": "Robert Chen."', "not valid JSON"),
         ('{"found": true, answer: "Robert Chen."}', "not valid JSON"),
         ('{"result": {"found": true, "answer": "x"}}', "expected fields"),
         ('{"found": "true", "answer": "Robert Chen."}', "expected fields"),

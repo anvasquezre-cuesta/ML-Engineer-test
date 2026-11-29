@@ -85,6 +85,10 @@ The LLM provider is a setting:
 | OpenAI or any OpenAI-compatible server (vLLM, LM Studio...) | `DOCINT_LLM_BASE_URL`, `DOCINT_LLM_API_KEY`, `DOCINT_LLM_MODEL` |
 | Anthropic | `DOCINT_LLM_PROVIDER=anthropic`, `DOCINT_LLM_API_KEY`, `DOCINT_LLM_MODEL`, and `DOCINT_LLM_MAX_OUTPUT_TOKENS=4096` |
 
+The reply's JSON structure is enforced by the provider (structured output).
+For an OpenAI-compatible server that does not support JSON-schema output,
+set `DOCINT_LLM_STRUCTURED_OUTPUT=false`; replies are validated either way.
+
 ## Using the API
 
 Interactive documentation: `http://localhost:8000/docs`. Audit viewer (upload

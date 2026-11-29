@@ -179,35 +179,41 @@ def retrieval_section() -> str:
 
 
 def answers_section() -> str:
-    """Answering: local LLMs."""
+    """Answering: local LLMs, with and without provider-enforced JSON."""
     document = read_results("answers")
     results = document["results"]
     rows = [
         [
             model["model"],
+            "provider-enforced schema" if model["structured_output"] else "prompt only",
             f"{model['answerable_correct']} / {model['answerable_count']}",
             f"{model['unanswerable_correct']} / {model['unanswerable_count']}",
+            model["unreadable_count"],
             model["cold_start_ms"],
             f"{model['answer_ms_p50']} / {model['answer_ms_p95']}",
-            model["prompt_tokens_estimated"],
-            model["answer_tokens_estimated"],
+            model["prompt_tokens_mean"],
+            model["answer_tokens_mean"],
         ]
         for model in results["models"]
     ]
     table = markdown_table(
         [
             "Model",
+            "JSON reply",
             "Answerable correct",
             "Unanswerable correct",
+            "Unreadable replies",
             "Cold start ms",
             "Answer ms p50 / p95",
-            "Prompt tokens (est.)",
-            "Answer tokens (est.)",
+            "Prompt tokens (mean)",
+            "Answer tokens (mean)",
         ],
         rows,
     )
     error_lines = [
-        f'- `{model["model"]}`: "{answer["question"]}" -> "{answer["answer"]}"'
+        f"- `{model['model']}`, "
+        f"{'enforced' if model['structured_output'] else 'prompt only'}: "
+        f'"{answer["question"]}" -> "{answer["answer"]}"'
         for model in results["models"]
         for answer in model["answers"]
         if not answer["correct"]
@@ -217,7 +223,7 @@ def answers_section() -> str:
             "## 4. Answering (local LLMs through Ollama)",
             f"Retrieval as in the service: `{results['embedding_model']}`, "
             f"{results['chunk_size_chars']}-character chunks, top {results['retrieval_top_k']}. "
-            "Command: `python -m eval.run_answers`.",
+            "Token counts as reported by the server. Command: `python -m eval.run_answers`.",
             run_note(document),
             table,
             "Wrong answers:",

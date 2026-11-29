@@ -5,6 +5,7 @@ questions fail, with a 503 that says what is missing.
 """
 
 from app.domain.errors import LlmUnavailableError
+from app.domain.models import LlmReply, ResponseSchema
 
 
 class UnconfiguredLlmClient:
@@ -18,7 +19,12 @@ class UnconfiguredLlmClient:
         """
         self._reason = reason
 
-    def complete(self, system_prompt: str, user_prompt: str) -> str:
+    def complete(
+        self,
+        system_prompt: str,
+        user_prompt: str,
+        response_schema: ResponseSchema | None = None,
+    ) -> LlmReply:
         """Always raises.
 
         Raises:

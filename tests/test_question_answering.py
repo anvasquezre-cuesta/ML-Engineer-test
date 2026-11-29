@@ -6,7 +6,7 @@ import pytest
 
 from app.domain.errors import LlmUnavailableError
 from app.domain.models import DocumentChunk, RetrievedChunk
-from app.services.prompting import NOT_IN_DOCUMENTS_ANSWER
+from app.services.prompting import NOT_IN_DOCUMENTS_ANSWER, REPLY_SCHEMA
 from app.services.question_answering import QuestionAnsweringService
 from tests.fakes import NOT_FOUND_REPLY, FakeEmbedder, FakeLlmClient
 
@@ -57,6 +57,8 @@ def test_answer_comes_from_the_llm_with_sources_from_the_retrieved_chunks() -> N
     [(_, user_prompt)] = llm.prompts
     assert "Robert Chen has been promoted." in user_prompt
     assert user_prompt.endswith("Question: Who was promoted?")
+    # The reply structure is sent along, for providers that enforce it.
+    assert llm.response_schemas == [REPLY_SCHEMA]
 
 
 def test_nothing_retrieved_answers_without_calling_the_llm() -> None:
@@ -119,3 +121,18 @@ def test_reply_that_is_not_json_is_treated_as_unavailable() -> None:
 
     with pytest.raises(LlmUnavailableError, match="no JSON object"):
         make_service([result("memo.pdf", 0, "text", 0.5)], llm).answer("q")
+
+
+def test_token_usage_is_logged_without_the_question_or_answer(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    llm = FakeLlmClient()
+
+    with caplog.at_level("INFO"):
+        make_service([result("memo.pdf", 0, "Robert Chen.", 0.5)], llm).answer("Who?")
+
+    [record] = [r for r in caplog.records if r.getMessage() == "question answered"]
+    assert (record.input_tokens, record.output_tokens) == (100, 10)
+    assert (record.retrieved_chunk_count, record.excerpt_count) == (1, 1)
+    assert "Who?" not in str(record.__dict__)
+    assert "Robert Chen" not in str(record.__dict__)

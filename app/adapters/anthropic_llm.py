@@ -18,11 +18,18 @@ Messages API:
   towards ``max_tokens``; set ``DOCINT_LLM_MAX_OUTPUT_TOKENS`` generously
   (for example 4096) when using this provider. A reply cut off before any
   text is reported as unavailable rather than returned empty.
+
+Structured output: when the caller passes a ``ResponseSchema`` and it is
+enabled, the request carries ``output_config.format`` of type
+``json_schema``, so the API constrains the reply to that structure.
 """
+
+from typing import Any
 
 import anthropic
 
 from app.domain.errors import LlmUnavailableError
+from app.domain.models import LlmReply, ResponseSchema
 
 
 class AnthropicLlmClient:
@@ -35,6 +42,7 @@ class AnthropicLlmClient:
         timeout_seconds: float,
         max_retries: int,
         max_output_tokens: int,
+        structured_output: bool,
     ) -> None:
         """Configure the client; no request is made here.
 
@@ -44,6 +52,8 @@ class AnthropicLlmClient:
             timeout_seconds: longest wait for one attempt.
             max_retries: retries after a transient failure.
             max_output_tokens: longest reply, including the model's thinking.
+            structured_output: send the response schema to the API when the
+                caller gives one.
         """
         self._client = anthropic.Anthropic(
             api_key=api_key,
@@ -52,32 +62,50 @@ class AnthropicLlmClient:
         )
         self._model = model
         self._max_output_tokens = max_output_tokens
+        self._structured_output = structured_output
 
-    def complete(self, system_prompt: str, user_prompt: str) -> str:
-        """Return the model's reply.
+    def complete(
+        self,
+        system_prompt: str,
+        user_prompt: str,
+        response_schema: ResponseSchema | None = None,
+    ) -> LlmReply:
+        """Return the model's reply and the token counts the API reports.
 
         Raises:
-            LlmUnavailableError: if the API fails after the retries, or
-                rejects the request.
+            LlmUnavailableError: if the API fails after the retries, rejects
+                the request, or stops at the output token limit.
         """
+        optional_arguments: dict[str, Any] = {}
+        if response_schema is not None and self._structured_output:
+            optional_arguments["output_config"] = {
+                "format": {"type": "json_schema", "schema": dict(response_schema.json_schema)}
+            }
+
         try:
             response = self._client.messages.create(
                 model=self._model,
                 max_tokens=self._max_output_tokens,
                 system=system_prompt,
                 messages=[{"role": "user", "content": user_prompt}],
+                **optional_arguments,
             )
         except anthropic.APIError as error:
             raise LlmUnavailableError(
                 f"The language model did not answer ({type(error).__name__})"
             ) from error
 
-        # A reply is a list of content blocks (thinking, text...); the answer is
-        # the text.
-        answer = "".join(block.text for block in response.content if block.type == "text")
-        if not answer and response.stop_reason == "max_tokens":
+        # A reply cut at the token limit is incomplete (and, for JSON, unreadable).
+        if response.stop_reason == "max_tokens":
             raise LlmUnavailableError(
-                "The language model ran out of output tokens before answering; "
+                "The language model ran out of output tokens before finishing; "
                 "raise DOCINT_LLM_MAX_OUTPUT_TOKENS"
             )
-        return answer
+        # A reply is a list of content blocks (thinking, text...); the answer is
+        # the text.
+        text = "".join(block.text for block in response.content if block.type == "text")
+        return LlmReply(
+            text=text,
+            input_tokens=response.usage.input_tokens,
+            output_tokens=response.usage.output_tokens,
+        )

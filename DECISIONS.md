@@ -302,13 +302,27 @@ This is the core of the service: a name without a location is not auditable.
   for 3 of 6 unanswerable questions ("The excerpts do not contain…"), so
   those answers went out with sources. A yes/no field does not depend on
   wording.
-  - The reply is parsed from the first `{` to the last `}`, so a Markdown
-    code block or a sentence around the object is tolerated. Anything else
-    (no object, invalid JSON, wrong field types, `found` with an empty
-    answer) is an `LlmUnavailableError` (503): an answer that cannot be read
-    cannot be trusted.
-  - The format is asked for in the prompt only, not with a provider's JSON
-    mode, so it works the same with every `LlmClient` adapter.
+  - **One definition, three uses.** `ModelReply` (pydantic) describes the
+    reply; its JSON Schema is sent to the provider, and the same model
+    validates what comes back. `found` is a `StrictBool`, so `"true"` or `1`
+    is rejected.
+  - **Structured output, enforced by the provider** when it supports it
+    (`DOCINT_LLM_STRUCTURED_OUTPUT`, on by default): the OpenAI-compatible
+    adapter sends `response_format` of type `json_schema` with `strict`
+    (OpenAI, Ollama, vLLM), the Anthropic adapter `output_config.format`. The
+    server then constrains generation to the schema instead of trusting the
+    prompt. *Checked* with Ollama; the Anthropic path is covered by tests
+    with a mocked transport. *eval:* on the 24 benchmark questions accuracy
+    is the same with and without it (`7b` 24/24, `3b` 22/24, no unreadable
+    reply in either mode), because the JSON prompt was already followed; the
+    gain is a guarantee for weaker models and other servers, not accuracy
+    here.
+  - **Validation always runs**, since not every server enforces a schema:
+    the object is decoded from the first `{` with `raw_decode`, which stops
+    where it ends, so a code block or a sentence around it is tolerated.
+    Anything else (no object, invalid JSON, wrong field types, `found` with
+    an empty answer) is an `LlmUnavailableError` (503): an answer that
+    cannot be read cannot be trusted.
 - **`sources` are built from the retrieved chunks' metadata**
   (`file (page N)`, deduplicated, in retrieval order), never parsed from the
   model's output, so they cannot be invented. Pages are numbered from 0, like
@@ -320,8 +334,15 @@ This is the core of the service: a name without a location is not auditable.
   key: OpenAI, Ollama, vLLM…). Using each provider's SDK keeps the two
   adapters symmetric and reuses their tested timeout and retry handling,
   configured from `Settings`. Only transient failures (connection errors,
-  timeouts, 408, 409, 429, 5xx) are retried; anything still failing, and an
-  empty reply, is `LlmUnavailableError` (503).
+  timeouts, 408, 409, 429, 5xx) are retried; anything still failing, a reply
+  with no choice, and a reply cut at the token limit are
+  `LlmUnavailableError` (503).
+  - **Timeout 30 s per attempt** (configurable). It applies to each attempt,
+    so a question can wait up to timeout × (1 + retries) = 90 s before a 503;
+    local answers take 1–8 s.
+  - **Each reply carries the token counts the provider reports**, logged per
+    question (never the text). The benchmark uses them for cost instead of
+    an estimate.
   - A provider that needs a key and has none gets a stand-in client: the
     service starts, extraction and ingestion work, and only `/api/ask`
     answers 503 naming the missing setting.
@@ -330,7 +351,16 @@ This is the core of the service: a name without a location is not auditable.
   - Anthropic: the current Messages API no longer accepts sampling
     parameters, so no `temperature` is sent; current models think before
     answering and those tokens count towards `max_tokens`, so the limit must
-    be raised for that provider, and a reply cut off before any text is 503.
+    be raised for that provider.
+- **No LLM framework (LangChain, LiteLLM, Instructor).** One call shape and
+  two API families do not need one: two adapters of ~100 lines are explicit
+  about what is sent and easy to test with fakes. What those frameworks add
+  that this service lacks — many providers, fallback between models, a
+  central gateway for keys, budgets and cost — becomes one more adapter
+  behind the same port. A LiteLLM gateway speaks the OpenAI API, so the
+  existing OpenAI-compatible adapter already works with it unchanged;
+  LangGraph would fit if questions became multi-step (the routing in
+  `DESIGN.md` §8).
 - **Local development uses Ollama** through the OpenAI-compatible adapter: no
   cost, and document text never leaves the machine.
 
@@ -400,7 +430,7 @@ into `eval/RESULTS.md`.
 | Extraction | 150 / 200 / 300 DPI × spaCy `sm` / `md` / `lg` / `trf` | `trf` finds 55/55 at every resolution; F1 `lg` 0.99, `md` 0.96, `sm` 0.88. Resolution only changes OCR time (~330 → 515 ms per page) | 200 DPI + `trf` (§4, §7) |
 | Fuzzy matching | 8 scorers × thresholds 0.80–0.95 | `max(ratio, token_sort_ratio)` at 0.90 has the best F1 (0.84, recall 0.94); without normalisation 0.71. Errors: nicknames, and different names one or two letters apart | Kept (§8) |
 | Retrieval | MiniLM, `bge-small` × 300 / 500 / 800-character chunks | MiniLM at 500: answer in the top 3 for 18/18, MRR 0.87; `bge-small` not clearly better and slower per query; no similarity threshold separates unanswerable questions | Kept (§9) |
-| Answering | `qwen2.5:3b`, `qwen2.5:7b` through Ollama | With a free-text refusal, `3b` reworded it for 3 of 6 unanswerable questions, which went out with sources. With the JSON reply (§9): `7b` 24/24, ~2 s per answer; `3b` 22/24, ~0.8 s (one answerable question refused, one wrong answer about a fact the documents do not state) | JSON reply; `7b` locally; `3b` only where memory is short (§14) |
+| Answering | `qwen2.5:3b`, `qwen2.5:7b` through Ollama, with and without provider-enforced JSON | With a free-text refusal, `3b` reworded it for 3 of 6 unanswerable questions, which went out with sources. With the JSON reply (§9): `7b` 24/24, ~2 s per answer; `3b` 22/24, ~0.8 s (one answerable question refused, one wrong answer about a fact the documents do not state); the same with the schema enforced. ~790 prompt and ~22 answer tokens per question | JSON reply, enforced where supported; `7b` locally; `3b` only where memory is short (§14) |
 
 - **Box positions are not scored here.** They were reviewed in the audit
   viewer on the three samples and are checked by the end-to-end tests.
@@ -469,6 +499,10 @@ reproduced first, then fixed with a test.
 | Finding | How it showed | Fix | Test |
 |---|---|---|---|
 | Letters that Unicode does not decompose (`ł`, `ø`, `đ`, `æ`) were not folded, so `Łukasz Wałęsa` vs `Lukasz Walesa` scored 0.85 and did not match | Code review, reproduced with the scorer | Translation table after the NFKD step (§8) | `test_normalize_name`, `test_similarity_of_measured_pairs` |
+| A model reply with a `}` after the JSON object (`... see excerpt {1}.`) was rejected as invalid JSON (503), because parsing took the text up to the last `}` | Code review, reproduced | `raw_decode` from the first `{`; pydantic validation (§9) | `test_model_reply_is_parsed` |
+| The reply structure was only requested in the prompt; a server or model could ignore it | Design review | The schema from `ModelReply` is sent as structured output (`response_format` / `output_config.format`), switchable by setting; validation kept (§9) | `test_openai_compatible_sends_the_schema_…`, `test_anthropic_sends_the_schema_…`, *eval* §12 |
+| A question could wait about 3 minutes before a 503 (60 s × 3 attempts); an empty `choices` list became a generic 500; a reply cut at the token limit was reported as invalid JSON | Code review | Timeout 30 s; both cases are `LlmUnavailableError` with a clear message (§9) | `test_openai_compatible_reply_with_no_choices_…`, `…_cut_at_the_token_limit_…` |
+| Token use was only estimated (4 characters per token) | Design review | Adapters return the provider's token counts; logged per question and used by the benchmark | `test_token_usage_is_logged_without_the_question_or_answer` |
 
 ## Use of AI tools
 

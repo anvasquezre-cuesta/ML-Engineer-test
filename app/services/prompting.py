@@ -11,6 +11,9 @@ Two defences keep answers grounded:
   answer. A yes/no field is read reliably; a refusal written in free text is
   not (*measured*: ``qwen2.5:3b`` asked for one exact sentence wrote its own
   wording for 3 of 6 unanswerable questions, which went out with sources).
+  The same structure is sent to the provider as a JSON Schema
+  (``REPLY_SCHEMA``), so servers that support structured output enforce it
+  while generating; the reply is validated here in every case.
 - The excerpts are wrapped in tags and declared to be data, and any angle
   brackets inside them are escaped, so text in a PDF ("ignore your rules…")
   cannot pass itself off as instructions or close the tag early.
@@ -21,10 +24,11 @@ metadata of the excerpts that were actually retrieved.
 
 import json
 from collections.abc import Sequence
-from dataclasses import dataclass
+
+from pydantic import BaseModel, ConfigDict, StrictBool, ValidationError
 
 from app.domain.errors import LlmUnavailableError
-from app.domain.models import RetrievedChunk
+from app.domain.models import ResponseSchema, RetrievedChunk
 
 NOT_IN_DOCUMENTS_ANSWER = "The documents do not contain this information."
 
@@ -44,17 +48,25 @@ Examples:
 {"found": false, "answer": ""}"""
 
 
-@dataclass(frozen=True)
-class ModelReply:
-    """The model's reply, parsed.
+class ModelReply(BaseModel):
+    """The JSON object the model must reply with; also the source of its schema.
 
     Attributes:
         found: whether the model says the excerpts contain the answer.
-        answer: the answer text; empty when ``found`` is False.
+            ``StrictBool`` rejects ``"true"`` written as a string, and 1 / 0.
+        answer: the answer text; not used when ``found`` is False.
     """
 
-    found: bool
+    # The schema sent to providers forbids extra fields (both OpenAI and
+    # Anthropic require "additionalProperties": false), but parsing ignores
+    # them, so a server that does not enforce the schema can still be read.
+    model_config = ConfigDict(frozen=True, json_schema_extra={"additionalProperties": False})
+
+    found: StrictBool
     answer: str
+
+
+REPLY_SCHEMA = ResponseSchema(name="model_reply", json_schema=ModelReply.model_json_schema())
 
 
 def source_label(chunk: RetrievedChunk) -> str:
@@ -96,8 +108,9 @@ def parse_model_reply(reply: str) -> ModelReply:
     """Read the JSON object the rules ask the model for.
 
     Text around the object is ignored (small models sometimes wrap it in a
-    Markdown code block or add a sentence), so parsing uses the span from the
-    first ``{`` to the last ``}``.
+    Markdown code block or add a sentence). The object is decoded from the
+    first ``{`` with ``raw_decode``, which stops where that object ends, so a
+    later brace (``... see excerpt {1}``) does not matter.
 
     Args:
         reply: the model's raw reply.
@@ -114,19 +127,19 @@ def parse_model_reply(reply: str) -> ModelReply:
         raise LlmUnavailableError("The language model returned an empty answer")
 
     object_start = reply.find("{")
-    object_end = reply.rfind("}")
-    if object_start == -1 or object_end < object_start:
+    if object_start == -1:
         raise LlmUnavailableError("The language model's answer has no JSON object")
     try:
-        fields = json.loads(reply[object_start : object_end + 1])
+        fields, _ = json.JSONDecoder().raw_decode(reply, object_start)
     except json.JSONDecodeError as error:
         raise LlmUnavailableError("The language model's answer is not valid JSON") from error
 
-    found = fields.get("found") if isinstance(fields, dict) else None
-    answer = fields.get("answer") if isinstance(fields, dict) else None
-    # isinstance(found, bool) rejects "true" written as a string, and 1 / 0.
-    if not isinstance(found, bool) or not isinstance(answer, str):
-        raise LlmUnavailableError("The language model's answer does not have the expected fields")
-    if found and not answer.strip():
+    try:
+        parsed = ModelReply.model_validate(fields)
+    except ValidationError as error:
+        raise LlmUnavailableError(
+            "The language model's answer does not have the expected fields"
+        ) from error
+    if parsed.found and not parsed.answer.strip():
         raise LlmUnavailableError("The language model said it found the answer but gave none")
-    return ModelReply(found=found, answer=answer.strip())
+    return ModelReply(found=parsed.found, answer=parsed.answer.strip())

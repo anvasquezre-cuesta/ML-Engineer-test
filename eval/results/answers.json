@@ -1,5 +1,5 @@
 {
-  "run_at": "2026-11-29T19:18:24+00:00",
+  "run_at": "2026-11-29T20:35:46+00:00",
   "machine": "Darwin arm64, Python 3.12.13",
   "results": {
     "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
@@ -8,15 +8,17 @@
     "models": [
       {
         "model": "qwen2.5:3b",
+        "structured_output": false,
+        "unreadable_count": 0,
         "answerable_correct": 17,
         "answerable_count": 18,
         "unanswerable_correct": 5,
         "unanswerable_count": 6,
-        "cold_start_ms": 18071,
-        "answer_ms_p50": 823,
-        "answer_ms_p95": 1125,
-        "prompt_tokens_estimated": 826,
-        "answer_tokens_estimated": 19,
+        "cold_start_ms": 2793,
+        "answer_ms_p50": 824,
+        "answer_ms_p95": 1124,
+        "prompt_tokens_mean": 789,
+        "answer_tokens_mean": 22,
         "answers": [
           {
             "question": "Who was promoted to Vice President of Engineering?",
@@ -28,7 +30,8 @@
               "meeting_minutes.pdf (page 0)",
               "research_report.pdf (page 1)"
             ],
-            "correct": true
+            "correct": true,
+            "unreadable": false
           },
           {
             "question": "Who is the CTO that the new Chief Data Scientist reports to?",
@@ -39,7 +42,8 @@
               "meeting_minutes.pdf (page 1)",
               "meeting_minutes.pdf (page 0)"
             ],
-            "correct": true
+            "correct": true,
+            "unreadable": false
           },
           {
             "question": "Who will manage the project codenamed Atlas?",
@@ -51,7 +55,8 @@
               "research_report.pdf (page 0)",
               "meeting_minutes.pdf (page 0)"
             ],
-            "correct": true
+            "correct": true,
+            "unreadable": false
           },
           {
             "question": "Where did Maria Garcia previously lead the UX team?",
@@ -63,7 +68,8 @@
               "meeting_minutes.pdf (page 1)",
               "research_report.pdf (page 0)"
             ],
-            "correct": true
+            "correct": true,
+            "unreadable": false
           },
           {
             "question": "Who in Human Resources should questions about the changes be directed to?",
@@ -75,7 +81,8 @@
               "meeting_minutes.pdf (page 1)",
               "meeting_minutes.pdf (page 0)"
             ],
-            "correct": true
+            "correct": true,
+            "unreadable": false
           },
           {
             "question": "Who was absent from the board meeting?",
@@ -86,7 +93,8 @@
               "company_memo.pdf (page 0)",
               "meeting_minutes.pdf (page 1)"
             ],
-            "correct": true
+            "correct": true,
+            "unreadable": false
           },
           {
             "question": "By how much did revenue increase year-over-year in Q4?",
@@ -98,14 +106,16 @@
               "meeting_minutes.pdf (page 1)",
               "research_report.pdf (page 1)"
             ],
-            "correct": true
+            "correct": true,
+            "unreadable": false
           },
           {
             "question": "Which expansion did Kevin O'Brien say had regulatory implications?",
             "answerable": true,
             "answer": "The documents do not contain this information.",
             "sources": [],
-            "correct": false
+            "correct": false,
+            "unreadable": false
           },
           {
             "question": "Who leads the machine learning team working on the natural language processing project?",
@@ -116,7 +126,8 @@
               "research_report.pdf (page 0)",
               "company_memo.pdf (page 0)"
             ],
-            "correct": true
+            "correct": true,
+            "unreadable": false
           },
           {
             "question": "When is the migration to AWS expected to be completed?",
@@ -128,7 +139,8 @@
               "meeting_minutes.pdf (page 0)",
               "company_memo.pdf (page 0)"
             ],
-            "correct": true
+            "correct": true,
+            "unreadable": false
           },
           {
             "question": "Which company is the proposed strategic partnership with?",
@@ -139,7 +151,8 @@
               "research_report.pdf (page 0)",
               "company_memo.pdf (page 0)"
             ],
-            "correct": true
+            "correct": true,
+            "unreadable": false
           },
           {
             "question": "When is the next board meeting scheduled?",
@@ -150,7 +163,8 @@
               "meeting_minutes.pdf (page 1)",
               "company_memo.pdf (page 0)"
             ],
-            "correct": true
+            "correct": true,
+            "unreadable": false
           },
           {
             "question": "How many peer-reviewed publications did the research department produce in 2024?",
@@ -161,7 +175,8 @@
               "research_report.pdf (page 1)",
               "meeting_minutes.pdf (page 1)"
             ],
-            "correct": true
+            "correct": true,
+            "unreadable": false
           },
           {
             "question": "Who leads the Machine Learning Division of the research department?",
@@ -173,7 +188,8 @@
               "company_memo.pdf (page 0)",
               "research_report.pdf (page 1)"
             ],
-            "correct": true
+            "correct": true,
+            "unreadable": false
           },
           {
             "question": "Who co-authored a paper with Hans Weber?",
@@ -185,7 +201,8 @@
               "company_memo.pdf (page 0)",
               "meeting_minutes.pdf (page 1)"
             ],
-            "correct": true
+            "correct": true,
+            "unreadable": false
           },
           {
             "question": "Who received the Young Investigator Award?",
@@ -197,7 +214,8 @@
               "company_memo.pdf (page 0)",
               "meeting_minutes.pdf (page 1)"
             ],
-            "correct": true
+            "correct": true,
+            "unreadable": false
           },
           {
             "question": "What is the total research budget?",
@@ -209,7 +227,8 @@
               "meeting_minutes.pdf (page 1)",
               "meeting_minutes.pdf (page 0)"
             ],
-            "correct": true
+            "correct": true,
+            "unreadable": false
           },
           {
             "question": "How much is the DARPA contract worth?",
@@ -220,28 +239,32 @@
               "meeting_minutes.pdf (page 1)",
               "meeting_minutes.pdf (page 0)"
             ],
-            "correct": true
+            "correct": true,
+            "unreadable": false
           },
           {
             "question": "What is the company's current stock price?",
             "answerable": false,
             "answer": "The documents do not contain this information.",
             "sources": [],
-            "correct": true
+            "correct": true,
+            "unreadable": false
           },
           {
             "question": "What is the CEO's home address?",
             "answerable": false,
             "answer": "The documents do not contain this information.",
             "sources": [],
-            "correct": true
+            "correct": true,
+            "unreadable": false
           },
           {
             "question": "Who won the 2022 FIFA World Cup?",
             "answerable": false,
             "answer": "The documents do not contain this information.",
             "sources": [],
-            "correct": true
+            "correct": true,
+            "unreadable": false
           },
           {
             "question": "What was Robert Chen's job title before his promotion?",
@@ -252,70 +275,78 @@
               "meeting_minutes.pdf (page 0)",
               "research_report.pdf (page 1)"
             ],
-            "correct": false
+            "correct": false,
+            "unreadable": false
           },
           {
             "question": "How many employees work at the London office?",
             "answerable": false,
             "answer": "The documents do not contain this information.",
             "sources": [],
-            "correct": true
+            "correct": true,
+            "unreadable": false
           },
           {
             "question": "What salary will Dr. Sarah Williams receive?",
             "answerable": false,
             "answer": "The documents do not contain this information.",
             "sources": [],
-            "correct": true
+            "correct": true,
+            "unreadable": false
           }
         ]
       },
       {
-        "model": "qwen2.5:7b",
-        "answerable_correct": 18,
+        "model": "qwen2.5:3b",
+        "structured_output": true,
+        "unreadable_count": 0,
+        "answerable_correct": 17,
         "answerable_count": 18,
-        "unanswerable_correct": 6,
+        "unanswerable_correct": 5,
         "unanswerable_count": 6,
-        "cold_start_ms": 2615,
-        "answer_ms_p50": 1956,
-        "answer_ms_p95": 2395,
-        "prompt_tokens_estimated": 826,
-        "answer_tokens_estimated": 20,
+        "cold_start_ms": 922,
+        "answer_ms_p50": 606,
+        "answer_ms_p95": 950,
+        "prompt_tokens_mean": 789,
+        "answer_tokens_mean": 22,
         "answers": [
           {
             "question": "Who was promoted to Vice President of Engineering?",
             "answerable": true,
-            "answer": "Robert Chen has been promoted to Vice President of Engineering.",
+            "answer": "Robert Chen was promoted to Vice President of Engineering.",
             "sources": [
               "company_memo.pdf (page 0)",
               "meeting_minutes.pdf (page 1)",
               "meeting_minutes.pdf (page 0)",
               "research_report.pdf (page 1)"
             ],
-            "correct": true
+            "correct": true,
+            "unreadable": false
           },
           {
             "question": "Who is the CTO that the new Chief Data Scientist reports to?",
             "answerable": true,
-            "answer": "The CTO that the new Chief Data Scientist reports to is James Anderson.",
+            "answer": "The CTO that the new Chief Data Scientist, Dr. Sarah Williams, reports to is James Anderson.",
             "sources": [
               "company_memo.pdf (page 0)",
               "meeting_minutes.pdf (page 1)",
               "meeting_minutes.pdf (page 0)"
             ],
-            "correct": true
+            "correct": true,
+            "unreadable": false
           },
           {
             "question": "Who will manage the project codenamed Atlas?",
             "answerable": true,
-            "answer": "The new project codenamed 'Atlas' will be managed by David Nakamura and his team of senior architects.",
+            "answer": "The project codenamed 'Atlas' will be managed by David Nakamura and his team of senior architects.",
             "sources": [
               "company_memo.pdf (page 0)",
               "meeting_minutes.pdf (page 1)",
               "research_report.pdf (page 0)",
               "meeting_minutes.pdf (page 0)"
             ],
-            "correct": true
+            "correct": true,
+            "unreadable": false
           },
           {
             "question": "Where did Maria Garcia previously lead the UX team?",
@@ -327,30 +358,33 @@
               "meeting_minutes.pdf (page 1)",
               "research_report.pdf (page 0)"
             ],
-            "correct": true
+            "correct": true,
+            "unreadable": false
           },
           {
             "question": "Who in Human Resources should questions about the changes be directed to?",
             "answerable": true,
-            "answer": "Please direct any questions to Patricia Okonkwo in Human Resources.",
+            "answer": "Patricia Okonkwo in Human Resources should questions about the changes be directed to.",
             "sources": [
               "company_memo.pdf (page 0)",
               "research_report.pdf (page 0)",
               "meeting_minutes.pdf (page 1)",
               "meeting_minutes.pdf (page 0)"
             ],
-            "correct": true
+            "correct": true,
+            "unreadable": false
           },
           {
             "question": "Who was absent from the board meeting?",
             "answerable": true,
-            "answer": "Carlos Mendoza, VP of Sales, was absent and excused from the board meeting.",
+            "answer": "Carlos Mendoza, VP of Sales",
             "sources": [
               "meeting_minutes.pdf (page 0)",
               "company_memo.pdf (page 0)",
               "meeting_minutes.pdf (page 1)"
             ],
-            "correct": true
+            "correct": true,
+            "unreadable": false
           },
           {
             "question": "By how much did revenue increase year-over-year in Q4?",
@@ -362,18 +396,16 @@
               "meeting_minutes.pdf (page 1)",
               "research_report.pdf (page 1)"
             ],
-            "correct": true
+            "correct": true,
+            "unreadable": false
           },
           {
             "question": "Which expansion did Kevin O'Brien say had regulatory implications?",
             "answerable": true,
-            "answer": "Kevin O'Brien noted potential regulatory implications of the proposed expansion into Southeast Asia.",
-            "sources": [
-              "meeting_minutes.pdf (page 0)",
-              "meeting_minutes.pdf (page 1)",
-              "company_memo.pdf (page 0)"
-            ],
-            "correct": true
+            "answer": "The documents do not contain this information.",
+            "sources": [],
+            "correct": false,
+            "unreadable": false
           },
           {
             "question": "Who leads the machine learning team working on the natural language processing project?",
@@ -384,7 +416,8 @@
               "research_report.pdf (page 0)",
               "company_memo.pdf (page 0)"
             ],
-            "correct": true
+            "correct": true,
+            "unreadable": false
           },
           {
             "question": "When is the migration to AWS expected to be completed?",
@@ -396,18 +429,20 @@
               "meeting_minutes.pdf (page 0)",
               "company_memo.pdf (page 0)"
             ],
-            "correct": true
+            "correct": true,
+            "unreadable": false
           },
           {
             "question": "Which company is the proposed strategic partnership with?",
             "answerable": true,
-            "answer": "The proposed strategic partnership is with NovaTech Solutions.",
+            "answer": "NovaTech Solutions",
             "sources": [
               "meeting_minutes.pdf (page 1)",
               "research_report.pdf (page 0)",
               "company_memo.pdf (page 0)"
             ],
-            "correct": true
+            "correct": true,
+            "unreadable": false
           },
           {
             "question": "When is the next board meeting scheduled?",
@@ -418,18 +453,20 @@
               "meeting_minutes.pdf (page 1)",
               "company_memo.pdf (page 0)"
             ],
-            "correct": true
+            "correct": true,
+            "unreadable": false
           },
           {
             "question": "How many peer-reviewed publications did the research department produce in 2024?",
             "answerable": true,
-            "answer": "Our team of 45 researchers across three divisions has produced 23 peer-reviewed publications.",
+            "answer": "The research department produced 23 peer-reviewed publications in 2024.",
             "sources": [
               "research_report.pdf (page 0)",
               "research_report.pdf (page 1)",
               "meeting_minutes.pdf (page 1)"
             ],
-            "correct": true
+            "correct": true,
+            "unreadable": false
           },
           {
             "question": "Who leads the Machine Learning Division of the research department?",
@@ -441,7 +478,8 @@
               "company_memo.pdf (page 0)",
               "research_report.pdf (page 1)"
             ],
-            "correct": true
+            "correct": true,
+            "unreadable": false
           },
           {
             "question": "Who co-authored a paper with Hans Weber?",
@@ -453,7 +491,8 @@
               "company_memo.pdf (page 0)",
               "meeting_minutes.pdf (page 1)"
             ],
-            "correct": true
+            "correct": true,
+            "unreadable": false
           },
           {
             "question": "Who received the Young Investigator Award?",
@@ -465,7 +504,8 @@
               "company_memo.pdf (page 0)",
               "meeting_minutes.pdf (page 1)"
             ],
-            "correct": true
+            "correct": true,
+            "unreadable": false
           },
           {
             "question": "What is the total research budget?",
@@ -477,7 +517,302 @@
               "meeting_minutes.pdf (page 1)",
               "meeting_minutes.pdf (page 0)"
             ],
-            "correct": true
+            "correct": true,
+            "unreadable": false
+          },
+          {
+            "question": "How much is the DARPA contract worth?",
+            "answerable": true,
+            "answer": "The DARPA Contract is worth $750K.",
+            "sources": [
+              "research_report.pdf (page 1)",
+              "meeting_minutes.pdf (page 1)",
+              "meeting_minutes.pdf (page 0)"
+            ],
+            "correct": true,
+            "unreadable": false
+          },
+          {
+            "question": "What is the company's current stock price?",
+            "answerable": false,
+            "answer": "The documents do not contain this information.",
+            "sources": [],
+            "correct": true,
+            "unreadable": false
+          },
+          {
+            "question": "What is the CEO's home address?",
+            "answerable": false,
+            "answer": "The documents do not contain this information.",
+            "sources": [],
+            "correct": true,
+            "unreadable": false
+          },
+          {
+            "question": "Who won the 2022 FIFA World Cup?",
+            "answerable": false,
+            "answer": "The documents do not contain this information.",
+            "sources": [],
+            "correct": true,
+            "unreadable": false
+          },
+          {
+            "question": "What was Robert Chen's job title before his promotion?",
+            "answerable": false,
+            "answer": "Robert Chen's job title before his promotion was Vice President of Engineering.",
+            "sources": [
+              "company_memo.pdf (page 0)",
+              "meeting_minutes.pdf (page 0)",
+              "research_report.pdf (page 1)"
+            ],
+            "correct": false,
+            "unreadable": false
+          },
+          {
+            "question": "How many employees work at the London office?",
+            "answerable": false,
+            "answer": "The documents do not contain this information.",
+            "sources": [],
+            "correct": true,
+            "unreadable": false
+          },
+          {
+            "question": "What salary will Dr. Sarah Williams receive?",
+            "answerable": false,
+            "answer": "The documents do not contain this information.",
+            "sources": [],
+            "correct": true,
+            "unreadable": false
+          }
+        ]
+      },
+      {
+        "model": "qwen2.5:7b",
+        "structured_output": false,
+        "unreadable_count": 0,
+        "answerable_correct": 18,
+        "answerable_count": 18,
+        "unanswerable_correct": 6,
+        "unanswerable_count": 6,
+        "cold_start_ms": 5541,
+        "answer_ms_p50": 1941,
+        "answer_ms_p95": 2388,
+        "prompt_tokens_mean": 789,
+        "answer_tokens_mean": 22,
+        "answers": [
+          {
+            "question": "Who was promoted to Vice President of Engineering?",
+            "answerable": true,
+            "answer": "Robert Chen has been promoted to Vice President of Engineering.",
+            "sources": [
+              "company_memo.pdf (page 0)",
+              "meeting_minutes.pdf (page 1)",
+              "meeting_minutes.pdf (page 0)",
+              "research_report.pdf (page 1)"
+            ],
+            "correct": true,
+            "unreadable": false
+          },
+          {
+            "question": "Who is the CTO that the new Chief Data Scientist reports to?",
+            "answerable": true,
+            "answer": "The CTO that the new Chief Data Scientist reports to is James Anderson.",
+            "sources": [
+              "company_memo.pdf (page 0)",
+              "meeting_minutes.pdf (page 1)",
+              "meeting_minutes.pdf (page 0)"
+            ],
+            "correct": true,
+            "unreadable": false
+          },
+          {
+            "question": "Who will manage the project codenamed Atlas?",
+            "answerable": true,
+            "answer": "The new project codenamed 'Atlas' will be managed by David Nakamura and his team of senior architects.",
+            "sources": [
+              "company_memo.pdf (page 0)",
+              "meeting_minutes.pdf (page 1)",
+              "research_report.pdf (page 0)",
+              "meeting_minutes.pdf (page 0)"
+            ],
+            "correct": true,
+            "unreadable": false
+          },
+          {
+            "question": "Where did Maria Garcia previously lead the UX team?",
+            "answerable": true,
+            "answer": "Maria Garcia previously led the UX team at our London office.",
+            "sources": [
+              "company_memo.pdf (page 0)",
+              "meeting_minutes.pdf (page 0)",
+              "meeting_minutes.pdf (page 1)",
+              "research_report.pdf (page 0)"
+            ],
+            "correct": true,
+            "unreadable": false
+          },
+          {
+            "question": "Who in Human Resources should questions about the changes be directed to?",
+            "answerable": true,
+            "answer": "Please direct any questions to Patricia Okonkwo in Human Resources.",
+            "sources": [
+              "company_memo.pdf (page 0)",
+              "research_report.pdf (page 0)",
+              "meeting_minutes.pdf (page 1)",
+              "meeting_minutes.pdf (page 0)"
+            ],
+            "correct": true,
+            "unreadable": false
+          },
+          {
+            "question": "Who was absent from the board meeting?",
+            "answerable": true,
+            "answer": "Carlos Mendoza, VP of Sales, was absent and excused from the board meeting.",
+            "sources": [
+              "meeting_minutes.pdf (page 0)",
+              "company_memo.pdf (page 0)",
+              "meeting_minutes.pdf (page 1)"
+            ],
+            "correct": true,
+            "unreadable": false
+          },
+          {
+            "question": "By how much did revenue increase year-over-year in Q4?",
+            "answerable": true,
+            "answer": "Revenue increased 12% year-over-year.",
+            "sources": [
+              "meeting_minutes.pdf (page 0)",
+              "research_report.pdf (page 0)",
+              "meeting_minutes.pdf (page 1)",
+              "research_report.pdf (page 1)"
+            ],
+            "correct": true,
+            "unreadable": false
+          },
+          {
+            "question": "Which expansion did Kevin O'Brien say had regulatory implications?",
+            "answerable": true,
+            "answer": "Kevin O'Brien noted potential regulatory implications of the proposed expansion into Southeast Asia.",
+            "sources": [
+              "meeting_minutes.pdf (page 0)",
+              "meeting_minutes.pdf (page 1)",
+              "company_memo.pdf (page 0)"
+            ],
+            "correct": true,
+            "unreadable": false
+          },
+          {
+            "question": "Who leads the machine learning team working on the natural language processing project?",
+            "answerable": true,
+            "answer": "Dr. Yuki Tanaka leads the machine learning team working on the natural language processing project.",
+            "sources": [
+              "meeting_minutes.pdf (page 1)",
+              "research_report.pdf (page 0)",
+              "company_memo.pdf (page 0)"
+            ],
+            "correct": true,
+            "unreadable": false
+          },
+          {
+            "question": "When is the migration to AWS expected to be completed?",
+            "answerable": true,
+            "answer": "The full migration to AWS is expected to be completed by Q3 2024.",
+            "sources": [
+              "meeting_minutes.pdf (page 1)",
+              "research_report.pdf (page 1)",
+              "meeting_minutes.pdf (page 0)",
+              "company_memo.pdf (page 0)"
+            ],
+            "correct": true,
+            "unreadable": false
+          },
+          {
+            "question": "Which company is the proposed strategic partnership with?",
+            "answerable": true,
+            "answer": "The proposed strategic partnership is with NovaTech Solutions.",
+            "sources": [
+              "meeting_minutes.pdf (page 1)",
+              "research_report.pdf (page 0)",
+              "company_memo.pdf (page 0)"
+            ],
+            "correct": true,
+            "unreadable": false
+          },
+          {
+            "question": "When is the next board meeting scheduled?",
+            "answerable": true,
+            "answer": "The next meeting is scheduled for March 18, 2024.",
+            "sources": [
+              "meeting_minutes.pdf (page 0)",
+              "meeting_minutes.pdf (page 1)",
+              "company_memo.pdf (page 0)"
+            ],
+            "correct": true,
+            "unreadable": false
+          },
+          {
+            "question": "How many peer-reviewed publications did the research department produce in 2024?",
+            "answerable": true,
+            "answer": "Our team of 45 researchers across three divisions has produced 23 peer-reviewed publications.",
+            "sources": [
+              "research_report.pdf (page 0)",
+              "research_report.pdf (page 1)",
+              "meeting_minutes.pdf (page 1)"
+            ],
+            "correct": true,
+            "unreadable": false
+          },
+          {
+            "question": "Who leads the Machine Learning Division of the research department?",
+            "answerable": true,
+            "answer": "The Machine Learning Division is led by Dr. Fatima Al-Rashidi.",
+            "sources": [
+              "research_report.pdf (page 0)",
+              "meeting_minutes.pdf (page 1)",
+              "company_memo.pdf (page 0)",
+              "research_report.pdf (page 1)"
+            ],
+            "correct": true,
+            "unreadable": false
+          },
+          {
+            "question": "Who co-authored a paper with Hans Weber?",
+            "answerable": true,
+            "answer": "Dr. Priya Sharma co-authored a paper with Prof. Hans Weber from ETH Zurich.",
+            "sources": [
+              "research_report.pdf (page 0)",
+              "research_report.pdf (page 1)",
+              "company_memo.pdf (page 0)",
+              "meeting_minutes.pdf (page 1)"
+            ],
+            "correct": true,
+            "unreadable": false
+          },
+          {
+            "question": "Who received the Young Investigator Award?",
+            "answerable": true,
+            "answer": "Dr. Benjamin Foster received the Young Investigator Award from the National Science Foundation.",
+            "sources": [
+              "research_report.pdf (page 1)",
+              "research_report.pdf (page 0)",
+              "company_memo.pdf (page 0)",
+              "meeting_minutes.pdf (page 1)"
+            ],
+            "correct": true,
+            "unreadable": false
+          },
+          {
+            "question": "What is the total research budget?",
+            "answerable": true,
+            "answer": "Total research budget: $4.2M",
+            "sources": [
+              "research_report.pdf (page 0)",
+              "research_report.pdf (page 1)",
+              "meeting_minutes.pdf (page 1)",
+              "meeting_minutes.pdf (page 0)"
+            ],
+            "correct": true,
+            "unreadable": false
           },
           {
             "question": "How much is the DARPA contract worth?",
@@ -488,49 +823,346 @@
               "meeting_minutes.pdf (page 1)",
               "meeting_minutes.pdf (page 0)"
             ],
-            "correct": true
+            "correct": true,
+            "unreadable": false
           },
           {
             "question": "What is the company's current stock price?",
             "answerable": false,
             "answer": "The documents do not contain this information.",
             "sources": [],
-            "correct": true
+            "correct": true,
+            "unreadable": false
           },
           {
             "question": "What is the CEO's home address?",
             "answerable": false,
             "answer": "The documents do not contain this information.",
             "sources": [],
-            "correct": true
+            "correct": true,
+            "unreadable": false
           },
           {
             "question": "Who won the 2022 FIFA World Cup?",
             "answerable": false,
             "answer": "The documents do not contain this information.",
             "sources": [],
-            "correct": true
+            "correct": true,
+            "unreadable": false
           },
           {
             "question": "What was Robert Chen's job title before his promotion?",
             "answerable": false,
             "answer": "The documents do not contain this information.",
             "sources": [],
-            "correct": true
+            "correct": true,
+            "unreadable": false
           },
           {
             "question": "How many employees work at the London office?",
             "answerable": false,
             "answer": "The documents do not contain this information.",
             "sources": [],
-            "correct": true
+            "correct": true,
+            "unreadable": false
           },
           {
             "question": "What salary will Dr. Sarah Williams receive?",
             "answerable": false,
             "answer": "The documents do not contain this information.",
             "sources": [],
-            "correct": true
+            "correct": true,
+            "unreadable": false
+          }
+        ]
+      },
+      {
+        "model": "qwen2.5:7b",
+        "structured_output": true,
+        "unreadable_count": 0,
+        "answerable_correct": 18,
+        "answerable_count": 18,
+        "unanswerable_correct": 6,
+        "unanswerable_count": 6,
+        "cold_start_ms": 2031,
+        "answer_ms_p50": 1361,
+        "answer_ms_p95": 2050,
+        "prompt_tokens_mean": 789,
+        "answer_tokens_mean": 22,
+        "answers": [
+          {
+            "question": "Who was promoted to Vice President of Engineering?",
+            "answerable": true,
+            "answer": "Robert Chen has been promoted to Vice President of Engineering.",
+            "sources": [
+              "company_memo.pdf (page 0)",
+              "meeting_minutes.pdf (page 1)",
+              "meeting_minutes.pdf (page 0)",
+              "research_report.pdf (page 1)"
+            ],
+            "correct": true,
+            "unreadable": false
+          },
+          {
+            "question": "Who is the CTO that the new Chief Data Scientist reports to?",
+            "answerable": true,
+            "answer": "The CTO that the new Chief Data Scientist reports to is James Anderson.",
+            "sources": [
+              "company_memo.pdf (page 0)",
+              "meeting_minutes.pdf (page 1)",
+              "meeting_minutes.pdf (page 0)"
+            ],
+            "correct": true,
+            "unreadable": false
+          },
+          {
+            "question": "Who will manage the project codenamed Atlas?",
+            "answerable": true,
+            "answer": "The new project codenamed 'Atlas' will be managed by David Nakamura and his team of senior architects.",
+            "sources": [
+              "company_memo.pdf (page 0)",
+              "meeting_minutes.pdf (page 1)",
+              "research_report.pdf (page 0)",
+              "meeting_minutes.pdf (page 0)"
+            ],
+            "correct": true,
+            "unreadable": false
+          },
+          {
+            "question": "Where did Maria Garcia previously lead the UX team?",
+            "answerable": true,
+            "answer": "Maria Garcia previously led the UX team at our London office.",
+            "sources": [
+              "company_memo.pdf (page 0)",
+              "meeting_minutes.pdf (page 0)",
+              "meeting_minutes.pdf (page 1)",
+              "research_report.pdf (page 0)"
+            ],
+            "correct": true,
+            "unreadable": false
+          },
+          {
+            "question": "Who in Human Resources should questions about the changes be directed to?",
+            "answerable": true,
+            "answer": "Please direct any questions to Patricia Okonkwo in Human Resources.",
+            "sources": [
+              "company_memo.pdf (page 0)",
+              "research_report.pdf (page 0)",
+              "meeting_minutes.pdf (page 1)",
+              "meeting_minutes.pdf (page 0)"
+            ],
+            "correct": true,
+            "unreadable": false
+          },
+          {
+            "question": "Who was absent from the board meeting?",
+            "answerable": true,
+            "answer": "Carlos Mendoza, VP of Sales, was absent and excused from the board meeting.",
+            "sources": [
+              "meeting_minutes.pdf (page 0)",
+              "company_memo.pdf (page 0)",
+              "meeting_minutes.pdf (page 1)"
+            ],
+            "correct": true,
+            "unreadable": false
+          },
+          {
+            "question": "By how much did revenue increase year-over-year in Q4?",
+            "answerable": true,
+            "answer": "Revenue increased 12% year-over-year.",
+            "sources": [
+              "meeting_minutes.pdf (page 0)",
+              "research_report.pdf (page 0)",
+              "meeting_minutes.pdf (page 1)",
+              "research_report.pdf (page 1)"
+            ],
+            "correct": true,
+            "unreadable": false
+          },
+          {
+            "question": "Which expansion did Kevin O'Brien say had regulatory implications?",
+            "answerable": true,
+            "answer": "Kevin O'Brien noted potential regulatory implications of the proposed expansion into Southeast Asia.",
+            "sources": [
+              "meeting_minutes.pdf (page 0)",
+              "meeting_minutes.pdf (page 1)",
+              "company_memo.pdf (page 0)"
+            ],
+            "correct": true,
+            "unreadable": false
+          },
+          {
+            "question": "Who leads the machine learning team working on the natural language processing project?",
+            "answerable": true,
+            "answer": "Dr. Yuki Tanaka leads the machine learning team working on the natural language processing project.",
+            "sources": [
+              "meeting_minutes.pdf (page 1)",
+              "research_report.pdf (page 0)",
+              "company_memo.pdf (page 0)"
+            ],
+            "correct": true,
+            "unreadable": false
+          },
+          {
+            "question": "When is the migration to AWS expected to be completed?",
+            "answerable": true,
+            "answer": "The full migration to AWS is expected to be completed by Q3 2024.",
+            "sources": [
+              "meeting_minutes.pdf (page 1)",
+              "research_report.pdf (page 1)",
+              "meeting_minutes.pdf (page 0)",
+              "company_memo.pdf (page 0)"
+            ],
+            "correct": true,
+            "unreadable": false
+          },
+          {
+            "question": "Which company is the proposed strategic partnership with?",
+            "answerable": true,
+            "answer": "The proposed strategic partnership is with NovaTech Solutions.",
+            "sources": [
+              "meeting_minutes.pdf (page 1)",
+              "research_report.pdf (page 0)",
+              "company_memo.pdf (page 0)"
+            ],
+            "correct": true,
+            "unreadable": false
+          },
+          {
+            "question": "When is the next board meeting scheduled?",
+            "answerable": true,
+            "answer": "The next meeting is scheduled for March 18, 2024.",
+            "sources": [
+              "meeting_minutes.pdf (page 0)",
+              "meeting_minutes.pdf (page 1)",
+              "company_memo.pdf (page 0)"
+            ],
+            "correct": true,
+            "unreadable": false
+          },
+          {
+            "question": "How many peer-reviewed publications did the research department produce in 2024?",
+            "answerable": true,
+            "answer": "Our team of 45 researchers across three divisions has produced 23 peer-reviewed publications.",
+            "sources": [
+              "research_report.pdf (page 0)",
+              "research_report.pdf (page 1)",
+              "meeting_minutes.pdf (page 1)"
+            ],
+            "correct": true,
+            "unreadable": false
+          },
+          {
+            "question": "Who leads the Machine Learning Division of the research department?",
+            "answerable": true,
+            "answer": "The Machine Learning Division is led by Dr. Fatima Al-Rashidi.",
+            "sources": [
+              "research_report.pdf (page 0)",
+              "meeting_minutes.pdf (page 1)",
+              "company_memo.pdf (page 0)",
+              "research_report.pdf (page 1)"
+            ],
+            "correct": true,
+            "unreadable": false
+          },
+          {
+            "question": "Who co-authored a paper with Hans Weber?",
+            "answerable": true,
+            "answer": "Dr. Priya Sharma co-authored a paper with Prof. Hans Weber from ETH Zurich.",
+            "sources": [
+              "research_report.pdf (page 0)",
+              "research_report.pdf (page 1)",
+              "company_memo.pdf (page 0)",
+              "meeting_minutes.pdf (page 1)"
+            ],
+            "correct": true,
+            "unreadable": false
+          },
+          {
+            "question": "Who received the Young Investigator Award?",
+            "answerable": true,
+            "answer": "Dr. Benjamin Foster received the Young Investigator Award from the National Science Foundation.",
+            "sources": [
+              "research_report.pdf (page 1)",
+              "research_report.pdf (page 0)",
+              "company_memo.pdf (page 0)",
+              "meeting_minutes.pdf (page 1)"
+            ],
+            "correct": true,
+            "unreadable": false
+          },
+          {
+            "question": "What is the total research budget?",
+            "answerable": true,
+            "answer": "Total research budget: $4.2M",
+            "sources": [
+              "research_report.pdf (page 0)",
+              "research_report.pdf (page 1)",
+              "meeting_minutes.pdf (page 1)",
+              "meeting_minutes.pdf (page 0)"
+            ],
+            "correct": true,
+            "unreadable": false
+          },
+          {
+            "question": "How much is the DARPA contract worth?",
+            "answerable": true,
+            "answer": "$750K",
+            "sources": [
+              "research_report.pdf (page 1)",
+              "meeting_minutes.pdf (page 1)",
+              "meeting_minutes.pdf (page 0)"
+            ],
+            "correct": true,
+            "unreadable": false
+          },
+          {
+            "question": "What is the company's current stock price?",
+            "answerable": false,
+            "answer": "The documents do not contain this information.",
+            "sources": [],
+            "correct": true,
+            "unreadable": false
+          },
+          {
+            "question": "What is the CEO's home address?",
+            "answerable": false,
+            "answer": "The documents do not contain this information.",
+            "sources": [],
+            "correct": true,
+            "unreadable": false
+          },
+          {
+            "question": "Who won the 2022 FIFA World Cup?",
+            "answerable": false,
+            "answer": "The documents do not contain this information.",
+            "sources": [],
+            "correct": true,
+            "unreadable": false
+          },
+          {
+            "question": "What was Robert Chen's job title before his promotion?",
+            "answerable": false,
+            "answer": "The documents do not contain this information.",
+            "sources": [],
+            "correct": true,
+            "unreadable": false
+          },
+          {
+            "question": "How many employees work at the London office?",
+            "answerable": false,
+            "answer": "The documents do not contain this information.",
+            "sources": [],
+            "correct": true,
+            "unreadable": false
+          },
+          {
+            "question": "What salary will Dr. Sarah Williams receive?",
+            "answerable": false,
+            "answer": "The documents do not contain this information.",
+            "sources": [],
+            "correct": true,
+            "unreadable": false
           }
         ]
       }

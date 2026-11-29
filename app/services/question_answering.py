@@ -16,10 +16,11 @@
 import logging
 import time
 
-from app.domain.models import Answer
+from app.domain.models import Answer, LlmReply
 from app.domain.ports import Embedder, LlmClient, VectorStore
 from app.services.prompting import (
     NOT_IN_DOCUMENTS_ANSWER,
+    REPLY_SCHEMA,
     SYSTEM_PROMPT,
     build_user_prompt,
     parse_model_reply,
@@ -72,18 +73,25 @@ class QuestionAnsweringService:
 
         if not relevant:
             self._log_answer(
-                started_at, retrieved_count=len(retrieved), used_llm=False, answer_found=False
+                started_at,
+                retrieved_count=len(retrieved),
+                excerpt_count=0,
+                answer_found=False,
+                llm_reply=None,
             )
             return Answer(text=NOT_IN_DOCUMENTS_ANSWER, sources=())
 
-        reply = self._llm_client.complete(SYSTEM_PROMPT, build_user_prompt(question, relevant))
-        model_reply = parse_model_reply(reply)
+        llm_reply = self._llm_client.complete(
+            SYSTEM_PROMPT, build_user_prompt(question, relevant), REPLY_SCHEMA
+        )
+        model_reply = parse_model_reply(llm_reply.text)
 
         self._log_answer(
             started_at,
-            retrieved_count=len(relevant),
-            used_llm=True,
+            retrieved_count=len(retrieved),
+            excerpt_count=len(relevant),
             answer_found=model_reply.found,
+            llm_reply=llm_reply,
         )
         if not model_reply.found:
             # Excerpts that did not answer the question are not cited.
@@ -91,15 +99,31 @@ class QuestionAnsweringService:
         return Answer(text=model_reply.answer, sources=tuple(sources_of(relevant)))
 
     def _log_answer(
-        self, started_at: float, retrieved_count: int, used_llm: bool, answer_found: bool
+        self,
+        started_at: float,
+        retrieved_count: int,
+        excerpt_count: int,
+        answer_found: bool,
+        llm_reply: LlmReply | None,
     ) -> None:
-        """Log counts and timing; never the question or the answer (personal data)."""
+        """Log counts, token usage and timing; never the question or the answer.
+
+        Args:
+            started_at: ``time.perf_counter()`` when the question arrived.
+            retrieved_count: chunks returned by the vector store.
+            excerpt_count: chunks above the similarity floor, sent to the model.
+            answer_found: whether the answer was in the documents.
+            llm_reply: the model's reply, or None when the model was not called.
+        """
         logger.info(
             "question answered",
             extra={
                 "retrieved_chunk_count": retrieved_count,
-                "used_llm": used_llm,
+                "excerpt_count": excerpt_count,
+                "used_llm": llm_reply is not None,
                 "answer_found": answer_found,
+                "input_tokens": llm_reply.input_tokens if llm_reply else None,
+                "output_tokens": llm_reply.output_tokens if llm_reply else None,
                 "duration_ms": elapsed_ms(started_at),
             },
         )

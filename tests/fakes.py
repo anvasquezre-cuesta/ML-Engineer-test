@@ -12,7 +12,16 @@ from PIL import Image
 from app.config import Settings
 from app.container import Container
 from app.domain.errors import OcrFailedError
-from app.domain.models import Box, CharSpan, DocumentChunk, LineId, OcrWord, RetrievedChunk
+from app.domain.models import (
+    Box,
+    CharSpan,
+    DocumentChunk,
+    LineId,
+    LlmReply,
+    OcrWord,
+    ResponseSchema,
+    RetrievedChunk,
+)
 from app.services.document_ocr import DocumentOcrService
 from app.services.extraction import ExtractionService
 from app.services.ingestion import IngestionService
@@ -120,18 +129,25 @@ NOT_FOUND_REPLY = '{"found": false, "answer": ""}'
 
 
 class FakeLlmClient:
-    """Returns a fixed reply (or raises) and records every prompt it receives."""
+    """Returns a fixed reply (or raises); records every prompt and response schema."""
 
     def __init__(self, reply: str = FOUND_REPLY, error: Exception | None = None) -> None:
         self.prompts: list[tuple[str, str]] = []
+        self.response_schemas: list[ResponseSchema | None] = []
         self._reply = reply
         self._error = error
 
-    def complete(self, system_prompt: str, user_prompt: str) -> str:
+    def complete(
+        self,
+        system_prompt: str,
+        user_prompt: str,
+        response_schema: ResponseSchema | None = None,
+    ) -> LlmReply:
         self.prompts.append((system_prompt, user_prompt))
+        self.response_schemas.append(response_schema)
         if self._error is not None:
             raise self._error
-        return self._reply
+        return LlmReply(text=self._reply, input_tokens=100, output_tokens=10)
 
 
 def build_fake_container(settings: Settings) -> Container:
