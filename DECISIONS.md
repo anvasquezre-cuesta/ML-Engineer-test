@@ -264,11 +264,14 @@ This is the core of the service: a name without a location is not auditable.
   from `Settings`. Chroma's anonymous telemetry is turned off, and every
   Chroma failure is wrapped as `VectorStoreError` (503). A separate service is not needed at this scale; the
   `VectorStore` Protocol keeps Qdrant a new adapter away.
-- **Chunk ids: `<sha256 of the file bytes>:<page>:<index>`, written with
-  `upsert`.** A different document never overwrites another; re-ingesting the
-  same file replaces its own chunks instead of duplicating them (*measured:*
-  12 chunks after two ingests, not 24); two files with the same name do not
-  collide.
+- **Chunk ids: `<sha256 of the file bytes>:<page>:<index>`.** A different
+  document never overwrites another, and two files with the same name do not
+  collide. Each chunk also stores `document_id`, `file_name` (no directory),
+  `page_number` and `chunk_index`.
+- **Re-ingesting a document replaces it:** its old chunks are deleted (by
+  `document_id`) before the new ones are written, so it is never duplicated
+  and never keeps stale chunks, even if it now yields fewer (for example after
+  a chunk size change).
 - **Retrieval: top `k = 5`.** If nothing is retrieved (for example, an empty
   store), the service answers that the documents do not contain the
   information, with `sources: []`, and does not call the LLM.

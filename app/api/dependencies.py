@@ -12,6 +12,7 @@ from fastapi import Depends, Request
 from app.config import Settings
 from app.container import Container
 from app.services.extraction import ExtractionService
+from app.services.ingestion import IngestionService
 
 
 def get_container(request: Request) -> Container:
@@ -29,3 +30,10 @@ def get_extraction_service(
 ) -> ExtractionService:
     """The extraction use case (OCR, names with boxes, fuzzy matching)."""
     return container.extraction
+
+
+def get_ingestion_service(
+    container: Annotated[Container, Depends(get_container)],
+) -> IngestionService:
+    """The ingestion use case (OCR, chunks, embeddings, vector store)."""
+    return container.ingestion

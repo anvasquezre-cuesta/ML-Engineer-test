@@ -4,14 +4,18 @@ Each fake implements a port (``app/domain/ports.py``) with predictable
 behaviour and no external tool or model, so tests run in milliseconds.
 """
 
+import hashlib
+from collections.abc import Sequence
+
 from PIL import Image
 
 from app.config import Settings
 from app.container import Container
 from app.domain.errors import OcrFailedError
-from app.domain.models import Box, CharSpan, LineId, OcrWord
+from app.domain.models import Box, CharSpan, DocumentChunk, LineId, OcrWord, RetrievedChunk
 from app.services.document_ocr import DocumentOcrService
 from app.services.extraction import ExtractionService
+from app.services.ingestion import IngestionService
 from app.services.name_extraction import PersonNameExtractor
 
 
@@ -61,6 +65,54 @@ class FakePersonRecognizer:
         return sorted(spans, key=lambda span: span.start)
 
 
+FAKE_EMBEDDING_DIMENSIONS = 8
+
+
+class FakeEmbedder:
+    """Deterministic vectors from a hash of the text; records what it embedded."""
+
+    def __init__(self) -> None:
+        self.texts_seen: list[str] = []
+
+    def embed_documents(self, texts: Sequence[str]) -> list[list[float]]:
+        self.texts_seen.extend(texts)
+        return [self._vector_of(text) for text in texts]
+
+    def embed_query(self, text: str) -> list[float]:
+        return self._vector_of(text)
+
+    @staticmethod
+    def _vector_of(text: str) -> list[float]:
+        digest = hashlib.sha256(text.encode()).digest()
+        return [byte / 255 for byte in digest[:FAKE_EMBEDDING_DIMENSIONS]]
+
+
+class InMemoryVectorStore:
+    """Keeps chunks in a dict; search returns them in insertion order."""
+
+    def __init__(self) -> None:
+        self.chunks: dict[str, DocumentChunk] = {}
+
+    def replace_document(
+        self,
+        document_id: str,
+        chunks: Sequence[DocumentChunk],
+        embeddings: Sequence[Sequence[float]],
+    ) -> None:
+        self.chunks = {
+            chunk_id: chunk
+            for chunk_id, chunk in self.chunks.items()
+            if chunk.document_id != document_id
+        }
+        for chunk in chunks:
+            self.chunks[chunk.chunk_id] = chunk
+
+    def search(self, query_embedding: Sequence[float], top_k: int) -> list[RetrievedChunk]:
+        return [
+            RetrievedChunk(chunk, similarity=0.5) for chunk in list(self.chunks.values())[:top_k]
+        ]
+
+
 def build_fake_container(settings: Settings) -> Container:
     """Container builder for fast tests: same services, fake adapters."""
     document_ocr = DocumentOcrService(
@@ -79,9 +131,21 @@ def build_fake_container(settings: Settings) -> Container:
         name_extractor=name_extractor,
         fuzzy_match_threshold=settings.fuzzy_match_threshold,
     )
+    embedder = FakeEmbedder()
+    vector_store = InMemoryVectorStore()
+    ingestion = IngestionService(
+        document_ocr=document_ocr,
+        embedder=embedder,
+        vector_store=vector_store,
+        chunk_size_chars=settings.chunk_size_chars,
+        chunk_overlap_chars=settings.chunk_overlap_chars,
+    )
     return Container(
         settings=settings,
         document_ocr=document_ocr,
         name_extractor=name_extractor,
         extraction=extraction,
+        embedder=embedder,
+        vector_store=vector_store,
+        ingestion=ingestion,
     )
