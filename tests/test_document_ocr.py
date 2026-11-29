@@ -6,7 +6,7 @@ from app.domain.errors import DocumentTooLargeError, OcrFailedError
 from app.domain.models import Box
 from app.services.document_ocr import DocumentOcrService
 from tests.fakes import FakeOcrEngine
-from tests.pdf_builders import make_blank_pdf, make_pdf
+from tests.pdf_builders import make_blank_pdf, make_pdf, make_rotated_pdf
 
 RENDER_DPI = 200
 
@@ -62,3 +62,24 @@ def test_oversized_page_is_rejected_before_any_ocr_work() -> None:
         make_service(engine, max_pixels_per_page=5_000_000).read(pdf_bytes)
 
     assert engine.image_sizes_seen == []
+
+
+def test_pages_of_different_sizes_keep_their_own_size() -> None:
+    engine = FakeOcrEngine()
+    letter_portrait, a4_landscape = (612, 792), (842, 595)
+
+    pages = make_service(engine).read(make_blank_pdf([letter_portrait, a4_landscape]))
+
+    assert [(page.width_pt, page.height_pt) for page in pages] == [letter_portrait, a4_landscape]
+    # Each page is rendered at its own size: 200 DPI = 200/72 pixels per point.
+    assert engine.image_sizes_seen == [(1700, 2200), (2339, 1653)]
+
+
+def test_rotated_page_is_read_as_displayed() -> None:
+    engine = FakeOcrEngine()
+
+    [page] = make_service(engine).read(make_rotated_pdf(rotation_degrees=90))
+
+    # Boxes are relative to the page as a viewer shows it: landscape here.
+    assert (page.width_pt, page.height_pt) == (792, 612)
+    assert engine.image_sizes_seen == [(2200, 1700)]

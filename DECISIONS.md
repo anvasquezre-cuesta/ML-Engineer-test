@@ -135,6 +135,16 @@ size limit is enforced from the headers, before the body arrives.
 - **Origin at the top-left, y growing downwards.** This is PyMuPDF's and
   pdf.js's convention, so the audit viewer can draw boxes without flipping.
   The contract does not specify the origin, so it is stated here.
+- **The page as displayed.** Boxes are relative to the visible page area
+  (the CropBox), after any `/Rotate`: a Letter page rotated 90° is 792 × 612
+  points, landscape, as a viewer shows it. This is what pdf.js draws; raw
+  PDF user space (bottom-left origin, unrotated MediaBox) would need a
+  conversion on the client.
+- **Not handled: pages scanned upside down or sideways** without a `/Rotate`
+  entry. The OCR reads them as noise (*checked*: a page rotated 180° gives
+  unreadable words). Tesseract's orientation detection (`osd` data,
+  installed with Tesseract) could rotate such pages before OCR; not
+  enabled, since every sample page is upright.
 
 ## 6. Locating each name
 
@@ -526,6 +536,7 @@ reproduced first, then fixed with a test.
 | The vector store had no retries, although the task asks for them, and the reason for having no timeout was not written down | Compliance re-read | Bounded retries with a doubling pause, from `Settings`; the no-timeout reason documented (§9) | `test_a_failure_that_clears_is_retried`, `test_retries_stop_after_the_configured_number` |
 | A render DPI allowed by the settings (600) put every Letter page over the pixel budget, so all documents were refused with 413; page-segmentation modes 0 and 2 returned no words, so every document looked empty | Code review | Both rejected at startup with a message naming the settings (§2, §3) | `test_render_dpi_must_fit_ordinary_pages_in_the_pixel_budget`, `test_page_segmentation_modes_without_text_are_rejected` |
 | The `names` field had no limit on how many names or how long (each is compared with every extracted name) | Security pass | At most 1,000 names of 100 characters, configurable; 422 otherwise (§3) | `test_names_over_the_limits_are_rejected_with_422` |
+| Pages of different sizes and rotated pages were never tested; the coordinate frame (visible page, after rotation) was not written down | Code review; rotation checked with real OCR | Tests for mixed sizes and a 90° page; frame and the upside-down limit documented (§5) | `test_pages_of_different_sizes_keep_their_own_size`, `test_rotated_page_is_read_as_displayed` |
 
 ## Use of AI tools
 

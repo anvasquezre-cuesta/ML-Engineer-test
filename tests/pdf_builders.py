@@ -45,6 +45,14 @@ def make_blank_pdf(page_sizes_pt: list[tuple[float, float]]) -> bytes:
         return document.tobytes()
 
 
+def make_rotated_pdf(rotation_degrees: int) -> bytes:
+    """Return a one-page Letter PDF whose page is displayed rotated (``/Rotate``)."""
+    with pymupdf.open() as document:
+        page = document.new_page(width=LETTER_WIDTH_PT, height=LETTER_HEIGHT_PT)
+        page.set_rotation(rotation_degrees)
+        return document.tobytes()
+
+
 def make_encrypted_pdf() -> bytes:
     """Return a one-page PDF that needs a password to open."""
     with pymupdf.open() as document:
