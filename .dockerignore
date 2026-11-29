@@ -1,0 +1,14 @@
+# Only pyproject.toml, uv.lock, .python-version and app/ are needed in the image.
+.git
+.github
+.venv
+.env
+.env.*
+data
+tests
+eval
+sample_pdfs
+**/__pycache__
+.pytest_cache
+.ruff_cache
+*.md

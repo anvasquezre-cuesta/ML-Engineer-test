@@ -394,6 +394,13 @@ LLM-based NER are discussed in `DESIGN.md` rather than run.
   `[tool.uv.sources]` can take it from PyTorch's CPU index on Linux (Docker
   and CI); macOS keeps the PyPI build. The default Linux wheel pulls 43
   `nvidia-*` packages (several GB) that a CPU-only deployment never uses.
+- **Docker image** (`python:3.12-slim`, about 4.3 GB): Tesseract from apt, uv
+  pinned, `uv sync --locked --no-dev` (dependencies in their own layer, so a
+  code change does not reinstall them), the embedding model downloaded at
+  build time and `HF_HUB_OFFLINE=1` at runtime, so the container never
+  contacts the Hugging Face Hub. It runs as an unprivileged user, one
+  process (models loaded once), with a health check on `/health` and a 90 s
+  start period for loading the NER model.
 
 ## 14. Scope beyond the core
 
