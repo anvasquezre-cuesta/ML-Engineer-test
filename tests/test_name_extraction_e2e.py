@@ -11,6 +11,7 @@ import pytest
 from app.config import Settings
 from app.container import Container, build_container
 from app.domain.models import LocatedName
+from app.services.name_matching import match_names
 from tests.pdf_builders import make_scanned_pdf
 from tests.sample_name_labels import SAMPLE_NAME_LABELS
 
@@ -107,3 +108,28 @@ def test_names_wrapped_across_lines_are_found_with_one_box_per_line(
         # The second part starts the next line: lower on the page, at the left margin.
         assert second_line.y > first_line.y
         assert second_line.x < first_line.x
+
+
+def test_extracted_names_match_requested_variants(
+    names_by_file: dict[str, list[LocatedName]],
+) -> None:
+    extracted = [name.name for name in names_by_file["meeting_minutes.pdf"]]
+    requested = [
+        "Thomas Müller",  # accent the OCR text does not have
+        "KEVIN OBRIEN",  # case and missing apostrophe
+        "Elisabeth Park",  # one letter different (0.93)
+        "Jennifer Li",  # a different person that still scores 0.96 (known limitation)
+        "Catherine Smith",  # shares only a first name
+    ]
+
+    matches = match_names(extracted, requested, threshold=0.90)
+
+    matched_pairs = {(m.extracted_name, m.requested_name) for m in matches}
+    assert matched_pairs == {
+        ("Thomas Muller", "Thomas Müller"),
+        ("Kevin O'Brien", "KEVIN OBRIEN"),
+        ("Elizabeth Park", "Elisabeth Park"),
+        ("Jennifer Liu", "Jennifer Li"),
+    }
+    # Names repeated in the document are reported once.
+    assert len(matches) == len(matched_pairs)

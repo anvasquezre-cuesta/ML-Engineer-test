@@ -209,7 +209,9 @@ This is the core of the service: a name without a location is not auditable.
 - **Normalisation, applied to both sides:** `casefold`, strip accents
   (Unicode NFKD, drop combining marks), remove titles and punctuation,
   collapse whitespace. *Measured:* without it, `María González` vs
-  `Maria Gonzalez` scores 86 and would miss the 90 threshold.
+  `Maria Gonzalez` scores 86 and would miss the 90 threshold. Punctuation is
+  removed without leaving a space (`O'Brien` → `obrien`). The title list is
+  shared with the name locator (§6), so both agree on what a title is.
 - **Score = `max(ratio, token_sort_ratio)` / 100.** Both are full-string
   measures; `partial_ratio` and `token_set_ratio` are not used because they
   reward substrings.
@@ -226,8 +228,15 @@ This is the core of the service: a name without a location is not auditable.
   compound surnames written differently.
 - **Threshold 0.90**, configurable, applied with `>=`.
 - **Output:** every (extracted, requested) pair at or above the threshold,
-  highest score first. Returning only the best match per name would hide
-  ambiguous cases from the reviewer.
+  highest score first (ties by name, so the order is stable). Returning only
+  the best match per name would hide ambiguous cases from the reviewer.
+- **Each distinct name is compared once.** A name found several times, or
+  wrapped across two lines, gives one pair, not one per occurrence: a
+  `FuzzyMatch` carries no location (those are in `extracted_names`), so
+  repeated pairs would add nothing. Repeated requested names are also
+  compared once.
+- **A requested name is `"<first_name> <last_name>"`**, built from the
+  `NamePair` at the API boundary; that string is the `matched_name`.
 - **`rapidfuzz`** is used directly. `thefuzz` gave identical scores
   (*measured*) and is a wrapper around it, so it and `python-levenshtein` are
   dropped.

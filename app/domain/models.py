@@ -158,3 +158,18 @@ class LocatedName:
     page_number: int
     box_pt: Box
     span: CharSpan
+
+
+@dataclass(frozen=True)
+class NameMatch:
+    """An extracted name that is similar enough to a requested name.
+
+    Attributes:
+        extracted_name: the name as found in the document.
+        requested_name: the name from the request it matches.
+        score: similarity from 0 to 1, at or above the matching threshold.
+    """
+
+    extracted_name: str
+    requested_name: str
+    score: float

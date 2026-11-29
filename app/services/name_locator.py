@@ -16,16 +16,14 @@ import re
 from collections.abc import Sequence
 
 from app.domain.models import Box, CharSpan, LineId, LocatedName, OcrPage, PageText
+from app.services.person_titles import TITLE_ALTERNATION
 
 # Courtesy and academic titles that the NER sometimes includes at the start of
 # a name ("Dr. Sarah Williams"). They are not part of the name, nor of its box.
 # The pattern repeats, so stacked titles ("Prof. Dr.") are removed too. It has
 # no "^": it is used with ``match(text, start)``, which already anchors at
 # ``start``, while "^" would only match at the very beginning of the page.
-LEADING_TITLES = re.compile(
-    r"(?:(?:dr|prof|mr|mrs|ms|miss|mx|sir|dame|rev)\.?\s+)+",
-    re.IGNORECASE,
-)
+LEADING_TITLES = re.compile(rf"(?:(?:{TITLE_ALTERNATION})\.?\s+)+", re.IGNORECASE)
 
 # The NER includes a possessive in the entity ("Elizabeth Park's").
 TRAILING_POSSESSIVE = re.compile(r"['’]s$")
