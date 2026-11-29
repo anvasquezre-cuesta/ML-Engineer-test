@@ -215,7 +215,8 @@ This is the core of the service: a name without a location is not auditable.
 ## 8. Fuzzy matching
 
 - **Normalisation, applied to both sides:** `casefold`, strip accents
-  (Unicode NFKD, drop combining marks), remove titles and punctuation,
+  (Unicode NFKD, drop combining marks), map the few letters NFKD cannot
+  split (`ł` → `l`, `ø` → `o`, `æ` → `ae`...), remove titles and punctuation,
   collapse whitespace. *Measured:* without it, `María González` vs
   `Maria Gonzalez` scores 86 and would miss the 90 threshold. Punctuation is
   removed without leaving a space (`O'Brien` → `obrien`). The title list is
@@ -457,6 +458,17 @@ into `eval/RESULTS.md`.
   - Inside Docker on macOS the model runs on CPU (no Apple GPU), so local
     development keeps using Ollama on the host.
 - **Evaluation:** §12.
+
+## 15. Hardening after review
+
+The finished service was reviewed before delivery: a line-by-line re-read
+of the task statement, a security pass (including `pip-audit`), and
+separate code, design and evaluator-style reviews. Each finding below was
+reproduced first, then fixed with a test.
+
+| Finding | How it showed | Fix | Test |
+|---|---|---|---|
+| Letters that Unicode does not decompose (`ł`, `ø`, `đ`, `æ`) were not folded, so `Łukasz Wałęsa` vs `Lukasz Walesa` scored 0.85 and did not match | Code review, reproduced with the scorer | Translation table after the NFKD step (§8) | `test_normalize_name`, `test_similarity_of_measured_pairs` |
 
 ## Use of AI tools
 

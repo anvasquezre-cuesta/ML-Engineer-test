@@ -37,13 +37,30 @@ TITLE_WORDS = re.compile(rf"\b(?:{TITLE_ALTERNATION})\.?\s+")
 # leaving a space, so "o'brien" -> "obrien" and "al-rashidi" -> "alrashidi".
 PUNCTUATION = re.compile(r"[^\w\s]")
 
+# Letters that Unicode does not decompose into a base letter plus an accent,
+# so the NFKD step leaves them as they are. Mapped to their usual Latin
+# spelling (applied after casefold, so only lower case is needed).
+LETTERS_WITHOUT_DECOMPOSITION = str.maketrans(
+    {
+        "ł": "l",  # Polish: Łukasz -> lukasz
+        "ø": "o",  # Danish, Norwegian
+        "đ": "d",  # Croatian, Serbian, Vietnamese
+        "ð": "d",  # Icelandic
+        "þ": "th",  # Icelandic
+        "æ": "ae",
+        "œ": "oe",
+        "ı": "i",  # Turkish dotless i
+    }
+)
+
 
 def normalize_name(name: str) -> str:
     """Return ``name`` in the form used for comparison.
 
     Steps, in order: ``casefold`` (a stronger ``lower``: "ß" -> "ss"); Unicode
     NFKD decomposition, which splits "á" into "a" plus a combining accent,
-    and drop the combining marks; remove titles; remove punctuation; collapse
+    and drop the combining marks; map the few letters NFKD cannot split
+    ("ł" -> "l", "æ" -> "ae"); remove titles; remove punctuation; collapse
     runs of whitespace into single spaces.
 
     Example: ``"Dr. María  González,"`` -> ``"maria gonzalez"``.
@@ -53,7 +70,8 @@ def normalize_name(name: str) -> str:
     without_accents = "".join(
         character for character in decomposed if not unicodedata.combining(character)
     )
-    without_titles = TITLE_WORDS.sub("", without_accents)
+    latin_letters = without_accents.translate(LETTERS_WITHOUT_DECOMPOSITION)
+    without_titles = TITLE_WORDS.sub("", latin_letters)
     without_punctuation = PUNCTUATION.sub("", without_titles)
     return " ".join(without_punctuation.split())
 

@@ -23,6 +23,11 @@ DEFAULT_THRESHOLD = 0.90
         ("Kevin O'Brien", "kevin obrien"),
         ("Fatima Al-Rashidi", "fatima alrashidi"),
         ("Hans Straße", "hans strasse"),
+        # Letters that Unicode does not split into letter + accent.
+        ("Łukasz Wałęsa", "lukasz walesa"),
+        ("Søren Kierkegaard", "soren kierkegaard"),
+        ("Đorđe Balašević", "dorde balasevic"),
+        ("Ægir Þórsson", "aegir thorsson"),
         ("  Anna\nKowalski  ", "anna kowalski"),
         ("Drew Barrymore", "drew barrymore"),
     ],
@@ -42,6 +47,7 @@ def test_normalize_name(raw: str, expected: str) -> None:
         ("Rnbert Chen", "Robert Chen", 0.91),
         ("María González", "Maria Gonzalez", 1.00),
         ("Jennifer Liu", "Jennifer Li", 0.96),
+        ("Łukasz Wałęsa", "Lukasz Walesa", 1.00),
     ],
 )
 def test_similarity_of_measured_pairs(first: str, second: str, expected_score: float) -> None:
