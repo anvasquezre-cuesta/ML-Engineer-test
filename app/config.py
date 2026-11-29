@@ -83,6 +83,10 @@ class Settings(BaseSettings):
     vector_store_path: Path = Path("data/chroma")
     # Chroma requires collection names of at least 3 characters.
     vector_collection_name: str = Field(default="documents", min_length=3)
+    # Embedded Chroma runs in-process (no network timeout applies); failed
+    # operations are retried, with a pause that doubles after each attempt.
+    vector_store_max_retries: int = Field(default=2, ge=0)
+    vector_store_retry_backoff_seconds: float = Field(default=0.1, ge=0.0)
 
     # --- LLM ---
     # Default: a local OpenAI-compatible server (Ollama), so document text

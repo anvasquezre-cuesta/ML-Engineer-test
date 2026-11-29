@@ -190,7 +190,7 @@ stronger on photos, handwriting and poor scans, which motivates the hybrid in
 | NER misses or invents a name | Most accurate model by default; reviewer sees every box in the audit viewer; measured in `eval/` |
 | Similar names cross the threshold | Score returned; all candidate pairs listed for the reviewer |
 | Same document ingested twice | Content-hash ids + `upsert` |
-| Vector store unavailable | Wrapped as `VectorStoreError` → 503 |
+| Vector store unavailable | Bounded retries, then `VectorStoreError` → 503; re-ingest writes before deleting, so a failure never loses a document |
 | LLM slow or down | Timeout + retries on transient errors → 503 with a clear message |
 | LLM answers beyond the context | Rules in the prompt; `sources` taken from retrieval, never from the model |
 | LLM says "not found" in its own words | The reply is JSON with a `found` flag, so refusals do not depend on wording; an unreadable reply → 503 |

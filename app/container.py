@@ -76,6 +76,8 @@ def build_container(settings: Settings) -> Container:
     vector_store = ChromaVectorStore(
         path=settings.vector_store_path,
         collection_name=settings.vector_collection_name,
+        max_retries=settings.vector_store_max_retries,
+        retry_backoff_seconds=settings.vector_store_retry_backoff_seconds,
     )
     ingestion = IngestionService(
         document_ocr=document_ocr,

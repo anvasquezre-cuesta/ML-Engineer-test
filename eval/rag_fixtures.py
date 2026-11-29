@@ -99,7 +99,10 @@ def build_indexed_store(
         model_name=settings.embedding_model, batch_size=settings.embedding_batch_size
     )
     vector_store = ChromaVectorStore(
-        path=store_directory, collection_name=settings.vector_collection_name
+        path=store_directory,
+        collection_name=settings.vector_collection_name,
+        max_retries=settings.vector_store_max_retries,
+        retry_backoff_seconds=settings.vector_store_retry_backoff_seconds,
     )
     ingestion = IngestionService(
         document_ocr=build_document_ocr(settings),
