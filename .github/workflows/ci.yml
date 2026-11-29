@@ -1,5 +1,7 @@
-# Runs on every pull request and on pushes to main: lint, formatting and the
-# fast test suite. Slow end-to-end tests are marked `e2e` and excluded here.
+# Runs on every pull request and on pushes to main. The first job runs lint,
+# formatting and the fast tests, which use fake adapters. The second runs the
+# end-to-end tests (marked `e2e`) with the real Tesseract and NER model on the
+# sample PDFs, so the real models are checked on every change, not only fakes.
 name: CI
 
 on:
@@ -39,3 +41,25 @@ jobs:
 
       - name: Fast tests
         run: uv run pytest -m "not e2e"
+
+  end-to-end:
+    # Only after the fast job passes: no point loading the models otherwise.
+    needs: lint-and-test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Tesseract
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng
+
+      # setup-uv publishes exact tags only (no floating "v10").
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --locked --extra dev
+
+      - name: End-to-end tests with the real models
+        run: uv run pytest -m e2e
