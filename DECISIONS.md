@@ -181,6 +181,15 @@ This is the core of the service: a name without a location is not auditable.
   again (§6).
 - **Post-filters:** keep only `PERSON` entities with at least two words
   (configurable).
+- **Only the components the recogniser needs are loaded** (the tagger,
+  parser and lemmatizer are excluded). *Measured* with `trf`: same entities,
+  load time 1.9 s → 1.2 s.
+- **One pipeline per process, behind a lock.** Requests run in a thread pool
+  and spaCy does not guarantee that a pipeline can be called from several
+  threads at once, so calls are serialised. The wait is short (tens of ms per
+  page, while OCR takes hundreds and runs in parallel), and one copy per
+  thread would multiply ~3 GB. At scale each worker process has its own
+  model (`DESIGN.md` §5).
 - *Compatibility checked:* `en_core_web_trf` 3.8 uses
   `spacy-curated-transformers`, not Hugging Face `transformers`, so it
   installs alongside `sentence-transformers` without version conflicts.

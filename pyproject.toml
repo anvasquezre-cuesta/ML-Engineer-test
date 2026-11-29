@@ -67,4 +67,6 @@ asyncio_default_fixture_loop_scope = "function"
 filterwarnings = [
     # Emitted by PyMuPDF's generated SWIG bindings when they are imported; not actionable here.
     "ignore:builtin type .* has no __module__ attribute:DeprecationWarning",
+    # Emitted by torch when spacy-curated-transformers loads en_core_web_trf; not actionable here.
+    "ignore:`torch.jit.script` is deprecated:FutureWarning",
 ]

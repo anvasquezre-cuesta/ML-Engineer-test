@@ -10,7 +10,7 @@ from typing import Protocol
 
 from PIL import Image
 
-from app.domain.models import OcrWord
+from app.domain.models import CharSpan, OcrWord
 
 
 class OcrEngine(Protocol):
@@ -27,5 +27,23 @@ class OcrEngine(Protocol):
 
         Raises:
             OcrFailedError: if the OCR engine fails or times out.
+        """
+        ...
+
+
+class PersonNameRecognizer(Protocol):
+    """Finds the person names mentioned in a text."""
+
+    def find_person_spans(self, text: str) -> list[CharSpan]:
+        """Return the character range of every person name in ``text``.
+
+        The ranges are returned as the model produced them; cleaning (titles,
+        possessives) is done by the caller.
+
+        Args:
+            text: the text of one page.
+
+        Returns:
+            One span per name occurrence, in text order.
         """
         ...
