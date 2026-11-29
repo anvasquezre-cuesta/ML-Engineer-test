@@ -331,7 +331,9 @@ This is the core of the service: a name without a location is not auditable.
   close the tag and pass its text off as instructions. The source attribute
   (built from the client's file name) is escaped as an attribute, quotes
   included.
-- **The model replies with a JSON object, `{"found": bool, "answer": str}`.**
+- **The model replies with a JSON object, `{"found": bool, "answer": str,
+  "excerpts": [int]}`** (`excerpts`: the numbers of the excerpts it used; see
+  sources below).
   `found` says whether the excerpts contain the answer; when it is false the
   service returns its own fixed sentence ("The documents do not contain this
   information.") with no sources. The first version asked for that exact
