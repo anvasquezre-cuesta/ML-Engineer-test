@@ -77,18 +77,20 @@ _Run 2026-11-29T18:19:32+00:00 on Darwin arm64, Python 3.12.13._
 
 When the highest similarity of an unanswerable question is above the lowest of an answerable one, no similarity threshold can separate them.
 
-## 4. Answering (local LLMs through Ollama)
+## 4. Answering (local LLMs through Ollama, and an OpenAI model)
 
 Retrieval as in the service: `sentence-transformers/all-MiniLM-L6-v2`, 500-character chunks, top 5. Token counts as reported by the server. Source precision: share of cited sources that are the page holding the answer. Command: `python -m eval.run_answers`.
 
-_Run 2026-11-29T22:10:43+00:00 on Darwin arm64, Python 3.12.13._
+_Run 2026-11-29T22:29:06+00:00 on Darwin arm64, Python 3.12.13._
 
 | Model | JSON reply | Answerable correct | Unanswerable correct | Unreadable replies | Cold start ms | Answer ms p50 / p95 | Prompt tokens (mean) | Answer tokens (mean) | Sources per answer (mean) | Source precision (mean) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| qwen2.5:3b | prompt only | 17 / 18 | 5 / 6 | 0 | 2930 | 998 / 1201 | 825 | 30 | 1.0 | 0.94 |
-| qwen2.5:3b | provider-enforced schema | 17 / 18 | 5 / 6 | 0 | 993 | 679 / 1028 | 825 | 30 | 1.0 | 0.94 |
-| qwen2.5:7b | prompt only | 18 / 18 | 6 / 6 | 0 | 5744 | 2118 / 2483 | 825 | 30 | 1.06 | 0.97 |
-| qwen2.5:7b | provider-enforced schema | 18 / 18 | 6 / 6 | 0 | 2198 | 1509 / 2298 | 825 | 30 | 1.06 | 0.97 |
+| qwen2.5:3b | prompt only | 17 / 18 | 5 / 6 | 0 | 1385 | 1000 / 1203 | 825 | 30 | 1.0 | 0.94 |
+| qwen2.5:3b | provider-enforced schema | 17 / 18 | 5 / 6 | 0 | 995 | 679 / 1039 | 825 | 30 | 1.0 | 0.94 |
+| qwen2.5:7b | prompt only | 18 / 18 | 6 / 6 | 0 | 5264 | 2114 / 2488 | 825 | 30 | 1.06 | 0.97 |
+| qwen2.5:7b | provider-enforced schema | 18 / 18 | 6 / 6 | 0 | 2210 | 1485 / 2289 | 825 | 30 | 1.06 | 0.97 |
+| gpt-5.4-mini | prompt only | 18 / 18 | 6 / 6 | 0 | 1978 | 763 / 1097 | 792 | 28 | 1.0 | 1.0 |
+| gpt-5.4-mini | provider-enforced schema | 18 / 18 | 6 / 6 | 0 | 2172 | 860 / 1002 | 950 | 30 | 1.0 | 1.0 |
 
 Wrong answers:
 

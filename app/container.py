@@ -181,6 +181,7 @@ def build_llm_client(settings: Settings) -> LlmClient:
         timeout_seconds=settings.llm_timeout_seconds,
         max_retries=settings.llm_max_retries,
         max_output_tokens=settings.llm_max_output_tokens,
+        output_limit_field=settings.llm_output_limit_field,
         temperature=settings.llm_temperature,
         structured_output=settings.llm_structured_output,
     )

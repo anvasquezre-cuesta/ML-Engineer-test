@@ -12,7 +12,7 @@ with numbers. Results: [`RESULTS.md`](RESULTS.md).
 | `run_extraction.py` | Which OCR resolution and NER model find the names? | The 3 sample PDFs, 55 hand-labelled name occurrences (`tests/sample_name_labels.py`, shared with the end-to-end tests) | 150 / 200 / 300 DPI × spaCy `sm` / `md` / `lg` / `trf`; presets light (150 + `sm`), balanced (200 + `lg`), accurate (200 + `trf`, the service default) |
 | `run_fuzzy.py` | Which scorer and threshold tell the same person from a different one? | 65 labelled name pairs (`data/name_pairs.csv`) | 8 scorers × thresholds 0.80–0.95 |
 | `run_retrieval.py` | Which embedding model and chunk size retrieve the right excerpt? | 18 answerable + 6 unanswerable questions (`data/questions.json`) | MiniLM and bge-small × 300 / 500 / 800-character chunks |
-| `run_answers.py` | Which local LLM answers correctly and refuses when it should? | Same questions | `qwen2.5:3b`, `qwen2.5:7b` through Ollama, each with the reply's JSON schema enforced by the server and with the prompt alone |
+| `run_answers.py` | Which local LLM answers correctly and refuses when it should? | Same questions | `qwen2.5:3b`, `qwen2.5:7b` through Ollama and `gpt-5.4-mini` through OpenAI (only when `DOCINT_LLM_API_KEY` is set), each with the reply's JSON schema enforced by the server and with the prompt alone |
 
 Metrics:
 

@@ -82,7 +82,8 @@ The LLM provider is a setting:
 | Provider | Settings |
 |---|---|
 | Local Ollama (default) | Nothing; or `DOCINT_LLM_MODEL=qwen2.5:3b` for a smaller model |
-| OpenAI or any OpenAI-compatible server (vLLM, LM Studio...) | `DOCINT_LLM_BASE_URL`, `DOCINT_LLM_API_KEY`, `DOCINT_LLM_MODEL` |
+| OpenAI | `DOCINT_LLM_BASE_URL=https://api.openai.com/v1`, `DOCINT_LLM_API_KEY`, `DOCINT_LLM_MODEL` (e.g. `gpt-5.4-mini`), `DOCINT_LLM_OUTPUT_LIMIT_FIELD=max_completion_tokens` |
+| Any other OpenAI-compatible server (vLLM, LM Studio...) | `DOCINT_LLM_BASE_URL`, `DOCINT_LLM_MODEL`, and `DOCINT_LLM_API_KEY` if it needs one |
 | Anthropic | `DOCINT_LLM_PROVIDER=anthropic`, `DOCINT_LLM_API_KEY`, `DOCINT_LLM_MODEL`, and `DOCINT_LLM_MAX_OUTPUT_TOKENS=4096` |
 
 The reply's JSON structure is enforced by the provider (structured output).

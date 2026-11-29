@@ -79,7 +79,10 @@ class RecordingHandler:
 
 
 def openai_client(
-    handler: Handler, max_retries: int = 0, structured_output: bool = True
+    handler: Handler,
+    max_retries: int = 0,
+    structured_output: bool = True,
+    output_limit_field: str = "max_tokens",
 ) -> OpenAiCompatibleLlmClient:
     client = OpenAiCompatibleLlmClient(
         base_url="http://llm.test/v1",
@@ -88,6 +91,7 @@ def openai_client(
         timeout_seconds=5,
         max_retries=max_retries,
         max_output_tokens=100,
+        output_limit_field=output_limit_field,
         temperature=0.0,
         structured_output=structured_output,
     )
@@ -137,6 +141,16 @@ def test_openai_compatible_sends_rules_and_prompt_and_returns_the_reply() -> Non
     assert body["max_tokens"] == 100
     assert body["temperature"] == 0.0
     assert "response_format" not in body  # No schema was given.
+
+
+def test_openai_compatible_can_name_the_limit_max_completion_tokens() -> None:
+    handler = RecordingHandler(httpx.Response(200, json=OPENAI_REPLY))
+
+    openai_client(handler, output_limit_field="max_completion_tokens").complete("r", "p")
+
+    body = json.loads(handler.requests[0].content)
+    assert body["max_completion_tokens"] == 100
+    assert "max_tokens" not in body
 
 
 def test_openai_compatible_sends_the_schema_as_a_strict_json_schema_format() -> None:

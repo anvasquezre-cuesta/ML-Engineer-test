@@ -390,6 +390,12 @@ This is the core of the service: a name without a location is not auditable.
     answers 503 naming the missing setting.
   - OpenAI-compatible: local servers need no key, but the SDK requires one,
     so a placeholder is sent (a real OpenAI endpoint would reject it: 503).
+    The reply-length limit is sent as `max_tokens` by default; OpenAI's
+    recent models reject that name and need `max_completion_tokens`, which
+    Ollama in turn ignores (*checked*: a 5-token limit produced 141 tokens),
+    so the name is a setting (`DOCINT_LLM_OUTPUT_LIMIT_FIELD`).
+    *Checked against OpenAI* (`gpt-5.4-mini`) with the benchmark (§12),
+    including the strict JSON-schema mode with the pydantic schema.
   - Anthropic: the current Messages API no longer accepts sampling
     parameters, so no `temperature` is sent; current models think before
     answering and those tokens count towards `max_tokens`, so the limit must
@@ -472,7 +478,7 @@ into `eval/RESULTS.md`.
 | Extraction | 150 / 200 / 300 DPI × spaCy `sm` / `md` / `lg` / `trf` | `trf` finds 55/55 at every resolution; F1 `lg` 0.99, `md` 0.96, `sm` 0.88. Resolution only changes OCR time (~330 → 515 ms per page) | 200 DPI + `trf` (§4, §7) |
 | Fuzzy matching | 8 scorers × thresholds 0.80–0.95 | `max(ratio, token_sort_ratio)` at 0.90 has the best F1 (0.84, recall 0.94); without normalisation 0.71. Errors: nicknames, and different names one or two letters apart | Kept (§8) |
 | Retrieval | MiniLM, `bge-small` × 300 / 500 / 800-character chunks | MiniLM at 500: answer in the top 3 for 18/18, MRR 0.87; `bge-small` not clearly better and slower per query; no similarity threshold separates unanswerable questions | Kept (§9) |
-| Answering | `qwen2.5:3b`, `qwen2.5:7b` through Ollama, with and without provider-enforced JSON | With a free-text refusal, `3b` reworded it for 3 of 6 unanswerable questions, which went out with sources. With the JSON reply and cited excerpts (§9): `7b` 24/24, ~2 s per answer, ~1.06 sources per answer, source precision 0.97; `3b` 22/24, ~0.7–1 s, precision 0.94 (one wrong fact about something the documents do not state, one right answer citing the wrong page); the same with the schema enforced. ~825 prompt and ~30 answer tokens per question | JSON reply with cited excerpts, enforced where supported; `7b` locally; `3b` only where memory is short (§14) |
+| Answering | `qwen2.5:3b`, `qwen2.5:7b` through Ollama and `gpt-5.4-mini` through OpenAI, with and without provider-enforced JSON | With a free-text refusal, `3b` reworded it for 3 of 6 unanswerable questions, which went out with sources. With the JSON reply and cited excerpts (§9): `7b` 24/24, ~2 s per answer, ~1.06 sources per answer, source precision 0.97; `3b` 22/24, ~0.7–1 s, precision 0.94 (one wrong fact about something the documents do not state, one right answer citing the wrong page); the same with the schema enforced. ~825 prompt and ~30 answer tokens per question. `gpt-5.4-mini`: 24/24, source precision 1.0, ~0.8 s; enforcing the schema adds ~160 prompt tokens per question (the schema is counted as input) | JSON reply with cited excerpts, enforced where supported; `7b` locally; `3b` only where memory is short (§14); an API model where data may leave the infrastructure |
 
 - **Box positions are not scored here.** They were reviewed in the audit
   viewer on the three samples and are checked by the end-to-end tests.
@@ -553,6 +559,7 @@ reproduced first, then fixed with a test.
 | Pages of different sizes and rotated pages were never tested; the coordinate frame (visible page, after rotation) was not written down | Code review; rotation checked with real OCR | Tests for mixed sizes and a 90° page; frame and the upside-down limit documented (§5) | `test_pages_of_different_sizes_keep_their_own_size`, `test_rotated_page_is_read_as_displayed` |
 | Small issues: a possessive followed by punctuation (`Park's,`) kept the possessive, and the plural form (`Jones'`) was not removed; the request-id check accepted a trailing newline; an ingest that stored nothing answered `"ok"`; two documents quoted an old measurement and a wrong variable name | Code review | Trim before and after the possessive; `fullmatch`; `"no_text"` status (§9); documents corrected | `test_clean_person_span_…`, `test_request_id_pattern_must_match_the_whole_value`, `test_pdf_without_text_is_reported_as_no_text` |
 | `sources` listed every retrieved excerpt, not the ones the answer came from: ~3.5 sources from 2–3 files per answer, never one | Design and evaluator reviews; measured from the benchmark's own answers | The model returns the excerpt numbers it used; sources are built only from those that exist; fallback to all if none (§9). Source precision added to the benchmark. Precise sources also exposed an end-to-end test that expected the wrong page (the budget is on page 1); it had passed only because every page was cited | `test_sources_are_only_the_excerpts_the_model_cites`, `test_only_excerpts_that_were_given_can_be_cited`, *eval* §12 |
+| The OpenAI-compatible adapter always sent `max_tokens`, which OpenAI's recent models reject (400, so every question was a 503 with OpenAI) | Running the benchmark against OpenAI | The field name is a setting, `max_tokens` by default (Ollama ignores the newer name) (§9) | `test_openai_compatible_can_name_the_limit_max_completion_tokens`, *eval* §12 |
 
 ## Use of AI tools
 

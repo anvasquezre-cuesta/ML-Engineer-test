@@ -39,6 +39,7 @@ class OpenAiCompatibleLlmClient:
         timeout_seconds: float,
         max_retries: int,
         max_output_tokens: int,
+        output_limit_field: str,
         temperature: float,
         structured_output: bool,
     ) -> None:
@@ -52,6 +53,9 @@ class OpenAiCompatibleLlmClient:
             timeout_seconds: longest wait for one attempt.
             max_retries: retries after a transient failure.
             max_output_tokens: longest reply.
+            output_limit_field: the request field that carries that limit,
+                ``"max_tokens"`` (Ollama, vLLM) or ``"max_completion_tokens"``
+                (OpenAI's recent models, which reject the older name).
             temperature: sampling temperature; 0 gives the most repeatable answers.
             structured_output: send the response schema to the server when
                 the caller gives one.
@@ -64,6 +68,7 @@ class OpenAiCompatibleLlmClient:
         )
         self._model = model
         self._max_output_tokens = max_output_tokens
+        self._output_limit_field = output_limit_field
         self._temperature = temperature
         self._structured_output = structured_output
 
@@ -80,7 +85,8 @@ class OpenAiCompatibleLlmClient:
                 rejects the request, returns no choice, or stops at the
                 output token limit.
         """
-        optional_arguments: dict[str, Any] = {}
+        # The reply-length limit goes under the field name this server reads.
+        optional_arguments: dict[str, Any] = {self._output_limit_field: self._max_output_tokens}
         if response_schema is not None and self._structured_output:
             optional_arguments["response_format"] = {
                 "type": "json_schema",
@@ -98,9 +104,6 @@ class OpenAiCompatibleLlmClient:
                     {"role": "system", "content": system_prompt},
                     {"role": "user", "content": user_prompt},
                 ],
-                # "max_tokens" rather than "max_completion_tokens": it is the
-                # field every OpenAI-compatible server understands.
-                max_tokens=self._max_output_tokens,
                 temperature=self._temperature,
                 **optional_arguments,
             )

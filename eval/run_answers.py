@@ -1,4 +1,4 @@
-"""Benchmark answering: local LLMs through Ollama, on the sample PDFs.
+"""Benchmark answering: local LLMs through Ollama and an OpenAI model, on the sample PDFs.
 
 Indexes the sample PDFs once with the service's default settings, then asks
 every question in ``eval/data/questions.json`` through the service's own
@@ -26,13 +26,17 @@ server counts them, from which the cost of an API model can be computed (see
 ``eval/README.md``).
 
 Needs a running Ollama server with the models pulled
-(``ollama pull qwen2.5:3b``, ``ollama pull qwen2.5:7b``).
+(``ollama pull qwen2.5:3b``, ``ollama pull qwen2.5:7b``). The OpenAI model
+runs only when ``DOCINT_LLM_API_KEY`` is set (environment or the repository's
+``.env``); it is skipped otherwise. It is called through the same
+OpenAI-compatible adapter as Ollama, with OpenAI's base URL.
 
 Usage::
 
     uv run python -m eval.run_answers
 """
 
+import sys
 import tempfile
 import time
 from dataclasses import dataclass, field
@@ -45,13 +49,51 @@ from app.domain.errors import LlmUnavailableError
 from app.domain.models import Answer, LlmReply, ResponseSchema
 from app.domain.ports import Embedder, LlmClient, VectorStore
 from app.services.question_answering import QuestionAnsweringService
-from eval.measurement import write_results
+from eval.measurement import EVAL_DIR, write_results
 from eval.metrics import percentile
 from eval.rag_fixtures import EvalQuestion, build_indexed_store, load_questions
 
-MODELS = ["qwen2.5:3b", "qwen2.5:7b"]
 # True: the provider enforces the reply's JSON schema; False: the prompt alone.
 STRUCTURED_OUTPUT_MODES = [False, True]
+
+# The repository's .env, where an API key can be kept out of the code and of git.
+ENV_FILE = EVAL_DIR.parent / ".env"
+
+
+@dataclass(frozen=True)
+class LlmConfig:
+    """A model and how to reach it through the OpenAI-compatible adapter."""
+
+    model: str
+    base_url: str | None = None  # None: the service default (local Ollama)
+    output_limit_field: str = "max_tokens"
+    needs_api_key: bool = False
+
+
+LLM_CONFIGS = [
+    LlmConfig("qwen2.5:3b"),
+    LlmConfig("qwen2.5:7b"),
+    # OpenAI's recent models reject "max_tokens" and read "max_completion_tokens".
+    LlmConfig(
+        "gpt-5.4-mini",
+        base_url="https://api.openai.com/v1",
+        output_limit_field="max_completion_tokens",
+        needs_api_key=True,
+    ),
+]
+
+
+def settings_for(config: LlmConfig, structured_output: bool) -> Settings:
+    """Service settings for one model and mode; only API models read the .env file."""
+    overrides: dict[str, Any] = {
+        "llm_model": config.model,
+        "llm_output_limit_field": config.output_limit_field,
+        "llm_structured_output": structured_output,
+    }
+    if config.base_url is not None:
+        overrides["llm_base_url"] = config.base_url
+    env_file = ENV_FILE if config.needs_api_key else None
+    return Settings(_env_file=env_file, **overrides)
 
 
 @dataclass
@@ -111,14 +153,15 @@ def mean_or_none(values: list[int]) -> int | None:
 
 
 def evaluate_model(
-    model: str,
+    config: LlmConfig,
     structured_output: bool,
     embedder: Embedder,
     vector_store: VectorStore,
     questions: list[EvalQuestion],
 ) -> dict[str, Any]:
     """Ask every question with one model and mode, and score the answers."""
-    settings = Settings(_env_file=None, llm_model=model, llm_structured_output=structured_output)
+    settings = settings_for(config, structured_output)
+    model = config.model
     llm_client = RecordingLlmClient(build_llm_client(settings))
     question_answering = QuestionAnsweringService(
         embedder=embedder,
@@ -195,11 +238,15 @@ def main() -> None:
     questions = load_questions()
     with tempfile.TemporaryDirectory() as store_directory:
         embedder, vector_store, _ = build_indexed_store(settings, Path(store_directory))
-        results = [
-            evaluate_model(model, structured_output, embedder, vector_store, questions)
-            for model in MODELS
-            for structured_output in STRUCTURED_OUTPUT_MODES
-        ]
+        results = []
+        for config in LLM_CONFIGS:
+            if config.needs_api_key and settings_for(config, True).llm_api_key is None:
+                print(f"skipping {config.model}: DOCINT_LLM_API_KEY is not set", file=sys.stderr)
+                continue
+            for structured_output in STRUCTURED_OUTPUT_MODES:
+                results.append(
+                    evaluate_model(config, structured_output, embedder, vector_store, questions)
+                )
     write_results(
         "answers",
         {

@@ -28,6 +28,10 @@ PAGE_SEGMENTATION_MODES_WITHOUT_TEXT = {0, 2}
 
 LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR"]
 LlmProvider = Literal["openai_compatible", "anthropic"]
+# Name of the reply-length limit in OpenAI-compatible requests. Local servers
+# (Ollama) read "max_tokens" and ignore the newer name; OpenAI's recent
+# models reject "max_tokens" and need "max_completion_tokens".
+OutputLimitField = Literal["max_tokens", "max_completion_tokens"]
 
 
 class Settings(BaseSettings):
@@ -114,6 +118,7 @@ class Settings(BaseSettings):
     llm_timeout_seconds: float = Field(default=30.0, gt=0.0)
     llm_max_retries: int = Field(default=2, ge=0)
     llm_max_output_tokens: int = Field(default=512, gt=0)
+    llm_output_limit_field: OutputLimitField = "max_tokens"
     llm_temperature: float = Field(default=0.0, ge=0.0, le=2.0)
     # Ask the provider to enforce the reply's JSON structure (OpenAI-compatible
     # "json_schema" response format, Anthropic structured outputs). Turn off
