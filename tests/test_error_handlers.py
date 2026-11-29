@@ -4,13 +4,18 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from app.api.error_handlers import UNEXPECTED_ERROR_MESSAGE, status_code_for
+from app.api.error_handlers import (
+    RETRY_AFTER_HEADER,
+    UNEXPECTED_ERROR_MESSAGE,
+    status_code_for,
+)
 from app.domain.errors import (
     DocumentIntelligenceError,
     DocumentTooLargeError,
     InvalidDocumentError,
     LlmUnavailableError,
     OcrFailedError,
+    ServiceBusyError,
     VectorStoreError,
 )
 from app.logging_config import REQUEST_ID_HEADER
@@ -32,6 +37,7 @@ def add_route_raising(app: FastAPI, error: Exception) -> None:
         (OcrFailedError("OCR failed on page 1"), 500),
         (VectorStoreError("The vector store is not reachable"), 503),
         (LlmUnavailableError("The LLM did not answer"), 503),
+        (ServiceBusyError("The service is busy", retry_after_seconds=10), 503),
     ],
 )
 def test_domain_error_becomes_its_status_code_with_its_message(
@@ -102,3 +108,19 @@ def test_client_side_domain_error_is_logged_as_warning(
 
     [record] = [record for record in caplog.records if record.name == "app.api.error_handlers"]
     assert record.levelname == "WARNING"
+
+
+def test_busy_service_tells_the_client_when_to_retry(
+    app: FastAPI, caplog: pytest.LogCaptureFixture
+) -> None:
+    add_route_raising(app, ServiceBusyError("The service is busy", retry_after_seconds=12))
+
+    with TestClient(app) as client:
+        response = client.get("/raise")
+
+    assert response.status_code == 503
+    assert response.headers[RETRY_AFTER_HEADER] == "12"
+    # Expected under load, so a warning without a traceback, not an error.
+    [record] = [record for record in caplog.records if record.name == "app.api.error_handlers"]
+    assert record.levelname == "WARNING"
+    assert record.exc_info is None

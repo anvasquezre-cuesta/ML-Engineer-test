@@ -30,3 +30,17 @@ class VectorStoreError(DocumentIntelligenceError):
 
 class LlmUnavailableError(DocumentIntelligenceError):
     """The LLM is not configured, or did not answer after the retries."""
+
+
+class ServiceBusyError(DocumentIntelligenceError):
+    """Too many documents are being processed; the client should retry later."""
+
+    def __init__(self, message: str, retry_after_seconds: int) -> None:
+        """Store the message and how long the client should wait.
+
+        Args:
+            message: explanation shown to the client.
+            retry_after_seconds: sent to the client in the ``Retry-After`` header.
+        """
+        super().__init__(message)
+        self.retry_after_seconds = retry_after_seconds

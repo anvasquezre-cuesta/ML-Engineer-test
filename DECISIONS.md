@@ -38,6 +38,20 @@ enough to compare options, not to promise accuracy on real-world documents.
   CPU-bound and blocking. FastAPI runs `def` routes in a thread pool, so the
   event loop is never blocked; an `async def` route doing OCR would stall
   every other request.
+- **At most two documents are processed at once; more are refused with 503
+  and `Retry-After`.** The thread pool has 40 threads, so without a cap 40
+  uploads would start 40 Tesseract processes and all of them would slow
+  down together until they time out. A non-blocking semaphore
+  (`DocumentWorkLimiter`, one per process) gives `/extract` and `/ingest` a
+  slot for the OCR/NER/embedding work; request validation runs before it.
+  There is no queue on purpose: a waiting request holds a pool thread doing
+  nothing, and the client decides whether to retry. Two by default because
+  NER and embeddings already run one at a time (§7), so more documents only
+  add OCR in parallel. `/ask` is not capped: its cost is the LLM call, which
+  has its own timeout. Both values are settings.
+- **`/health` is the one `async def` route.** It does no blocking work, so it
+  runs on the event loop and still answers when the thread pool is full: a
+  loaded service is not mistaken for a dead one and restarted.
 - **The skeleton's module-level functions are replaced.** The suggested
   `app/services/*_service.py` functions would have to be global singletons.
   The new layout:
@@ -431,6 +445,7 @@ This is the core of the service: a name without a location is not auditable.
 | Malformed `names` or question | pydantic validation | 422 |
 | Vector store failure | `VectorStoreError` | 503 |
 | LLM unavailable after retries, or not configured | `LlmUnavailableError` | 503 |
+| Every document slot in use (§1) | `ServiceBusyError` | 503 with `Retry-After`, logged as a warning |
 | Anything else | — | 500 with the request id; details only in logs |
 
 - Services raise domain exceptions (`app/domain/errors.py`) and know nothing
@@ -568,6 +583,7 @@ reproduced first, then fixed with a test.
 | Small issues: a possessive followed by punctuation (`Park's,`) kept the possessive, and the plural form (`Jones'`) was not removed; the request-id check accepted a trailing newline; an ingest that stored nothing answered `"ok"`; two documents quoted an old measurement and a wrong variable name | Code review | Trim before and after the possessive; `fullmatch`; `"no_text"` status (§9); documents corrected | `test_clean_person_span_…`, `test_request_id_pattern_must_match_the_whole_value`, `test_pdf_without_text_is_reported_as_no_text` |
 | `sources` listed every retrieved excerpt, not the ones the answer came from: ~3.5 sources from 2–3 files per answer, never one | Design and evaluator reviews; measured from the benchmark's own answers | The model returns the excerpt numbers it used; sources are built only from those that exist; fallback to all if none (§9). Source precision added to the benchmark. Precise sources also exposed an end-to-end test that expected the wrong page (the budget is on page 1); it had passed only because every page was cited | `test_sources_are_only_the_excerpts_the_model_cites`, `test_only_excerpts_that_were_given_can_be_cited`, *eval* §12 |
 | The OpenAI-compatible adapter always sent `max_tokens`, which OpenAI's recent models reject (400, so every question was a 503 with OpenAI) | Running the benchmark against OpenAI | The field name is a setting, `max_tokens` by default (Ollama ignores the newer name) (§9) | `test_openai_compatible_can_name_the_limit_max_completion_tokens`, *eval* §12 |
+| Nothing capped concurrent document work: each request in the 40-thread pool could start its own OCR, so a burst slowed every request until all timed out, and `/health` shared the same pool | Design review | At most two documents at once, the rest 503 with `Retry-After`; `/health` moved to the event loop (§1) | `test_request_over_the_cap_is_refused_with_the_retry_delay`, `test_busy_service_refuses_with_503_and_retry_after`, `test_health_does_not_use_the_thread_pool` |
 | Changing `DOCINT_EMBEDDING_MODEL` with documents already stored broke `/ask` (503 on every question when the vector size differs, wrong results when it does not) | Code review, reproduced | The collection records its embedding model; a different one stops the service at startup with a message naming both (§9) | `test_a_collection_refuses_a_different_embedding_model` |
 
 ## Use of AI tools

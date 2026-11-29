@@ -1,7 +1,10 @@
 """Tests for the application factory, its lifespan and ``GET /health``."""
 
+import inspect
+
 from fastapi.testclient import TestClient
 
+from app.api.health import health
 from app.config import Settings
 from app.container import Container
 from app.main import create_app
@@ -13,6 +16,13 @@ def test_health_returns_ok(client: TestClient) -> None:
 
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
+
+
+def test_health_does_not_use_the_thread_pool() -> None:
+    # FastAPI runs plain ``def`` routes in the thread pool that document work
+    # fills; an ``async def`` route runs on the event loop, so the health
+    # check keeps answering under load.
+    assert inspect.iscoroutinefunction(health)
 
 
 def test_lifespan_builds_the_container_once_from_the_given_settings() -> None:

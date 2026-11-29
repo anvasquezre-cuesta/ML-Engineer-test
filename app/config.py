@@ -69,6 +69,16 @@ class Settings(BaseSettings):
     max_requested_names: int = Field(default=1000, gt=0)
     max_requested_name_chars: int = Field(default=100, gt=0)
 
+    # --- Load (back-pressure) ---
+    # Documents processed at once by /api/extract and /api/ingest; more are
+    # refused with 503. NER and embeddings already run one at a time behind
+    # a lock, so beyond two documents only OCR runs in parallel and every
+    # request gets slower.
+    max_concurrent_documents: int = Field(default=2, gt=0)
+    # Sent as Retry-After with that 503; a typical few-page document takes
+    # a few seconds.
+    busy_retry_after_seconds: int = Field(default=10, gt=0)
+
     # --- OCR ---
     ocr_render_dpi: int = Field(default=200, ge=72, le=600)
     ocr_language: str = Field(default="eng", min_length=1)

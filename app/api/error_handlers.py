@@ -20,6 +20,7 @@ from app.domain.errors import (
     InvalidDocumentError,
     LlmUnavailableError,
     OcrFailedError,
+    ServiceBusyError,
     VectorStoreError,
 )
 from app.logging_config import REQUEST_ID_HEADER
@@ -33,7 +34,11 @@ STATUS_CODE_BY_ERROR: dict[type[DocumentIntelligenceError], int] = {
     OcrFailedError: status.HTTP_500_INTERNAL_SERVER_ERROR,
     VectorStoreError: status.HTTP_503_SERVICE_UNAVAILABLE,
     LlmUnavailableError: status.HTTP_503_SERVICE_UNAVAILABLE,
+    # Load, not a failure: the same request succeeds once a slot is free.
+    ServiceBusyError: status.HTTP_503_SERVICE_UNAVAILABLE,
 }
+
+RETRY_AFTER_HEADER = "Retry-After"
 
 UNEXPECTED_ERROR_MESSAGE = "Internal server error"
 
@@ -51,15 +56,27 @@ def status_code_for(error: DocumentIntelligenceError) -> int:
 
 
 async def handle_domain_error(request: Request, error: DocumentIntelligenceError) -> JSONResponse:
-    """Turn a domain exception into a response with its status code and message."""
+    """Turn a domain exception into a response with its status code and message.
+
+    A ``ServiceBusyError`` also gets a ``Retry-After`` header, which tells the
+    client how many seconds to wait before sending the request again.
+    """
     status_code = status_code_for(error)
     log_fields = {"error_type": type(error).__name__, "status_code": status_code}
-    if status_code >= status.HTTP_500_INTERNAL_SERVER_ERROR:
+    # A busy service is expected under load and has no cause to trace.
+    is_server_failure = status_code >= status.HTTP_500_INTERNAL_SERVER_ERROR and not isinstance(
+        error, ServiceBusyError
+    )
+    if is_server_failure:
         # A server-side failure needs its cause (the chained exception) in the logs.
         logger.error("request could not be completed", extra=log_fields, exc_info=error)
     else:
         logger.warning("request rejected", extra=log_fields)
-    return JSONResponse(status_code=status_code, content={"detail": str(error)})
+
+    headers = None
+    if isinstance(error, ServiceBusyError):
+        headers = {RETRY_AFTER_HEADER: str(error.retry_after_seconds)}
+    return JSONResponse(status_code=status_code, content={"detail": str(error)}, headers=headers)
 
 
 async def handle_unexpected_error(request: Request, error: Exception) -> JSONResponse:

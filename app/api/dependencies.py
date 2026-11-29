@@ -14,6 +14,7 @@ from app.container import Container
 from app.services.extraction import ExtractionService
 from app.services.ingestion import IngestionService
 from app.services.question_answering import QuestionAnsweringService
+from app.services.work_limiter import DocumentWorkLimiter
 
 
 def get_container(request: Request) -> Container:
@@ -45,3 +46,10 @@ def get_question_answering_service(
 ) -> QuestionAnsweringService:
     """The question answering use case (retrieval and LLM)."""
     return container.question_answering
+
+
+def get_document_work_limiter(
+    container: Annotated[Container, Depends(get_container)],
+) -> DocumentWorkLimiter:
+    """The cap on documents processed at once, shared by every request."""
+    return container.document_work_limiter

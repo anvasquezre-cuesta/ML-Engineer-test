@@ -3,7 +3,7 @@
 The routers stay thin: read and validate the request, call the service,
 return the contract. Domain errors become HTTP responses in
 ``app/api/error_handlers.py`` (bad upload 400/413, vector store or LLM down
-503).
+or service busy 503).
 """
 
 import unicodedata
@@ -14,6 +14,7 @@ from fastapi import APIRouter, Depends, File, UploadFile
 from fastapi.exceptions import RequestValidationError
 
 from app.api.dependencies import (
+    get_document_work_limiter,
     get_ingestion_service,
     get_question_answering_service,
     get_settings,
@@ -23,6 +24,7 @@ from app.config import Settings
 from app.models.schemas import IngestResponse, RAGRequest, RAGResponse
 from app.services.ingestion import IngestionService
 from app.services.question_answering import QuestionAnsweringService
+from app.services.work_limiter import DocumentWorkLimiter
 
 router = APIRouter()
 
@@ -43,14 +45,18 @@ def ingest(
     pdf_file: Annotated[UploadFile, File(description="A scanned PDF.")],
     service: Annotated[IngestionService, Depends(get_ingestion_service)],
     settings: Annotated[Settings, Depends(get_settings)],
+    limiter: Annotated[DocumentWorkLimiter, Depends(get_document_work_limiter)],
 ) -> IngestResponse:
     """OCR, chunk, embed and store a PDF so questions can be asked about it.
 
     A plain ``def``: OCR and embeddings are CPU-bound, so FastAPI runs this in
-    its thread pool.
+    its thread pool. The work holds a processing slot, so a busy service
+    answers 503 (``ServiceBusyError``).
     """
     pdf_bytes = read_upload(pdf_file, settings.max_upload_size_bytes)
-    chunks_stored = service.ingest(pdf_bytes, file_name=display_file_name(pdf_file.filename))
+    file_name = display_file_name(pdf_file.filename)
+    with limiter.slot():
+        chunks_stored = service.ingest(pdf_bytes, file_name=file_name)
     status = INGEST_SUCCESS_STATUS if chunks_stored > 0 else INGEST_NO_TEXT_STATUS
     return IngestResponse(status=status, chunks_stored=chunks_stored)
 

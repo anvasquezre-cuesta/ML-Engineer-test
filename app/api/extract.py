@@ -12,7 +12,11 @@ from fastapi import APIRouter, Depends, File, Form, UploadFile
 from fastapi.exceptions import RequestValidationError
 from pydantic import TypeAdapter, ValidationError
 
-from app.api.dependencies import get_extraction_service, get_settings
+from app.api.dependencies import (
+    get_document_work_limiter,
+    get_extraction_service,
+    get_settings,
+)
 from app.api.uploads import read_upload
 from app.config import Settings
 from app.domain.models import ExtractionResult
@@ -24,6 +28,7 @@ from app.models.schemas import (
     NamePair,
 )
 from app.services.extraction import ExtractionService
+from app.services.work_limiter import DocumentWorkLimiter
 
 router = APIRouter()
 
@@ -38,6 +43,7 @@ def extract(
     pdf_file: Annotated[UploadFile, File(description="A scanned PDF.")],
     service: Annotated[ExtractionService, Depends(get_extraction_service)],
     settings: Annotated[Settings, Depends(get_settings)],
+    limiter: Annotated[DocumentWorkLimiter, Depends(get_document_work_limiter)],
     names: Annotated[
         str | None,
         Form(description='JSON list of {"first_name": ..., "last_name": ...}; optional.'),
@@ -46,7 +52,9 @@ def extract(
     """Extract every person name with its page and box, and fuzzy-match them.
 
     A plain ``def``: OCR and NER are CPU-bound, so FastAPI runs this in its
-    thread pool and the event loop keeps serving other requests.
+    thread pool and the event loop keeps serving other requests. The request
+    is checked first; only the OCR and NER work takes a processing slot, so a
+    busy service answers 503 (``ServiceBusyError``).
     """
     name_pairs = parse_requested_names(
         names, settings.max_requested_names, settings.max_requested_name_chars
@@ -54,7 +62,8 @@ def extract(
     requested_names = [full_name(pair) for pair in name_pairs]
     pdf_bytes = read_upload(pdf_file, settings.max_upload_size_bytes)
 
-    result = service.extract(pdf_bytes, requested_names)
+    with limiter.slot():
+        result = service.extract(pdf_bytes, requested_names)
     return to_extraction_response(result)
 
 

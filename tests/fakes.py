@@ -10,7 +10,7 @@ from collections.abc import Sequence
 from PIL import Image
 
 from app.config import Settings
-from app.container import Container
+from app.container import Container, build_document_work_limiter
 from app.domain.errors import OcrFailedError
 from app.domain.models import (
     Box,
@@ -193,4 +193,5 @@ def build_fake_container(settings: Settings) -> Container:
         vector_store=vector_store,
         ingestion=ingestion,
         question_answering=question_answering,
+        document_work_limiter=build_document_work_limiter(settings),
     )

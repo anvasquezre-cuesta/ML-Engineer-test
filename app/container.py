@@ -24,6 +24,7 @@ from app.services.extraction import ExtractionService
 from app.services.ingestion import IngestionService
 from app.services.name_extraction import PersonNameExtractor
 from app.services.question_answering import QuestionAnsweringService
+from app.services.work_limiter import DocumentWorkLimiter
 
 
 @dataclass(frozen=True)
@@ -39,6 +40,7 @@ class Container:
         vector_store: stores chunk vectors and searches them.
         ingestion: indexes documents for retrieval (OCR, chunks, embeddings).
         question_answering: answers questions from the stored chunks.
+        document_work_limiter: caps how many documents are processed at once.
     """
 
     settings: Settings
@@ -49,6 +51,7 @@ class Container:
     vector_store: VectorStore
     ingestion: IngestionService
     question_answering: QuestionAnsweringService
+    document_work_limiter: DocumentWorkLimiter
 
 
 def build_container(settings: Settings) -> Container:
@@ -107,6 +110,15 @@ def build_container(settings: Settings) -> Container:
         vector_store=vector_store,
         ingestion=ingestion,
         question_answering=question_answering,
+        document_work_limiter=build_document_work_limiter(settings),
+    )
+
+
+def build_document_work_limiter(settings: Settings) -> DocumentWorkLimiter:
+    """Build the cap on documents processed at once, shared by every request."""
+    return DocumentWorkLimiter(
+        max_concurrent_documents=settings.max_concurrent_documents,
+        retry_after_seconds=settings.busy_retry_after_seconds,
     )
 
 

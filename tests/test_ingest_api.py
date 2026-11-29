@@ -4,9 +4,10 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from app.api.dependencies import get_ingestion_service
+from app.api.dependencies import get_document_work_limiter, get_ingestion_service
 from app.api.rag import DEFAULT_FILE_NAME, MAX_FILE_NAME_CHARS, display_file_name
 from app.domain.errors import VectorStoreError
+from app.services.work_limiter import DocumentWorkLimiter
 from tests.pdf_builders import make_pdf
 
 INGEST_URL = "/api/ingest"
@@ -59,6 +60,20 @@ def test_vector_store_failure_returns_503(app: FastAPI, client: TestClient) -> N
 
     assert response.status_code == 503
     assert response.json() == {"detail": "The vector store could not save the document"}
+
+
+def test_busy_service_refuses_with_503_and_retry_after(app: FastAPI, client: TestClient) -> None:
+    stub = StubIngestionService()
+    app.dependency_overrides[get_ingestion_service] = lambda: stub
+    limiter = DocumentWorkLimiter(max_concurrent_documents=1, retry_after_seconds=10)
+    app.dependency_overrides[get_document_work_limiter] = lambda: limiter
+
+    with limiter.slot():  # Another document is being processed.
+        response = post_ingest(client, b"%PDF-stub")
+
+    assert response.status_code == 503
+    assert response.headers["Retry-After"] == "10"
+    assert stub.calls == []
 
 
 @pytest.mark.parametrize(("upload", "expected_status"), [(b"", 400), (b"not a pdf", 400)])

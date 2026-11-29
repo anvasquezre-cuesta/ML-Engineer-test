@@ -15,11 +15,12 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from PIL import Image
 
-from app.api.dependencies import get_extraction_service
+from app.api.dependencies import get_document_work_limiter, get_extraction_service
 from app.config import Settings
 from app.domain.errors import OcrFailedError
 from app.domain.models import Box, CharSpan, ExtractionResult, LocatedName, NameMatch
 from app.main import create_app
+from app.services.work_limiter import DocumentWorkLimiter
 from tests.fakes import build_fake_container
 from tests.pdf_builders import make_pdf
 
@@ -258,3 +259,22 @@ def test_ocr_failure_returns_500_naming_the_page(app: FastAPI) -> None:
 
     assert response.status_code == 500
     assert response.json() == {"detail": "OCR failed on page 2"}
+
+
+# --- Back-pressure ---
+
+
+def test_busy_service_refuses_with_503_and_retry_after(app: FastAPI, client: TestClient) -> None:
+    stub = StubExtractionService()
+    use_stub(app, stub)
+    limiter = DocumentWorkLimiter(max_concurrent_documents=1, retry_after_seconds=10)
+    app.dependency_overrides[get_document_work_limiter] = lambda: limiter
+
+    with limiter.slot():  # Another document is being processed.
+        busy_response = post_extract(client, b"%PDF-stub")
+    free_response = post_extract(client, b"%PDF-stub")
+
+    assert busy_response.status_code == 503
+    assert busy_response.headers["Retry-After"] == "10"
+    assert free_response.status_code == 200
+    assert len(stub.calls) == 1  # The refused request did no work.

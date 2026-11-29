@@ -160,7 +160,8 @@ one core. Peaks, long documents and memory decide the sizing.
   embeddings.
 - **Idempotency** from content-hash ids: retried jobs do not duplicate data.
 - **Back-pressure and observability:** queue depth, per-stage latency and
-  error rates drive autoscaling and alerts.
+  error rates drive autoscaling and alerts. Today a single process already
+  refuses work beyond two documents at once (503 with `Retry-After`).
 
 ## 6. Technology choices and alternatives
 
@@ -186,6 +187,7 @@ stronger on photos, handwriting and poor scans, which motivates the hybrid in
 |---|---|
 | Upload is not a PDF, empty, corrupt or encrypted | Validated by content before processing → 400 |
 | Oversized file or "PDF bomb" page | Size cap from `Content-Length` before the body is read (chunked → 411), exact file cap while reading, page count and pixel budget → 413 |
+| Burst of uploads | At most two documents processed at once; the rest get 503 with `Retry-After`; `/health` runs outside the busy thread pool |
 | OCR hangs or returns garbage | Per-page timeout → 500 naming the page; mean confidence logged per document (per page at debug level) for monitoring |
 | NER misses or invents a name | Most accurate model by default; reviewer sees every box in the audit viewer; measured in `eval/` |
 | Similar names cross the threshold | Score returned; all candidate pairs listed for the reviewer |
