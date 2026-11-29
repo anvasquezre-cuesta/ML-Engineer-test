@@ -79,20 +79,20 @@ When the highest similarity of an unanswerable question is above the lowest of a
 
 ## 4. Answering (local LLMs through Ollama)
 
-Retrieval as in the service: `sentence-transformers/all-MiniLM-L6-v2`, 500-character chunks, top 5. Token counts as reported by the server. Command: `python -m eval.run_answers`.
+Retrieval as in the service: `sentence-transformers/all-MiniLM-L6-v2`, 500-character chunks, top 5. Token counts as reported by the server. Source precision: share of cited sources that are the page holding the answer. Command: `python -m eval.run_answers`.
 
-_Run 2026-11-29T20:35:46+00:00 on Darwin arm64, Python 3.12.13._
+_Run 2026-11-29T22:10:43+00:00 on Darwin arm64, Python 3.12.13._
 
-| Model | JSON reply | Answerable correct | Unanswerable correct | Unreadable replies | Cold start ms | Answer ms p50 / p95 | Prompt tokens (mean) | Answer tokens (mean) |
-|---|---|---|---|---|---|---|---|---|
-| qwen2.5:3b | prompt only | 17 / 18 | 5 / 6 | 0 | 2793 | 824 / 1124 | 789 | 22 |
-| qwen2.5:3b | provider-enforced schema | 17 / 18 | 5 / 6 | 0 | 922 | 606 / 950 | 789 | 22 |
-| qwen2.5:7b | prompt only | 18 / 18 | 6 / 6 | 0 | 5541 | 1941 / 2388 | 789 | 22 |
-| qwen2.5:7b | provider-enforced schema | 18 / 18 | 6 / 6 | 0 | 2031 | 1361 / 2050 | 789 | 22 |
+| Model | JSON reply | Answerable correct | Unanswerable correct | Unreadable replies | Cold start ms | Answer ms p50 / p95 | Prompt tokens (mean) | Answer tokens (mean) | Sources per answer (mean) | Source precision (mean) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| qwen2.5:3b | prompt only | 17 / 18 | 5 / 6 | 0 | 2930 | 998 / 1201 | 825 | 30 | 1.0 | 0.94 |
+| qwen2.5:3b | provider-enforced schema | 17 / 18 | 5 / 6 | 0 | 993 | 679 / 1028 | 825 | 30 | 1.0 | 0.94 |
+| qwen2.5:7b | prompt only | 18 / 18 | 6 / 6 | 0 | 5744 | 2118 / 2483 | 825 | 30 | 1.06 | 0.97 |
+| qwen2.5:7b | provider-enforced schema | 18 / 18 | 6 / 6 | 0 | 2198 | 1509 / 2298 | 825 | 30 | 1.06 | 0.97 |
 
 Wrong answers:
 
-- `qwen2.5:3b`, prompt only: "Which expansion did Kevin O'Brien say had regulatory implications?" -> "The documents do not contain this information."
+- `qwen2.5:3b`, prompt only: "Who will manage the project codenamed Atlas?" -> "The project codenamed 'Atlas' will be managed by David Nakamura and his team of senior architects."
 - `qwen2.5:3b`, prompt only: "What was Robert Chen's job title before his promotion?" -> "Robert Chen's job title before his promotion was Vice President of Engineering."
-- `qwen2.5:3b`, enforced: "Which expansion did Kevin O'Brien say had regulatory implications?" -> "The documents do not contain this information."
+- `qwen2.5:3b`, enforced: "Who will manage the project codenamed Atlas?" -> "The project codenamed 'Atlas' will be managed by David Nakamura and his team of senior architects."
 - `qwen2.5:3b`, enforced: "What was Robert Chen's job title before his promotion?" -> "Robert Chen's job title before his promotion was Vice President of Engineering."

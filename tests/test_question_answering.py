@@ -136,3 +136,27 @@ def test_token_usage_is_logged_without_the_question_or_answer(
     assert (record.retrieved_chunk_count, record.excerpt_count) == (1, 1)
     assert "Who?" not in str(record.__dict__)
     assert "Robert Chen" not in str(record.__dict__)
+
+
+def test_sources_are_only_the_excerpts_the_model_cites() -> None:
+    llm = FakeLlmClient(reply='{"found": true, "answer": "Robert Chen.", "excerpts": [2]}')
+    results = [
+        result("minutes.pdf", 1, "Thomas Muller provided an update.", 0.40),
+        result("memo.pdf", 0, "Robert Chen has been promoted.", 0.35),
+    ]
+
+    answer = make_service(results, llm).answer("Who was promoted?")
+
+    assert answer.sources == ("memo.pdf (page 0)",)
+
+
+@pytest.mark.parametrize("excerpts", ["[]", "[7]"], ids=["none-cited", "out-of-range"])
+def test_no_usable_citation_falls_back_to_every_excerpt(excerpts: str) -> None:
+    llm = FakeLlmClient(
+        reply=f'{{"found": true, "answer": "Robert Chen.", "excerpts": {excerpts}}}'
+    )
+    results = [result("memo.pdf", 0, "a", 0.40), result("minutes.pdf", 1, "b", 0.35)]
+
+    answer = make_service(results, llm).answer("q")
+
+    assert answer.sources == ("memo.pdf (page 0)", "minutes.pdf (page 1)")

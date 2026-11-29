@@ -124,9 +124,9 @@ sequenceDiagram
     Q-->>C: "not in the documents", sources = []
   else chunks found
     Q->>L: rules + numbered context (timeout, retries)
-    L-->>Q: JSON {found, answer}
+    L-->>Q: JSON {found, answer, excerpts}
     alt found
-      Q-->>C: answer + sources built from chunk metadata
+      Q-->>C: answer + sources of the cited excerpts (metadata)
     else not found
       Q-->>C: "not in the documents", sources = []
     end
@@ -192,7 +192,7 @@ stronger on photos, handwriting and poor scans, which motivates the hybrid in
 | Same document ingested twice | Content-hash ids + `upsert` |
 | Vector store unavailable | Bounded retries, then `VectorStoreError` → 503; re-ingest writes before deleting, so a failure never loses a document |
 | LLM slow or down | Timeout + retries on transient errors → 503 with a clear message |
-| LLM answers beyond the context | Rules in the prompt; `sources` taken from retrieval, never from the model |
+| LLM answers beyond the context | Rules in the prompt; `sources` built from retrieval metadata; the model only picks excerpt numbers, checked against those it was given |
 | LLM says "not found" in its own words | The reply is JSON with a `found` flag, so refusals do not depend on wording; an unreadable reply → 503 |
 | Prompt injection inside a document | Document text marked as data in the prompt |
 

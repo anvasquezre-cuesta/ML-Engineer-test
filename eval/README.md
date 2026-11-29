@@ -27,7 +27,8 @@ Metrics:
 - **Answers:** an answerable question is correct when the answer mentions
   every key fact and cites the right file; an unanswerable one when the
   answer has no sources (the service recognised that the documents do not
-  contain the answer).
+  contain the answer). **Source precision:** the share of cited sources
+  that are the page holding the answer.
 - **Cost:** time per page or query (p50 / p95, nearest-rank), model load
   time, and peak process memory. Each configuration runs in its own process
   so memory and load time are its own.

@@ -16,6 +16,10 @@ An answer is correct when:
 A reply the service cannot read (not the expected JSON) counts as wrong and
 is reported separately.
 
+Source precision: for the answerable questions answered with sources, the
+share of cited sources that are the page holding the answer (1.0 = only
+that page is cited). Every question's answer is on a single page.
+
 Reports accuracy on each kind of question, unreadable replies, answer time
 (cold start, p50, p95) and the mean prompt and answer sizes in tokens as the
 server counts them, from which the cost of an API model can be computed (see
@@ -88,6 +92,19 @@ def is_correct(answer: Answer, question: EvalQuestion) -> bool:
     return mentions_every_fact and cites_right_file
 
 
+def source_precision(sources: list[str], question: EvalQuestion) -> float | None:
+    """Share of ``sources`` that are the page holding the answer; None if none cited."""
+    if not sources:
+        return None
+    expected_source = f"{question.file} (page {question.page})"
+    return sum(source == expected_source for source in sources) / len(sources)
+
+
+def mean_of(values: list[float]) -> float | None:
+    """Mean rounded to 2 decimals, or None for an empty list."""
+    return round(sum(values) / len(values), 2) if values else None
+
+
 def mean_or_none(values: list[int]) -> int | None:
     """Rounded mean, or None when the server reported no counts."""
     return round(sum(values) / len(values)) if values else None
@@ -135,6 +152,11 @@ def evaluate_model(
                 "sources": list(answer.sources) if answer else [],
                 "correct": answer is not None and is_correct(answer, question),
                 "unreadable": answer is None,
+                "source_precision": (
+                    source_precision(list(answer.sources), question)
+                    if answer and question.answerable
+                    else None
+                ),
             }
         )
 
@@ -153,6 +175,16 @@ def evaluate_model(
         "answer_ms_p95": round(percentile(answer_ms, 95)),
         "prompt_tokens_mean": mean_or_none(llm_client.input_tokens),
         "answer_tokens_mean": mean_or_none(llm_client.output_tokens),
+        "sources_per_answer_mean": mean_of(
+            [len(entry["sources"]) for entry in answerable if entry["sources"]]
+        ),
+        "source_precision_mean": mean_of(
+            [
+                entry["source_precision"]
+                for entry in answerable
+                if entry["source_precision"] is not None
+            ]
+        ),
         "answers": answers,
     }
 

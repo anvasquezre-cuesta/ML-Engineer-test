@@ -9,6 +9,7 @@ from app.services.prompting import (
     SYSTEM_PROMPT,
     ModelReply,
     build_user_prompt,
+    cited_chunks,
     parse_model_reply,
     source_label,
     sources_of,
@@ -84,9 +85,14 @@ def test_reply_schema_is_strict_enough_for_structured_output_apis() -> None:
     # Both OpenAI (strict mode) and Anthropic require these on every object.
     assert schema["type"] == "object"
     assert schema["additionalProperties"] is False
-    assert set(schema["required"]) == {"found", "answer"}
+    assert set(schema["required"]) == {"found", "answer", "excerpts"}
     assert schema["properties"]["found"]["type"] == "boolean"
     assert schema["properties"]["answer"]["type"] == "string"
+    assert schema["properties"]["excerpts"] == {
+        "items": {"type": "integer"},
+        "title": "Excerpts",
+        "type": "array",
+    }
 
 
 @pytest.mark.parametrize(
@@ -126,6 +132,37 @@ def test_reply_schema_is_strict_enough_for_structured_output_apis() -> None:
 )
 def test_model_reply_is_parsed(reply: str, expected: ModelReply) -> None:
     assert parse_model_reply(reply) == expected
+
+
+def test_cited_excerpt_numbers_are_parsed() -> None:
+    reply = '{"found": true, "answer": "Robert Chen.", "excerpts": [2, 1]}'
+
+    assert parse_model_reply(reply).excerpts == [2, 1]
+
+
+def test_excerpt_numbers_must_be_integers() -> None:
+    with pytest.raises(LlmUnavailableError, match="expected fields"):
+        parse_model_reply('{"found": true, "answer": "x", "excerpts": ["1"]}')
+
+
+@pytest.mark.parametrize(
+    ("excerpt_numbers", "expected_texts"),
+    [
+        ([2], ["b"]),
+        ([3, 1], ["c", "a"]),
+        ([1, 1, 2], ["a", "b"]),  # Repeats are cited once.
+        ([0, 4, -1], []),  # Outside the excerpts given: ignored.
+        ([], []),
+    ],
+)
+def test_only_excerpts_that_were_given_can_be_cited(
+    excerpt_numbers: list[int], expected_texts: list[str]
+) -> None:
+    chunks = [retrieved("memo.pdf", page, text) for page, text in enumerate(["a", "b", "c"])]
+
+    cited = cited_chunks(chunks, excerpt_numbers)
+
+    assert [chunk.chunk.text for chunk in cited] == expected_texts
 
 
 @pytest.mark.parametrize(

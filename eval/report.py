@@ -193,6 +193,8 @@ def answers_section() -> str:
             f"{model['answer_ms_p50']} / {model['answer_ms_p95']}",
             model["prompt_tokens_mean"],
             model["answer_tokens_mean"],
+            model["sources_per_answer_mean"],
+            model["source_precision_mean"],
         ]
         for model in results["models"]
     ]
@@ -207,6 +209,8 @@ def answers_section() -> str:
             "Answer ms p50 / p95",
             "Prompt tokens (mean)",
             "Answer tokens (mean)",
+            "Sources per answer (mean)",
+            "Source precision (mean)",
         ],
         rows,
     )
@@ -223,7 +227,9 @@ def answers_section() -> str:
             "## 4. Answering (local LLMs through Ollama)",
             f"Retrieval as in the service: `{results['embedding_model']}`, "
             f"{results['chunk_size_chars']}-character chunks, top {results['retrieval_top_k']}. "
-            "Token counts as reported by the server. Command: `python -m eval.run_answers`.",
+            "Token counts as reported by the server. Source precision: share of cited "
+            "sources that are the page holding the answer. "
+            "Command: `python -m eval.run_answers`.",
             run_note(document),
             table,
             "Wrong answers:",

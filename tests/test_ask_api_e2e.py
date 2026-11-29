@@ -127,7 +127,8 @@ def client_with_real_llm(tmp_path_factory: pytest.TempPathFactory) -> Iterator[T
             "Carlos Mendoza",
             "meeting_minutes.pdf (page 0)",
         ),
-        ("What is the total research budget?", "4.2", "research_report.pdf (page 0)"),
+        # The budget is on the report's second page (0-based page 1).
+        ("What is the total research budget?", "4.2", "research_report.pdf (page 1)"),
     ],
 )
 def test_real_llm_answers_from_the_documents(

@@ -8,9 +8,11 @@
    sources and no LLM call.
 4. Otherwise ask the LLM with the rules and the numbered excerpts; it
    replies with a JSON object saying whether it found the answer.
-5. Sources come from the excerpts' metadata, never from the model's text;
-   when the model says the answer is not there, the service gives its fixed
-   "not in the documents" answer with no sources.
+5. Sources come from the excerpts' metadata, never from the model's text:
+   only the excerpts the model says it used, checked against the ones it
+   was given; if it names none of them, every excerpt it was given. When the
+   model says the answer is not there, the service gives its fixed "not in
+   the documents" answer with no sources.
 """
 
 import logging
@@ -23,6 +25,7 @@ from app.services.prompting import (
     REPLY_SCHEMA,
     SYSTEM_PROMPT,
     build_user_prompt,
+    cited_chunks,
     parse_model_reply,
     sources_of,
 )
@@ -86,17 +89,33 @@ class QuestionAnsweringService:
         )
         model_reply = parse_model_reply(llm_reply.text)
 
+        if not model_reply.found:
+            self._log_answer(
+                started_at,
+                retrieved_count=len(retrieved),
+                excerpt_count=len(relevant),
+                answer_found=False,
+                llm_reply=llm_reply,
+            )
+            # Excerpts that did not answer the question are not cited.
+            return Answer(text=NOT_IN_DOCUMENTS_ANSWER, sources=())
+
+        cited = cited_chunks(relevant, model_reply.excerpts)
+        # No usable citation (none given, or all out of range): cite every
+        # excerpt the model saw, so the answer still points at its evidence.
+        citation_fallback = not cited
+        if citation_fallback:
+            cited = relevant
         self._log_answer(
             started_at,
             retrieved_count=len(retrieved),
             excerpt_count=len(relevant),
-            answer_found=model_reply.found,
+            answer_found=True,
             llm_reply=llm_reply,
+            cited_count=len(cited),
+            citation_fallback=citation_fallback,
         )
-        if not model_reply.found:
-            # Excerpts that did not answer the question are not cited.
-            return Answer(text=NOT_IN_DOCUMENTS_ANSWER, sources=())
-        return Answer(text=model_reply.answer, sources=tuple(sources_of(relevant)))
+        return Answer(text=model_reply.answer, sources=tuple(sources_of(cited)))
 
     def _log_answer(
         self,
@@ -105,6 +124,8 @@ class QuestionAnsweringService:
         excerpt_count: int,
         answer_found: bool,
         llm_reply: LlmReply | None,
+        cited_count: int = 0,
+        citation_fallback: bool = False,
     ) -> None:
         """Log counts, token usage and timing; never the question or the answer.
 
@@ -114,6 +135,9 @@ class QuestionAnsweringService:
             excerpt_count: chunks above the similarity floor, sent to the model.
             answer_found: whether the answer was in the documents.
             llm_reply: the model's reply, or None when the model was not called.
+            cited_count: excerpts cited in the sources.
+            citation_fallback: True when the model cited no usable excerpt
+                and every excerpt was cited instead.
         """
         logger.info(
             "question answered",
@@ -122,6 +146,8 @@ class QuestionAnsweringService:
                 "excerpt_count": excerpt_count,
                 "used_llm": llm_reply is not None,
                 "answer_found": answer_found,
+                "cited_count": cited_count,
+                "citation_fallback": citation_fallback,
                 "input_tokens": llm_reply.input_tokens if llm_reply else None,
                 "output_tokens": llm_reply.output_tokens if llm_reply else None,
                 "duration_ms": elapsed_ms(started_at),
