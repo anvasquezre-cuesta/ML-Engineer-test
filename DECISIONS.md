@@ -250,7 +250,10 @@ This is the core of the service: a name without a location is not auditable.
 ## 9. Retrieval-augmented generation
 
 - **Chunking per page**, about 500 characters, cut only at whitespace, with
-  ~15 % overlap. Chunks carry their page, so sources can cite it.
+  ~15 % overlap. Chunks carry their page, so sources can cite it. Each chunk
+  is an exact slice of the page text (the same text extraction builds), so
+  paragraph breaks are kept; a "word" longer than a chunk becomes a chunk on
+  its own rather than being cut. The samples give 2, 5 and 5 chunks.
   *Measured* (10 questions with known answers): 300-character chunks put the
   answer in the top 3 for 9/10; 500 and 800 for 10/10.
 - **Embeddings: `all-MiniLM-L6-v2`** (384 dimensions), normalised, encoded in
