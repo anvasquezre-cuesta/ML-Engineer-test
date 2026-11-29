@@ -1,0 +1,1876 @@
+{
+  "run_at": "2026-11-29T18:17:18+00:00",
+  "machine": "Darwin arm64, Python 3.12.13",
+  "results": {
+    "pair_count": 65,
+    "same_person_count": 34,
+    "configured_threshold": 0.9,
+    "scorers": [
+      {
+        "scorer": "max(ratio, token_sort) [service]",
+        "at_configured_threshold": {
+          "threshold": 0.9,
+          "precision": 0.762,
+          "recall": 0.941,
+          "f1": 0.842
+        },
+        "best": {
+          "threshold": 0.9,
+          "precision": 0.762,
+          "recall": 0.941,
+          "f1": 0.842
+        },
+        "sweep": [
+          {
+            "threshold": 0.8,
+            "precision": 0.623,
+            "recall": 0.971,
+            "f1": 0.759
+          },
+          {
+            "threshold": 0.81,
+            "precision": 0.64,
+            "recall": 0.941,
+            "f1": 0.762
+          },
+          {
+            "threshold": 0.82,
+            "precision": 0.653,
+            "recall": 0.941,
+            "f1": 0.771
+          },
+          {
+            "threshold": 0.83,
+            "precision": 0.667,
+            "recall": 0.941,
+            "f1": 0.78
+          },
+          {
+            "threshold": 0.84,
+            "precision": 0.667,
+            "recall": 0.941,
+            "f1": 0.78
+          },
+          {
+            "threshold": 0.85,
+            "precision": 0.667,
+            "recall": 0.941,
+            "f1": 0.78
+          },
+          {
+            "threshold": 0.86,
+            "precision": 0.681,
+            "recall": 0.941,
+            "f1": 0.79
+          },
+          {
+            "threshold": 0.87,
+            "precision": 0.711,
+            "recall": 0.941,
+            "f1": 0.81
+          },
+          {
+            "threshold": 0.88,
+            "precision": 0.711,
+            "recall": 0.941,
+            "f1": 0.81
+          },
+          {
+            "threshold": 0.89,
+            "precision": 0.727,
+            "recall": 0.941,
+            "f1": 0.821
+          },
+          {
+            "threshold": 0.9,
+            "precision": 0.762,
+            "recall": 0.941,
+            "f1": 0.842
+          },
+          {
+            "threshold": 0.91,
+            "precision": 0.806,
+            "recall": 0.853,
+            "f1": 0.829
+          },
+          {
+            "threshold": 0.92,
+            "precision": 0.829,
+            "recall": 0.853,
+            "f1": 0.841
+          },
+          {
+            "threshold": 0.93,
+            "precision": 0.844,
+            "recall": 0.794,
+            "f1": 0.818
+          },
+          {
+            "threshold": 0.94,
+            "precision": 0.893,
+            "recall": 0.735,
+            "f1": 0.806
+          },
+          {
+            "threshold": 0.95,
+            "precision": 0.923,
+            "recall": 0.706,
+            "f1": 0.8
+          }
+        ],
+        "errors_at_configured_threshold": [
+          {
+            "extracted_name": "Christopher Wong",
+            "requested_name": "Chris Wong",
+            "case": "nickname",
+            "score": 0.769,
+            "error": "missed match"
+          },
+          {
+            "extracted_name": "Alexander Popov",
+            "requested_name": "Alex Popov",
+            "case": "nickname",
+            "score": 0.8,
+            "error": "missed match"
+          },
+          {
+            "extracted_name": "Jennifer Liu",
+            "requested_name": "Jennifer Li",
+            "case": "one letter apart",
+            "score": 0.957,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Thomas Muller",
+            "requested_name": "Thomas Miller",
+            "case": "one letter apart",
+            "score": 0.923,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Christopher Wong",
+            "requested_name": "Christopher Wang",
+            "case": "one letter apart",
+            "score": 0.938,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Maria Garcia",
+            "requested_name": "Mario Garcia",
+            "case": "one letter apart",
+            "score": 0.917,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Robert Chen",
+            "requested_name": "Roberta Chen",
+            "case": "one letter apart",
+            "score": 0.957,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Elizabeth Park",
+            "requested_name": "Elizabeth Parker",
+            "case": "two letters apart",
+            "score": 0.933,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Yuki Tanaka",
+            "requested_name": "Yuko Tanaka",
+            "case": "one letter apart",
+            "score": 0.909,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Richard Hernandez",
+            "requested_name": "Ricardo Hernandez",
+            "case": "two letters apart",
+            "score": 0.941,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Alexander Popov",
+            "requested_name": "Alexandra Popova",
+            "case": "two letters apart",
+            "score": 0.903,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Patricia Okonkwo",
+            "requested_name": "Patrick Okonkwo",
+            "case": "two letters apart",
+            "score": 0.903,
+            "error": "false match"
+          }
+        ]
+      },
+      {
+        "scorer": "service, no normalisation",
+        "at_configured_threshold": {
+          "threshold": 0.9,
+          "precision": 0.706,
+          "recall": 0.706,
+          "f1": 0.706
+        },
+        "best": {
+          "threshold": 0.83,
+          "precision": 0.636,
+          "recall": 0.824,
+          "f1": 0.718
+        },
+        "sweep": [
+          {
+            "threshold": 0.8,
+            "precision": 0.592,
+            "recall": 0.853,
+            "f1": 0.699
+          },
+          {
+            "threshold": 0.81,
+            "precision": 0.609,
+            "recall": 0.824,
+            "f1": 0.7
+          },
+          {
+            "threshold": 0.82,
+            "precision": 0.622,
+            "recall": 0.824,
+            "f1": 0.709
+          },
+          {
+            "threshold": 0.83,
+            "precision": 0.636,
+            "recall": 0.824,
+            "f1": 0.718
+          },
+          {
+            "threshold": 0.84,
+            "precision": 0.628,
+            "recall": 0.794,
+            "f1": 0.701
+          },
+          {
+            "threshold": 0.85,
+            "precision": 0.619,
+            "recall": 0.765,
+            "f1": 0.684
+          },
+          {
+            "threshold": 0.86,
+            "precision": 0.625,
+            "recall": 0.735,
+            "f1": 0.676
+          },
+          {
+            "threshold": 0.87,
+            "precision": 0.676,
+            "recall": 0.735,
+            "f1": 0.704
+          },
+          {
+            "threshold": 0.88,
+            "precision": 0.676,
+            "recall": 0.735,
+            "f1": 0.704
+          },
+          {
+            "threshold": 0.89,
+            "precision": 0.694,
+            "recall": 0.735,
+            "f1": 0.714
+          },
+          {
+            "threshold": 0.9,
+            "precision": 0.706,
+            "recall": 0.706,
+            "f1": 0.706
+          },
+          {
+            "threshold": 0.91,
+            "precision": 0.731,
+            "recall": 0.559,
+            "f1": 0.633
+          },
+          {
+            "threshold": 0.92,
+            "precision": 0.75,
+            "recall": 0.529,
+            "f1": 0.621
+          },
+          {
+            "threshold": 0.93,
+            "precision": 0.737,
+            "recall": 0.412,
+            "f1": 0.528
+          },
+          {
+            "threshold": 0.94,
+            "precision": 0.8,
+            "recall": 0.353,
+            "f1": 0.49
+          },
+          {
+            "threshold": 0.95,
+            "precision": 0.833,
+            "recall": 0.294,
+            "f1": 0.435
+          }
+        ],
+        "errors_at_configured_threshold": [
+          {
+            "extracted_name": "María González",
+            "requested_name": "Maria Gonzalez",
+            "case": "accents",
+            "score": 0.857,
+            "error": "missed match"
+          },
+          {
+            "extracted_name": "José Núñez",
+            "requested_name": "Jose Nunez",
+            "case": "accents",
+            "score": 0.7,
+            "error": "missed match"
+          },
+          {
+            "extracted_name": "María José Núñez",
+            "requested_name": "Maria Jose Nunez",
+            "case": "accents",
+            "score": 0.75,
+            "error": "missed match"
+          },
+          {
+            "extracted_name": "ROBERT CHEN",
+            "requested_name": "Robert Chen",
+            "case": "case",
+            "score": 0.273,
+            "error": "missed match"
+          },
+          {
+            "extracted_name": "Priya Sharma",
+            "requested_name": "PRIYA SHARMA",
+            "case": "case",
+            "score": 0.25,
+            "error": "missed match"
+          },
+          {
+            "extracted_name": "Dr. Fatima Al-Rashidi",
+            "requested_name": "Fatima Al-Rashidi",
+            "case": "title",
+            "score": 0.895,
+            "error": "missed match"
+          },
+          {
+            "extracted_name": "Prof. Lucas Zimmermann",
+            "requested_name": "Lucas Zimmermann",
+            "case": "title",
+            "score": 0.842,
+            "error": "missed match"
+          },
+          {
+            "extracted_name": "Mr. Hans Weber",
+            "requested_name": "Hans Weber",
+            "case": "title",
+            "score": 0.833,
+            "error": "missed match"
+          },
+          {
+            "extracted_name": "Christopher Wong",
+            "requested_name": "Chris Wong",
+            "case": "nickname",
+            "score": 0.769,
+            "error": "missed match"
+          },
+          {
+            "extracted_name": "Alexander Popov",
+            "requested_name": "Alex Popov",
+            "case": "nickname",
+            "score": 0.8,
+            "error": "missed match"
+          },
+          {
+            "extracted_name": "Jennifer Liu",
+            "requested_name": "Jennifer Li",
+            "case": "one letter apart",
+            "score": 0.957,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Thomas Muller",
+            "requested_name": "Thomas Miller",
+            "case": "one letter apart",
+            "score": 0.923,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Christopher Wong",
+            "requested_name": "Christopher Wang",
+            "case": "one letter apart",
+            "score": 0.938,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Maria Garcia",
+            "requested_name": "Mario Garcia",
+            "case": "one letter apart",
+            "score": 0.917,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Robert Chen",
+            "requested_name": "Roberta Chen",
+            "case": "one letter apart",
+            "score": 0.957,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Elizabeth Park",
+            "requested_name": "Elizabeth Parker",
+            "case": "two letters apart",
+            "score": 0.933,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Yuki Tanaka",
+            "requested_name": "Yuko Tanaka",
+            "case": "one letter apart",
+            "score": 0.909,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Richard Hernandez",
+            "requested_name": "Ricardo Hernandez",
+            "case": "two letters apart",
+            "score": 0.941,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Alexander Popov",
+            "requested_name": "Alexandra Popova",
+            "case": "two letters apart",
+            "score": 0.903,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Patricia Okonkwo",
+            "requested_name": "Patrick Okonkwo",
+            "case": "two letters apart",
+            "score": 0.903,
+            "error": "false match"
+          }
+        ]
+      },
+      {
+        "scorer": "ratio",
+        "at_configured_threshold": {
+          "threshold": 0.9,
+          "precision": 0.744,
+          "recall": 0.853,
+          "f1": 0.795
+        },
+        "best": {
+          "threshold": 0.9,
+          "precision": 0.744,
+          "recall": 0.853,
+          "f1": 0.795
+        },
+        "sweep": [
+          {
+            "threshold": 0.8,
+            "precision": 0.6,
+            "recall": 0.882,
+            "f1": 0.714
+          },
+          {
+            "threshold": 0.81,
+            "precision": 0.617,
+            "recall": 0.853,
+            "f1": 0.716
+          },
+          {
+            "threshold": 0.82,
+            "precision": 0.63,
+            "recall": 0.853,
+            "f1": 0.725
+          },
+          {
+            "threshold": 0.83,
+            "precision": 0.644,
+            "recall": 0.853,
+            "f1": 0.734
+          },
+          {
+            "threshold": 0.84,
+            "precision": 0.644,
+            "recall": 0.853,
+            "f1": 0.734
+          },
+          {
+            "threshold": 0.85,
+            "precision": 0.644,
+            "recall": 0.853,
+            "f1": 0.734
+          },
+          {
+            "threshold": 0.86,
+            "precision": 0.659,
+            "recall": 0.853,
+            "f1": 0.744
+          },
+          {
+            "threshold": 0.87,
+            "precision": 0.69,
+            "recall": 0.853,
+            "f1": 0.763
+          },
+          {
+            "threshold": 0.88,
+            "precision": 0.69,
+            "recall": 0.853,
+            "f1": 0.763
+          },
+          {
+            "threshold": 0.89,
+            "precision": 0.707,
+            "recall": 0.853,
+            "f1": 0.773
+          },
+          {
+            "threshold": 0.9,
+            "precision": 0.744,
+            "recall": 0.853,
+            "f1": 0.795
+          },
+          {
+            "threshold": 0.91,
+            "precision": 0.788,
+            "recall": 0.765,
+            "f1": 0.776
+          },
+          {
+            "threshold": 0.92,
+            "precision": 0.812,
+            "recall": 0.765,
+            "f1": 0.788
+          },
+          {
+            "threshold": 0.93,
+            "precision": 0.828,
+            "recall": 0.706,
+            "f1": 0.762
+          },
+          {
+            "threshold": 0.94,
+            "precision": 0.88,
+            "recall": 0.647,
+            "f1": 0.746
+          },
+          {
+            "threshold": 0.95,
+            "precision": 0.913,
+            "recall": 0.618,
+            "f1": 0.737
+          }
+        ],
+        "errors_at_configured_threshold": [
+          {
+            "extracted_name": "Chen Robert",
+            "requested_name": "Robert Chen",
+            "case": "word order",
+            "score": 0.545,
+            "error": "missed match"
+          },
+          {
+            "extracted_name": "Chen, Robert",
+            "requested_name": "Robert Chen",
+            "case": "word order",
+            "score": 0.545,
+            "error": "missed match"
+          },
+          {
+            "extracted_name": "Yuki Tanaka",
+            "requested_name": "Tanaka Yuki",
+            "case": "word order",
+            "score": 0.545,
+            "error": "missed match"
+          },
+          {
+            "extracted_name": "Christopher Wong",
+            "requested_name": "Chris Wong",
+            "case": "nickname",
+            "score": 0.769,
+            "error": "missed match"
+          },
+          {
+            "extracted_name": "Alexander Popov",
+            "requested_name": "Alex Popov",
+            "case": "nickname",
+            "score": 0.8,
+            "error": "missed match"
+          },
+          {
+            "extracted_name": "Jennifer Liu",
+            "requested_name": "Jennifer Li",
+            "case": "one letter apart",
+            "score": 0.957,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Thomas Muller",
+            "requested_name": "Thomas Miller",
+            "case": "one letter apart",
+            "score": 0.923,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Christopher Wong",
+            "requested_name": "Christopher Wang",
+            "case": "one letter apart",
+            "score": 0.938,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Maria Garcia",
+            "requested_name": "Mario Garcia",
+            "case": "one letter apart",
+            "score": 0.917,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Robert Chen",
+            "requested_name": "Roberta Chen",
+            "case": "one letter apart",
+            "score": 0.957,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Elizabeth Park",
+            "requested_name": "Elizabeth Parker",
+            "case": "two letters apart",
+            "score": 0.933,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Yuki Tanaka",
+            "requested_name": "Yuko Tanaka",
+            "case": "one letter apart",
+            "score": 0.909,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Richard Hernandez",
+            "requested_name": "Ricardo Hernandez",
+            "case": "two letters apart",
+            "score": 0.941,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Alexander Popov",
+            "requested_name": "Alexandra Popova",
+            "case": "two letters apart",
+            "score": 0.903,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Patricia Okonkwo",
+            "requested_name": "Patrick Okonkwo",
+            "case": "two letters apart",
+            "score": 0.903,
+            "error": "false match"
+          }
+        ]
+      },
+      {
+        "scorer": "token_sort_ratio",
+        "at_configured_threshold": {
+          "threshold": 0.9,
+          "precision": 0.744,
+          "recall": 0.853,
+          "f1": 0.795
+        },
+        "best": {
+          "threshold": 0.9,
+          "precision": 0.744,
+          "recall": 0.853,
+          "f1": 0.795
+        },
+        "sweep": [
+          {
+            "threshold": 0.8,
+            "precision": 0.612,
+            "recall": 0.882,
+            "f1": 0.723
+          },
+          {
+            "threshold": 0.81,
+            "precision": 0.63,
+            "recall": 0.853,
+            "f1": 0.725
+          },
+          {
+            "threshold": 0.82,
+            "precision": 0.644,
+            "recall": 0.853,
+            "f1": 0.734
+          },
+          {
+            "threshold": 0.83,
+            "precision": 0.659,
+            "recall": 0.853,
+            "f1": 0.744
+          },
+          {
+            "threshold": 0.84,
+            "precision": 0.659,
+            "recall": 0.853,
+            "f1": 0.744
+          },
+          {
+            "threshold": 0.85,
+            "precision": 0.659,
+            "recall": 0.853,
+            "f1": 0.744
+          },
+          {
+            "threshold": 0.86,
+            "precision": 0.674,
+            "recall": 0.853,
+            "f1": 0.753
+          },
+          {
+            "threshold": 0.87,
+            "precision": 0.707,
+            "recall": 0.853,
+            "f1": 0.773
+          },
+          {
+            "threshold": 0.88,
+            "precision": 0.707,
+            "recall": 0.853,
+            "f1": 0.773
+          },
+          {
+            "threshold": 0.89,
+            "precision": 0.725,
+            "recall": 0.853,
+            "f1": 0.784
+          },
+          {
+            "threshold": 0.9,
+            "precision": 0.744,
+            "recall": 0.853,
+            "f1": 0.795
+          },
+          {
+            "threshold": 0.91,
+            "precision": 0.788,
+            "recall": 0.765,
+            "f1": 0.776
+          },
+          {
+            "threshold": 0.92,
+            "precision": 0.812,
+            "recall": 0.765,
+            "f1": 0.788
+          },
+          {
+            "threshold": 0.93,
+            "precision": 0.828,
+            "recall": 0.706,
+            "f1": 0.762
+          },
+          {
+            "threshold": 0.94,
+            "precision": 0.88,
+            "recall": 0.647,
+            "f1": 0.746
+          },
+          {
+            "threshold": 0.95,
+            "precision": 0.913,
+            "recall": 0.618,
+            "f1": 0.737
+          }
+        ],
+        "errors_at_configured_threshold": [
+          {
+            "extracted_name": "Fatima Al Rashidi",
+            "requested_name": "Fatima Al-Rashidi",
+            "case": "punctuation",
+            "score": 0.545,
+            "error": "missed match"
+          },
+          {
+            "extracted_name": "Kevin O Brien",
+            "requested_name": "Kevin O'Brien",
+            "case": "punctuation",
+            "score": 0.56,
+            "error": "missed match"
+          },
+          {
+            "extracted_name": "Catherine Du Bois",
+            "requested_name": "Catherine Dubois",
+            "case": "spacing in surname",
+            "score": 0.727,
+            "error": "missed match"
+          },
+          {
+            "extracted_name": "Christopher Wong",
+            "requested_name": "Chris Wong",
+            "case": "nickname",
+            "score": 0.769,
+            "error": "missed match"
+          },
+          {
+            "extracted_name": "Alexander Popov",
+            "requested_name": "Alex Popov",
+            "case": "nickname",
+            "score": 0.8,
+            "error": "missed match"
+          },
+          {
+            "extracted_name": "Jennifer Liu",
+            "requested_name": "Jennifer Li",
+            "case": "one letter apart",
+            "score": 0.957,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Thomas Muller",
+            "requested_name": "Thomas Miller",
+            "case": "one letter apart",
+            "score": 0.923,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Christopher Wong",
+            "requested_name": "Christopher Wang",
+            "case": "one letter apart",
+            "score": 0.938,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Maria Garcia",
+            "requested_name": "Mario Garcia",
+            "case": "one letter apart",
+            "score": 0.917,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Robert Chen",
+            "requested_name": "Roberta Chen",
+            "case": "one letter apart",
+            "score": 0.957,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Elizabeth Park",
+            "requested_name": "Elizabeth Parker",
+            "case": "two letters apart",
+            "score": 0.933,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Yuki Tanaka",
+            "requested_name": "Yuko Tanaka",
+            "case": "one letter apart",
+            "score": 0.909,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Richard Hernandez",
+            "requested_name": "Ricardo Hernandez",
+            "case": "two letters apart",
+            "score": 0.941,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Alexander Popov",
+            "requested_name": "Alexandra Popova",
+            "case": "two letters apart",
+            "score": 0.903,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Patricia Okonkwo",
+            "requested_name": "Patrick Okonkwo",
+            "case": "two letters apart",
+            "score": 0.903,
+            "error": "false match"
+          }
+        ]
+      },
+      {
+        "scorer": "token_set_ratio",
+        "at_configured_threshold": {
+          "threshold": 0.9,
+          "precision": 0.698,
+          "recall": 0.882,
+          "f1": 0.779
+        },
+        "best": {
+          "threshold": 0.9,
+          "precision": 0.698,
+          "recall": 0.882,
+          "f1": 0.779
+        },
+        "sweep": [
+          {
+            "threshold": 0.8,
+            "precision": 0.6,
+            "recall": 0.971,
+            "f1": 0.742
+          },
+          {
+            "threshold": 0.81,
+            "precision": 0.604,
+            "recall": 0.941,
+            "f1": 0.736
+          },
+          {
+            "threshold": 0.82,
+            "precision": 0.615,
+            "recall": 0.941,
+            "f1": 0.744
+          },
+          {
+            "threshold": 0.83,
+            "precision": 0.627,
+            "recall": 0.941,
+            "f1": 0.753
+          },
+          {
+            "threshold": 0.84,
+            "precision": 0.627,
+            "recall": 0.941,
+            "f1": 0.753
+          },
+          {
+            "threshold": 0.85,
+            "precision": 0.62,
+            "recall": 0.912,
+            "f1": 0.738
+          },
+          {
+            "threshold": 0.86,
+            "precision": 0.633,
+            "recall": 0.912,
+            "f1": 0.747
+          },
+          {
+            "threshold": 0.87,
+            "precision": 0.66,
+            "recall": 0.912,
+            "f1": 0.765
+          },
+          {
+            "threshold": 0.88,
+            "precision": 0.66,
+            "recall": 0.912,
+            "f1": 0.765
+          },
+          {
+            "threshold": 0.89,
+            "precision": 0.667,
+            "recall": 0.882,
+            "f1": 0.759
+          },
+          {
+            "threshold": 0.9,
+            "precision": 0.698,
+            "recall": 0.882,
+            "f1": 0.779
+          },
+          {
+            "threshold": 0.91,
+            "precision": 0.73,
+            "recall": 0.794,
+            "f1": 0.761
+          },
+          {
+            "threshold": 0.92,
+            "precision": 0.75,
+            "recall": 0.794,
+            "f1": 0.771
+          },
+          {
+            "threshold": 0.93,
+            "precision": 0.758,
+            "recall": 0.735,
+            "f1": 0.746
+          },
+          {
+            "threshold": 0.94,
+            "precision": 0.793,
+            "recall": 0.676,
+            "f1": 0.73
+          },
+          {
+            "threshold": 0.95,
+            "precision": 0.815,
+            "recall": 0.647,
+            "f1": 0.721
+          }
+        ],
+        "errors_at_configured_threshold": [
+          {
+            "extracted_name": "Kevin O Brien",
+            "requested_name": "Kevin O'Brien",
+            "case": "punctuation",
+            "score": 0.88,
+            "error": "missed match"
+          },
+          {
+            "extracted_name": "Catherine Du Bois",
+            "requested_name": "Catherine Dubois",
+            "case": "spacing in surname",
+            "score": 0.848,
+            "error": "missed match"
+          },
+          {
+            "extracted_name": "Christopher Wong",
+            "requested_name": "Chris Wong",
+            "case": "nickname",
+            "score": 0.769,
+            "error": "missed match"
+          },
+          {
+            "extracted_name": "Alexander Popov",
+            "requested_name": "Alex Popov",
+            "case": "nickname",
+            "score": 0.8,
+            "error": "missed match"
+          },
+          {
+            "extracted_name": "Ann Smith",
+            "requested_name": "Ann",
+            "case": "substring",
+            "score": 1.0,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Margaret Thompson",
+            "requested_name": "Thompson",
+            "case": "surname only",
+            "score": 1.0,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Maria Garcia Lopez",
+            "requested_name": "Maria Garcia",
+            "case": "extra surname",
+            "score": 1.0,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Jennifer Liu",
+            "requested_name": "Jennifer Li",
+            "case": "one letter apart",
+            "score": 0.957,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Thomas Muller",
+            "requested_name": "Thomas Miller",
+            "case": "one letter apart",
+            "score": 0.923,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Christopher Wong",
+            "requested_name": "Christopher Wang",
+            "case": "one letter apart",
+            "score": 0.938,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Maria Garcia",
+            "requested_name": "Mario Garcia",
+            "case": "one letter apart",
+            "score": 0.917,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Robert Chen",
+            "requested_name": "Roberta Chen",
+            "case": "one letter apart",
+            "score": 0.957,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Elizabeth Park",
+            "requested_name": "Elizabeth Parker",
+            "case": "two letters apart",
+            "score": 0.933,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Yuki Tanaka",
+            "requested_name": "Yuko Tanaka",
+            "case": "one letter apart",
+            "score": 0.909,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Richard Hernandez",
+            "requested_name": "Ricardo Hernandez",
+            "case": "two letters apart",
+            "score": 0.941,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Alexander Popov",
+            "requested_name": "Alexandra Popova",
+            "case": "two letters apart",
+            "score": 0.903,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Patricia Okonkwo",
+            "requested_name": "Patrick Okonkwo",
+            "case": "two letters apart",
+            "score": 0.903,
+            "error": "false match"
+          }
+        ]
+      },
+      {
+        "scorer": "partial_ratio",
+        "at_configured_threshold": {
+          "threshold": 0.9,
+          "precision": 0.674,
+          "recall": 0.853,
+          "f1": 0.753
+        },
+        "best": {
+          "threshold": 0.92,
+          "precision": 0.743,
+          "recall": 0.765,
+          "f1": 0.754
+        },
+        "sweep": [
+          {
+            "threshold": 0.8,
+            "precision": 0.527,
+            "recall": 0.853,
+            "f1": 0.652
+          },
+          {
+            "threshold": 0.81,
+            "precision": 0.547,
+            "recall": 0.853,
+            "f1": 0.667
+          },
+          {
+            "threshold": 0.82,
+            "precision": 0.558,
+            "recall": 0.853,
+            "f1": 0.674
+          },
+          {
+            "threshold": 0.83,
+            "precision": 0.58,
+            "recall": 0.853,
+            "f1": 0.69
+          },
+          {
+            "threshold": 0.84,
+            "precision": 0.592,
+            "recall": 0.853,
+            "f1": 0.699
+          },
+          {
+            "threshold": 0.85,
+            "precision": 0.63,
+            "recall": 0.853,
+            "f1": 0.725
+          },
+          {
+            "threshold": 0.86,
+            "precision": 0.644,
+            "recall": 0.853,
+            "f1": 0.734
+          },
+          {
+            "threshold": 0.87,
+            "precision": 0.674,
+            "recall": 0.853,
+            "f1": 0.753
+          },
+          {
+            "threshold": 0.88,
+            "precision": 0.674,
+            "recall": 0.853,
+            "f1": 0.753
+          },
+          {
+            "threshold": 0.89,
+            "precision": 0.674,
+            "recall": 0.853,
+            "f1": 0.753
+          },
+          {
+            "threshold": 0.9,
+            "precision": 0.674,
+            "recall": 0.853,
+            "f1": 0.753
+          },
+          {
+            "threshold": 0.91,
+            "precision": 0.711,
+            "recall": 0.794,
+            "f1": 0.75
+          },
+          {
+            "threshold": 0.92,
+            "precision": 0.743,
+            "recall": 0.765,
+            "f1": 0.754
+          },
+          {
+            "threshold": 0.93,
+            "precision": 0.742,
+            "recall": 0.676,
+            "f1": 0.708
+          },
+          {
+            "threshold": 0.94,
+            "precision": 0.76,
+            "recall": 0.559,
+            "f1": 0.644
+          },
+          {
+            "threshold": 0.95,
+            "precision": 0.783,
+            "recall": 0.529,
+            "f1": 0.632
+          }
+        ],
+        "errors_at_configured_threshold": [
+          {
+            "extracted_name": "Chen Robert",
+            "requested_name": "Robert Chen",
+            "case": "word order",
+            "score": 0.706,
+            "error": "missed match"
+          },
+          {
+            "extracted_name": "Chen, Robert",
+            "requested_name": "Robert Chen",
+            "case": "word order",
+            "score": 0.706,
+            "error": "missed match"
+          },
+          {
+            "extracted_name": "Yuki Tanaka",
+            "requested_name": "Tanaka Yuki",
+            "case": "word order",
+            "score": 0.706,
+            "error": "missed match"
+          },
+          {
+            "extracted_name": "Christopher Wong",
+            "requested_name": "Chris Wong",
+            "case": "nickname",
+            "score": 0.778,
+            "error": "missed match"
+          },
+          {
+            "extracted_name": "Alexander Popov",
+            "requested_name": "Alex Popov",
+            "case": "nickname",
+            "score": 0.778,
+            "error": "missed match"
+          },
+          {
+            "extracted_name": "Ann Smith",
+            "requested_name": "Ann",
+            "case": "substring",
+            "score": 1.0,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Margaret Thompson",
+            "requested_name": "Thompson",
+            "case": "surname only",
+            "score": 1.0,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Maria Garcia Lopez",
+            "requested_name": "Maria Garcia",
+            "case": "extra surname",
+            "score": 1.0,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Robert Chen",
+            "requested_name": "Robert Chang",
+            "case": "similar surname",
+            "score": 0.909,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Lucas Zimmermann",
+            "requested_name": "Lukas Zimmer",
+            "case": "similar surname",
+            "score": 0.917,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Jennifer Liu",
+            "requested_name": "Jennifer Li",
+            "case": "one letter apart",
+            "score": 1.0,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Thomas Muller",
+            "requested_name": "Thomas Miller",
+            "case": "one letter apart",
+            "score": 0.923,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Christopher Wong",
+            "requested_name": "Christopher Wang",
+            "case": "one letter apart",
+            "score": 0.938,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Maria Garcia",
+            "requested_name": "Mario Garcia",
+            "case": "one letter apart",
+            "score": 0.917,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Robert Chen",
+            "requested_name": "Roberta Chen",
+            "case": "one letter apart",
+            "score": 0.909,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Elizabeth Park",
+            "requested_name": "Elizabeth Parker",
+            "case": "two letters apart",
+            "score": 1.0,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Yuki Tanaka",
+            "requested_name": "Yuko Tanaka",
+            "case": "one letter apart",
+            "score": 0.909,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Richard Hernandez",
+            "requested_name": "Ricardo Hernandez",
+            "case": "two letters apart",
+            "score": 0.941,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Alexander Popov",
+            "requested_name": "Alexandra Popova",
+            "case": "two letters apart",
+            "score": 0.933,
+            "error": "false match"
+          }
+        ]
+      },
+      {
+        "scorer": "WRatio",
+        "at_configured_threshold": {
+          "threshold": 0.9,
+          "precision": 0.711,
+          "recall": 0.941,
+          "f1": 0.81
+        },
+        "best": {
+          "threshold": 0.92,
+          "precision": 0.829,
+          "recall": 0.853,
+          "f1": 0.841
+        },
+        "sweep": [
+          {
+            "threshold": 0.8,
+            "precision": 0.596,
+            "recall": 1.0,
+            "f1": 0.747
+          },
+          {
+            "threshold": 0.81,
+            "precision": 0.607,
+            "recall": 1.0,
+            "f1": 0.756
+          },
+          {
+            "threshold": 0.82,
+            "precision": 0.618,
+            "recall": 1.0,
+            "f1": 0.764
+          },
+          {
+            "threshold": 0.83,
+            "precision": 0.63,
+            "recall": 1.0,
+            "f1": 0.773
+          },
+          {
+            "threshold": 0.84,
+            "precision": 0.63,
+            "recall": 1.0,
+            "f1": 0.773
+          },
+          {
+            "threshold": 0.85,
+            "precision": 0.63,
+            "recall": 1.0,
+            "f1": 0.773
+          },
+          {
+            "threshold": 0.86,
+            "precision": 0.64,
+            "recall": 0.941,
+            "f1": 0.762
+          },
+          {
+            "threshold": 0.87,
+            "precision": 0.667,
+            "recall": 0.941,
+            "f1": 0.78
+          },
+          {
+            "threshold": 0.88,
+            "precision": 0.667,
+            "recall": 0.941,
+            "f1": 0.78
+          },
+          {
+            "threshold": 0.89,
+            "precision": 0.681,
+            "recall": 0.941,
+            "f1": 0.79
+          },
+          {
+            "threshold": 0.9,
+            "precision": 0.711,
+            "recall": 0.941,
+            "f1": 0.81
+          },
+          {
+            "threshold": 0.91,
+            "precision": 0.806,
+            "recall": 0.853,
+            "f1": 0.829
+          },
+          {
+            "threshold": 0.92,
+            "precision": 0.829,
+            "recall": 0.853,
+            "f1": 0.841
+          },
+          {
+            "threshold": 0.93,
+            "precision": 0.844,
+            "recall": 0.794,
+            "f1": 0.818
+          },
+          {
+            "threshold": 0.94,
+            "precision": 0.893,
+            "recall": 0.735,
+            "f1": 0.806
+          },
+          {
+            "threshold": 0.95,
+            "precision": 0.923,
+            "recall": 0.706,
+            "f1": 0.8
+          }
+        ],
+        "errors_at_configured_threshold": [
+          {
+            "extracted_name": "Christopher Wong",
+            "requested_name": "Chris Wong",
+            "case": "nickname",
+            "score": 0.855,
+            "error": "missed match"
+          },
+          {
+            "extracted_name": "Alexander Popov",
+            "requested_name": "Alex Popov",
+            "case": "nickname",
+            "score": 0.855,
+            "error": "missed match"
+          },
+          {
+            "extracted_name": "Ann Smith",
+            "requested_name": "Ann",
+            "case": "substring",
+            "score": 0.9,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Margaret Thompson",
+            "requested_name": "Thompson",
+            "case": "surname only",
+            "score": 0.9,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Maria Garcia Lopez",
+            "requested_name": "Maria Garcia",
+            "case": "extra surname",
+            "score": 0.9,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Jennifer Liu",
+            "requested_name": "Jennifer Li",
+            "case": "one letter apart",
+            "score": 0.957,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Thomas Muller",
+            "requested_name": "Thomas Miller",
+            "case": "one letter apart",
+            "score": 0.923,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Christopher Wong",
+            "requested_name": "Christopher Wang",
+            "case": "one letter apart",
+            "score": 0.938,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Maria Garcia",
+            "requested_name": "Mario Garcia",
+            "case": "one letter apart",
+            "score": 0.917,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Robert Chen",
+            "requested_name": "Roberta Chen",
+            "case": "one letter apart",
+            "score": 0.957,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Elizabeth Park",
+            "requested_name": "Elizabeth Parker",
+            "case": "two letters apart",
+            "score": 0.933,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Yuki Tanaka",
+            "requested_name": "Yuko Tanaka",
+            "case": "one letter apart",
+            "score": 0.909,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Richard Hernandez",
+            "requested_name": "Ricardo Hernandez",
+            "case": "two letters apart",
+            "score": 0.941,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Alexander Popov",
+            "requested_name": "Alexandra Popova",
+            "case": "two letters apart",
+            "score": 0.903,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Patricia Okonkwo",
+            "requested_name": "Patrick Okonkwo",
+            "case": "two letters apart",
+            "score": 0.903,
+            "error": "false match"
+          }
+        ]
+      },
+      {
+        "scorer": "jaro_winkler",
+        "at_configured_threshold": {
+          "threshold": 0.9,
+          "precision": 0.62,
+          "recall": 0.912,
+          "f1": 0.738
+        },
+        "best": {
+          "threshold": 0.95,
+          "precision": 0.794,
+          "recall": 0.794,
+          "f1": 0.794
+        },
+        "sweep": [
+          {
+            "threshold": 0.8,
+            "precision": 0.534,
+            "recall": 0.912,
+            "f1": 0.674
+          },
+          {
+            "threshold": 0.81,
+            "precision": 0.534,
+            "recall": 0.912,
+            "f1": 0.674
+          },
+          {
+            "threshold": 0.82,
+            "precision": 0.534,
+            "recall": 0.912,
+            "f1": 0.674
+          },
+          {
+            "threshold": 0.83,
+            "precision": 0.534,
+            "recall": 0.912,
+            "f1": 0.674
+          },
+          {
+            "threshold": 0.84,
+            "precision": 0.534,
+            "recall": 0.912,
+            "f1": 0.674
+          },
+          {
+            "threshold": 0.85,
+            "precision": 0.544,
+            "recall": 0.912,
+            "f1": 0.681
+          },
+          {
+            "threshold": 0.86,
+            "precision": 0.544,
+            "recall": 0.912,
+            "f1": 0.681
+          },
+          {
+            "threshold": 0.87,
+            "precision": 0.544,
+            "recall": 0.912,
+            "f1": 0.681
+          },
+          {
+            "threshold": 0.88,
+            "precision": 0.554,
+            "recall": 0.912,
+            "f1": 0.689
+          },
+          {
+            "threshold": 0.89,
+            "precision": 0.574,
+            "recall": 0.912,
+            "f1": 0.705
+          },
+          {
+            "threshold": 0.9,
+            "precision": 0.62,
+            "recall": 0.912,
+            "f1": 0.738
+          },
+          {
+            "threshold": 0.91,
+            "precision": 0.625,
+            "recall": 0.882,
+            "f1": 0.732
+          },
+          {
+            "threshold": 0.92,
+            "precision": 0.698,
+            "recall": 0.882,
+            "f1": 0.779
+          },
+          {
+            "threshold": 0.93,
+            "precision": 0.698,
+            "recall": 0.882,
+            "f1": 0.779
+          },
+          {
+            "threshold": 0.94,
+            "precision": 0.718,
+            "recall": 0.824,
+            "f1": 0.767
+          },
+          {
+            "threshold": 0.95,
+            "precision": 0.794,
+            "recall": 0.794,
+            "f1": 0.794
+          }
+        ],
+        "errors_at_configured_threshold": [
+          {
+            "extracted_name": "Chen Robert",
+            "requested_name": "Robert Chen",
+            "case": "word order",
+            "score": 0.492,
+            "error": "missed match"
+          },
+          {
+            "extracted_name": "Chen, Robert",
+            "requested_name": "Robert Chen",
+            "case": "word order",
+            "score": 0.492,
+            "error": "missed match"
+          },
+          {
+            "extracted_name": "Yuki Tanaka",
+            "requested_name": "Tanaka Yuki",
+            "case": "word order",
+            "score": 0.57,
+            "error": "missed match"
+          },
+          {
+            "extracted_name": "Maria Garcia Lopez",
+            "requested_name": "Maria Garcia",
+            "case": "extra surname",
+            "score": 0.933,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Robert Chen",
+            "requested_name": "Robert Chang",
+            "case": "similar surname",
+            "score": 0.948,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Margaret Thompson",
+            "requested_name": "Margaret Johnson",
+            "case": "similar surname",
+            "score": 0.911,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "James Anderson",
+            "requested_name": "James Henderson",
+            "case": "similar surname",
+            "score": 0.944,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Fatima Al-Rashidi",
+            "requested_name": "Fatima Rashid",
+            "case": "similar surname",
+            "score": 0.947,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Kevin O'Brien",
+            "requested_name": "Kevin Bryan",
+            "case": "similar surname",
+            "score": 0.914,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Olivia Chambers",
+            "requested_name": "Oliver Chambers",
+            "case": "similar first name",
+            "score": 0.916,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Carlos Mendoza",
+            "requested_name": "Carla Mendoza",
+            "case": "similar first name",
+            "score": 0.906,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Jennifer Liu",
+            "requested_name": "Jennifer Li",
+            "case": "one letter apart",
+            "score": 0.983,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Thomas Muller",
+            "requested_name": "Thomas Miller",
+            "case": "one letter apart",
+            "score": 0.969,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Christopher Wong",
+            "requested_name": "Christopher Wang",
+            "case": "one letter apart",
+            "score": 0.975,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Maria Garcia",
+            "requested_name": "Mario Garcia",
+            "case": "one letter apart",
+            "score": 0.912,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Robert Chen",
+            "requested_name": "Roberta Chen",
+            "case": "one letter apart",
+            "score": 0.983,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Elizabeth Park",
+            "requested_name": "Elizabeth Parker",
+            "case": "two letters apart",
+            "score": 0.975,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Hans Weber",
+            "requested_name": "Hanna Weber",
+            "case": "two letters apart",
+            "score": 0.934,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Yuki Tanaka",
+            "requested_name": "Yuko Tanaka",
+            "case": "one letter apart",
+            "score": 0.958,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Richard Hernandez",
+            "requested_name": "Ricardo Hernandez",
+            "case": "two letters apart",
+            "score": 0.943,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Alexander Popov",
+            "requested_name": "Alexandra Popova",
+            "case": "two letters apart",
+            "score": 0.962,
+            "error": "false match"
+          },
+          {
+            "extracted_name": "Patricia Okonkwo",
+            "requested_name": "Patrick Okonkwo",
+            "case": "two letters apart",
+            "score": 0.919,
+            "error": "false match"
+          }
+        ]
+      }
+    ]
+  }
+}

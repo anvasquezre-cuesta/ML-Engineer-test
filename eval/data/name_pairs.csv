@@ -1,0 +1,66 @@
+extracted_name,requested_name,same_person,case
+María González,Maria Gonzalez,true,accents
+José Núñez,Jose Nunez,true,accents
+María José Núñez,Maria Jose Nunez,true,accents
+Zoë Kowalski,Zoe Kowalski,true,accents
+Thomas Müller,Thomas Muller,true,accents
+Thomas Mueller,Thomas Muller,true,transliteration
+ROBERT CHEN,Robert Chen,true,case
+Priya Sharma,PRIYA SHARMA,true,case
+Chen Robert,Robert Chen,true,word order
+"Chen, Robert",Robert Chen,true,word order
+Yuki Tanaka,Tanaka Yuki,true,word order
+Rnbert Chen,Robert Chen,true,ocr error
+Robert Chcn,Robert Chen,true,ocr error
+Margaret Thompsen,Margaret Thompson,true,ocr error
+Benjamin Fostcr,Benjamin Foster,true,ocr error
+Sarah WiIliams,Sarah Williams,true,ocr error
+Aisha Pate1,Aisha Patel,true,ocr error
+Patricia 0konkwo,Patricia Okonkwo,true,ocr error
+Raj Krishnamurty,Raj Krishnamurthy,true,ocr error
+Dr. Fatima Al-Rashidi,Fatima Al-Rashidi,true,title
+Prof. Lucas Zimmermann,Lucas Zimmermann,true,title
+Mr. Hans Weber,Hans Weber,true,title
+Fatima Al Rashidi,Fatima Al-Rashidi,true,punctuation
+Fatima Alrashidi,Fatima Al-Rashidi,true,punctuation
+Kevin OBrien,Kevin O'Brien,true,punctuation
+Kevin O Brien,Kevin O'Brien,true,punctuation
+Michael OSullivan,Michael O'Sullivan,true,punctuation
+Olivia Chambers.,Olivia Chambers,true,punctuation
+Jennifer  Liu,Jennifer Liu,true,whitespace
+Catherine Du Bois,Catherine Dubois,true,spacing in surname
+Elisabeth Park,Elizabeth Park,true,spelling variant
+Lucas Zimmerman,Lucas Zimmermann,true,spelling variant
+Christopher Wong,Chris Wong,true,nickname
+Alexander Popov,Alex Popov,true,nickname
+Ann Smith,Ann,false,substring
+Margaret Thompson,Thompson,false,surname only
+Maria Garcia Lopez,Maria Garcia,false,extra surname
+Robert Chen,James Chen,false,same surname
+Catherine Dubois,Catherine Smith,false,same first name
+Jennifer Liu,Liu Yang,false,shared word
+Robert Chen,Robert Chang,false,similar surname
+Margaret Thompson,Margaret Johnson,false,similar surname
+James Anderson,James Henderson,false,similar surname
+Lucas Zimmermann,Lukas Zimmer,false,similar surname
+Fatima Al-Rashidi,Fatima Rashid,false,similar surname
+Benjamin Foster,Benjamin Franklin,false,similar surname
+Raj Krishnamurthy,Ravi Krishnan,false,similar names
+Priya Sharma,Priya Verma,false,similar surname
+Kevin O'Brien,Kevin Bryan,false,similar surname
+Aisha Patel,Anita Patel,false,similar first name
+David Nakamura,Daniel Nakamura,false,similar first name
+John Smith,Jane Smith,false,similar first name
+Olivia Chambers,Oliver Chambers,false,similar first name
+Carlos Mendoza,Carla Mendoza,false,similar first name
+Jennifer Liu,Jennifer Li,false,one letter apart
+Thomas Muller,Thomas Miller,false,one letter apart
+Christopher Wong,Christopher Wang,false,one letter apart
+Maria Garcia,Mario Garcia,false,one letter apart
+Robert Chen,Roberta Chen,false,one letter apart
+Elizabeth Park,Elizabeth Parker,false,two letters apart
+Hans Weber,Hanna Weber,false,two letters apart
+Yuki Tanaka,Yuko Tanaka,false,one letter apart
+Richard Hernandez,Ricardo Hernandez,false,two letters apart
+Alexander Popov,Alexandra Popova,false,two letters apart
+Patricia Okonkwo,Patrick Okonkwo,false,two letters apart
