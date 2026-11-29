@@ -131,11 +131,18 @@ PDFs are processed in memory, so the service creates no temporary files.
 
 This is the core of the service: a name without a location is not auditable.
 
-- **The page text is built from the OCR words**, joining words with spaces and
-  lines with newlines, while recording which character range belongs to which
-  word. *Measured:* putting everything on one line makes the NER merge
-  neighbouring lines (`Anna Kowalski Notable`) and drops `sm`'s F1 from 0.93
-  to 0.85.
+- **The page text is built from the OCR words**, recording which character
+  range belongs to which word. Words and the lines of one Tesseract paragraph
+  are joined by spaces; paragraphs by newlines.
+  - *Measured* with `trf` on five scanned sentences, each wrapping a name at
+    a line end: a newline between every line found 1 of 5 names; a space
+    within the paragraph found 5 of 5. A line break inside a paragraph only
+    reflects the page width.
+  - *Measured* with `sm`: everything on one line made the NER merge
+    neighbouring paragraphs (`Anna Kowalski Notable`), F1 0.93 → 0.85. So
+    paragraph breaks stay newlines.
+  - On the samples, all three options give 55/55 with `trf`; `eval/`
+    compares them across models.
 - **The NER returns each person with its exact character span.** The span
   identifies exactly which OCR words form *that* occurrence; their boxes are
   merged into the result.

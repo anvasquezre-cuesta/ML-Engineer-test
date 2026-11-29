@@ -111,3 +111,29 @@ class OcrPage:
     width_pt: float
     height_pt: float
     words: tuple[PageWord, ...]
+
+
+@dataclass(frozen=True)
+class CharSpan:
+    """A range of characters in a text: ``text[start:end]``.
+
+    Attributes:
+        start: index of the first character.
+        end: index one past the last character (exclusive, like Python slices).
+    """
+
+    start: int
+    end: int
+
+
+@dataclass(frozen=True)
+class PageText:
+    """A page's text built from its OCR words, with each word's position in it.
+
+    Attributes:
+        text: the words joined by spaces within a line and newlines between lines.
+        word_spans: ``word_spans[i]`` is where ``page.words[i]`` sits in ``text``.
+    """
+
+    text: str
+    word_spans: tuple[CharSpan, ...]
