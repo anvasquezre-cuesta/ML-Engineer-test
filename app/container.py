@@ -67,23 +67,8 @@ def build_container(settings: Settings) -> Container:
         OSError: if the configured spaCy model is not installed.
         VectorStoreError: if the vector store cannot be opened.
     """
-    ocr_engine = TesseractOcrEngine(
-        language=settings.ocr_language,
-        page_segmentation_mode=settings.ocr_page_segmentation_mode,
-        timeout_seconds=settings.ocr_timeout_seconds,
-        min_word_confidence=settings.ocr_min_word_confidence,
-    )
-    document_ocr = DocumentOcrService(
-        ocr_engine=ocr_engine,
-        render_dpi=settings.ocr_render_dpi,
-        max_upload_size_bytes=settings.max_upload_size_bytes,
-        max_pages=settings.max_pages_per_document,
-        max_pixels_per_page=settings.max_pixels_per_page,
-    )
-    name_extractor = PersonNameExtractor(
-        recognizer=SpacyPersonRecognizer(model_name=settings.ner_model),
-        min_name_words=settings.ner_min_name_words,
-    )
+    document_ocr = build_document_ocr(settings)
+    name_extractor = build_name_extractor(settings)
     embedder = SentenceTransformerEmbedder(
         model_name=settings.embedding_model,
         batch_size=settings.embedding_batch_size,
@@ -119,6 +104,44 @@ def build_container(settings: Settings) -> Container:
         vector_store=vector_store,
         ingestion=ingestion,
         question_answering=question_answering,
+    )
+
+
+def build_document_ocr(settings: Settings) -> DocumentOcrService:
+    """Build the OCR service (Tesseract adapter plus PDF limits) from settings.
+
+    Separate from ``build_container`` so the evaluation scripts can build
+    only the parts they measure, wired exactly as in the service.
+
+    Raises:
+        pytesseract.TesseractNotFoundError: if Tesseract is not installed.
+        ValueError: if the configured OCR language is not installed.
+    """
+    ocr_engine = TesseractOcrEngine(
+        language=settings.ocr_language,
+        page_segmentation_mode=settings.ocr_page_segmentation_mode,
+        timeout_seconds=settings.ocr_timeout_seconds,
+        min_word_confidence=settings.ocr_min_word_confidence,
+    )
+    return DocumentOcrService(
+        ocr_engine=ocr_engine,
+        render_dpi=settings.ocr_render_dpi,
+        max_upload_size_bytes=settings.max_upload_size_bytes,
+        max_pages=settings.max_pages_per_document,
+        max_pixels_per_page=settings.max_pixels_per_page,
+    )
+
+
+def build_name_extractor(settings: Settings) -> PersonNameExtractor:
+    """Build the person-name extractor with the configured spaCy model.
+
+    Raises:
+        OSError: if the configured spaCy model is not installed.
+        ValueError: if the model has no entity recogniser.
+    """
+    return PersonNameExtractor(
+        recognizer=SpacyPersonRecognizer(model_name=settings.ner_model),
+        min_name_words=settings.ner_min_name_words,
     )
 
 

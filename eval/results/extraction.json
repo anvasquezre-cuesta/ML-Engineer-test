@@ -1,0 +1,233 @@
+{
+  "run_at": "2026-11-29T18:17:31+00:00",
+  "machine": "Darwin arm64, Python 3.12.13",
+  "results": [
+    {
+      "config": "dpi150-sm",
+      "render_dpi": 150,
+      "ner_model": "en_core_web_sm",
+      "preset": "light",
+      "precision": 0.889,
+      "recall": 0.873,
+      "f1": 0.881,
+      "true_positives": 48,
+      "false_positives": 6,
+      "false_negatives": 7,
+      "errors": [
+        {
+          "file": "meeting_minutes.pdf",
+          "page": 0,
+          "missed": {
+            "Elizabeth Park": 2,
+            "Thomas Muller": 1,
+            "Jennifer Liu": 1
+          },
+          "extra": {
+            "- Jennifer Liu": 1,
+            "- Thomas Muller": 1,
+            "DIRECTORS - MEETING MINUTES Date": 1
+          }
+        },
+        {
+          "file": "research_report.pdf",
+          "page": 0,
+          "missed": {
+            "Lucas Zimmermann": 1,
+            "Anna Kowalski": 1,
+            "Raj Krishnamurthy": 1
+          },
+          "extra": {
+            "Anna Kowalski Notable": 1,
+            "RESEARCH DEPARTMENT - ANNUAL": 1,
+            "Raj Krishnamurthy Notable": 1
+          }
+        }
+      ],
+      "ocr_word_count": 689,
+      "ocr_ms_per_page_p50": 326,
+      "ocr_ms_per_page_p95": 336,
+      "ner_ms_per_page_p50": 7,
+      "ner_ms_per_page_p95": 15,
+      "load_ms": 195,
+      "peak_memory_mb": 742.8
+    },
+    {
+      "config": "dpi200-sm",
+      "render_dpi": 200,
+      "ner_model": "en_core_web_sm",
+      "preset": null,
+      "precision": 0.889,
+      "recall": 0.873,
+      "f1": 0.881,
+      "true_positives": 48,
+      "false_positives": 6,
+      "false_negatives": 7,
+      "errors": [
+        {
+          "file": "meeting_minutes.pdf",
+          "page": 0,
+          "missed": {
+            "Elizabeth Park": 2,
+            "Thomas Muller": 1,
+            "Jennifer Liu": 1
+          },
+          "extra": {
+            "- Jennifer Liu": 1,
+            "DIRECTORS - MEETING MINUTES Date": 1,
+            "- Thomas Muller": 1
+          }
+        },
+        {
+          "file": "research_report.pdf",
+          "page": 0,
+          "missed": {
+            "Lucas Zimmermann": 1,
+            "Anna Kowalski": 1,
+            "Raj Krishnamurthy": 1
+          },
+          "extra": {
+            "RESEARCH DEPARTMENT - ANNUAL": 1,
+            "Anna Kowalski Notable": 1,
+            "Raj Krishnamurthy Notable": 1
+          }
+        }
+      ],
+      "ocr_word_count": 689,
+      "ocr_ms_per_page_p50": 378,
+      "ocr_ms_per_page_p95": 386,
+      "ner_ms_per_page_p50": 7,
+      "ner_ms_per_page_p95": 11,
+      "load_ms": 161,
+      "peak_memory_mb": 749.8
+    },
+    {
+      "config": "dpi200-md",
+      "render_dpi": 200,
+      "ner_model": "en_core_web_md",
+      "preset": null,
+      "precision": 0.964,
+      "recall": 0.964,
+      "f1": 0.964,
+      "true_positives": 53,
+      "false_positives": 2,
+      "false_negatives": 2,
+      "errors": [
+        {
+          "file": "meeting_minutes.pdf",
+          "page": 0,
+          "missed": {
+            "Elizabeth Park": 1,
+            "Jennifer Liu": 1
+          },
+          "extra": {
+            "- Jennifer Liu": 1
+          }
+        },
+        {
+          "file": "meeting_minutes.pdf",
+          "page": 1,
+          "missed": {},
+          "extra": {
+            "Q3 2024": 1
+          }
+        }
+      ],
+      "ocr_word_count": 689,
+      "ocr_ms_per_page_p50": 384,
+      "ocr_ms_per_page_p95": 398,
+      "ner_ms_per_page_p50": 8,
+      "ner_ms_per_page_p95": 11,
+      "load_ms": 396,
+      "peak_memory_mb": 1058.3
+    },
+    {
+      "config": "dpi200-lg",
+      "render_dpi": 200,
+      "ner_model": "en_core_web_lg",
+      "preset": "balanced",
+      "precision": 1.0,
+      "recall": 0.982,
+      "f1": 0.991,
+      "true_positives": 54,
+      "false_positives": 0,
+      "false_negatives": 1,
+      "errors": [
+        {
+          "file": "meeting_minutes.pdf",
+          "page": 0,
+          "missed": {
+            "Elizabeth Park": 1
+          },
+          "extra": {}
+        }
+      ],
+      "ocr_word_count": 689,
+      "ocr_ms_per_page_p50": 385,
+      "ocr_ms_per_page_p95": 407,
+      "ner_ms_per_page_p50": 7,
+      "ner_ms_per_page_p95": 10,
+      "load_ms": 515,
+      "peak_memory_mb": 1397.0
+    },
+    {
+      "config": "dpi150-trf",
+      "render_dpi": 150,
+      "ner_model": "en_core_web_trf",
+      "preset": null,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "true_positives": 55,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "errors": [],
+      "ocr_word_count": 689,
+      "ocr_ms_per_page_p50": 323,
+      "ocr_ms_per_page_p95": 341,
+      "ner_ms_per_page_p50": 70,
+      "ner_ms_per_page_p95": 79,
+      "load_ms": 1043,
+      "peak_memory_mb": 2962.3
+    },
+    {
+      "config": "dpi200-trf",
+      "render_dpi": 200,
+      "ner_model": "en_core_web_trf",
+      "preset": "accurate",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "true_positives": 55,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "errors": [],
+      "ocr_word_count": 689,
+      "ocr_ms_per_page_p50": 390,
+      "ocr_ms_per_page_p95": 410,
+      "ner_ms_per_page_p50": 67,
+      "ner_ms_per_page_p95": 76,
+      "load_ms": 715,
+      "peak_memory_mb": 2962.4
+    },
+    {
+      "config": "dpi300-trf",
+      "render_dpi": 300,
+      "ner_model": "en_core_web_trf",
+      "preset": null,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "true_positives": 55,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "errors": [],
+      "ocr_word_count": 689,
+      "ocr_ms_per_page_p50": 515,
+      "ocr_ms_per_page_p95": 522,
+      "ner_ms_per_page_p50": 73,
+      "ner_ms_per_page_p95": 84,
+      "load_ms": 901,
+      "peak_memory_mb": 2970.7
+    }
+  ]
+}
