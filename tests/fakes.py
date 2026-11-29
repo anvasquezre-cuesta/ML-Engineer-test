@@ -17,6 +17,7 @@ from app.services.document_ocr import DocumentOcrService
 from app.services.extraction import ExtractionService
 from app.services.ingestion import IngestionService
 from app.services.name_extraction import PersonNameExtractor
+from app.services.question_answering import QuestionAnsweringService
 
 
 class FakeOcrEngine:
@@ -113,6 +114,21 @@ class InMemoryVectorStore:
         ]
 
 
+class FakeLlmClient:
+    """Returns a fixed reply (or raises) and records every prompt it receives."""
+
+    def __init__(self, reply: str = "Robert Chen.", error: Exception | None = None) -> None:
+        self.prompts: list[tuple[str, str]] = []
+        self._reply = reply
+        self._error = error
+
+    def complete(self, system_prompt: str, user_prompt: str) -> str:
+        self.prompts.append((system_prompt, user_prompt))
+        if self._error is not None:
+            raise self._error
+        return self._reply
+
+
 def build_fake_container(settings: Settings) -> Container:
     """Container builder for fast tests: same services, fake adapters."""
     document_ocr = DocumentOcrService(
@@ -140,6 +156,13 @@ def build_fake_container(settings: Settings) -> Container:
         chunk_size_chars=settings.chunk_size_chars,
         chunk_overlap_chars=settings.chunk_overlap_chars,
     )
+    question_answering = QuestionAnsweringService(
+        embedder=embedder,
+        vector_store=vector_store,
+        llm_client=FakeLlmClient(),
+        top_k=settings.retrieval_top_k,
+        min_similarity=settings.retrieval_min_similarity,
+    )
     return Container(
         settings=settings,
         document_ocr=document_ocr,
@@ -148,4 +171,5 @@ def build_fake_container(settings: Settings) -> Container:
         embedder=embedder,
         vector_store=vector_store,
         ingestion=ingestion,
+        question_answering=question_answering,
     )

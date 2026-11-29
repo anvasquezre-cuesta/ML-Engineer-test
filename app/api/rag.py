@@ -1,20 +1,27 @@
-"""RAG endpoints: ``POST /api/ingest`` (and ``POST /api/ask``, stage 8).
+"""RAG endpoints: ``POST /api/ingest`` and ``POST /api/ask``.
 
 The routers stay thin: read and validate the request, call the service,
 return the contract. Domain errors become HTTP responses in
-``app/api/error_handlers.py`` (bad upload 400/413, vector store down 503).
+``app/api/error_handlers.py`` (bad upload 400/413, vector store or LLM down
+503).
 """
 
 from pathlib import PureWindowsPath
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, UploadFile
+from fastapi.exceptions import RequestValidationError
 
-from app.api.dependencies import get_ingestion_service, get_settings
+from app.api.dependencies import (
+    get_ingestion_service,
+    get_question_answering_service,
+    get_settings,
+)
 from app.api.uploads import read_upload
 from app.config import Settings
-from app.models.schemas import IngestResponse
+from app.models.schemas import IngestResponse, RAGRequest, RAGResponse
 from app.services.ingestion import IngestionService
+from app.services.question_answering import QuestionAnsweringService
 
 router = APIRouter()
 
@@ -49,3 +56,34 @@ def display_file_name(uploaded_name: str | None) -> str:
     if not uploaded_name:
         return DEFAULT_FILE_NAME
     return PureWindowsPath(uploaded_name).name or DEFAULT_FILE_NAME
+
+
+@router.post("/ask", response_model=RAGResponse)
+def ask(
+    request: RAGRequest,
+    service: Annotated[QuestionAnsweringService, Depends(get_question_answering_service)],
+) -> RAGResponse:
+    """Answer a question from the ingested documents, citing where the answer came from.
+
+    A plain ``def``: embedding and the LLM call block, so FastAPI runs this in
+    its thread pool.
+
+    Raises:
+        RequestValidationError: (answered as 422) if the question is blank.
+    """
+    question = request.question.strip()
+    # The contract requires at least one character, so "   " would pass.
+    if not question:
+        raise RequestValidationError(
+            [
+                {
+                    "type": "value_error",
+                    "loc": ("body", "question"),
+                    "msg": "The question must not be blank",
+                    "input": request.question,
+                }
+            ]
+        )
+
+    answer = service.answer(question)
+    return RAGResponse(answer=answer.text, sources=list(answer.sources))

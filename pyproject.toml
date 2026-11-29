@@ -63,6 +63,7 @@ testpaths = ["tests"]
 addopts = "-ra"
 markers = [
     "e2e: slow end-to-end tests with the real OCR, NER and vector store (deselect with -m 'not e2e')",
+    "llm: also needs a running LLM server (Ollama by default); not run in CI",
 ]
 asyncio_default_fixture_loop_scope = "function"
 filterwarnings = [

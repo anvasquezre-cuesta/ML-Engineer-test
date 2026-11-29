@@ -49,7 +49,7 @@ turns them into a reproducible benchmark that runs the service's own code.
   | `services/fuzzy_service.py` | `services/name_matching.py` |
   | `services/embedding_service.py` | `adapters/st_embedder.py` |
   | `services/vector_service.py` | `adapters/chroma_store.py` |
-  | `services/rag_service.py` | `services/chunking.py`, `services/qa_service.py`, `adapters/*_llm.py` |
+  | `services/rag_service.py` | `services/chunking.py`, `services/ingestion.py`, `services/prompting.py`, `services/question_answering.py`, `adapters/*_llm.py` |
 
 ## 2. Configuration
 
@@ -350,8 +350,11 @@ This is the core of the service: a name without a location is not auditable.
 | API | `TestClient` with overridden dependencies | non-PDF → 400; empty → 400; oversized → 413; bad `names` → 422; store or LLM down → 503 |
 | End to end | Real Tesseract, spaCy and Chroma (temporary directory); fake LLM | the sample PDFs return the expected names on the right pages and inside the page bounds; two ingests both retrievable |
 
-Slow end-to-end tests are marked `e2e` so the fast suite runs in under a
-second. CI runs both: the fast job first, then a job with the real models.
+Slow end-to-end tests are marked `e2e` so the fast suite runs in under two
+seconds; the ones that also need an LLM server are marked `llm` and skip
+when none is running. CI runs the fast job first, then the end-to-end tests with the real models
+except `llm` (no LLM server in CI); `/api/ask` is covered there with a fake LLM
+over real retrieval.
 The end-to-end tests check the 55 hand-labelled occurrences
 (`tests/sample_name_labels.py`) and names wrapped across lines on generated
 scanned pages.

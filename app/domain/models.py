@@ -224,3 +224,17 @@ class RetrievedChunk:
 
     chunk: DocumentChunk
     similarity: float
+
+
+@dataclass(frozen=True)
+class Answer:
+    """An answer to a question about the ingested documents.
+
+    Attributes:
+        text: the answer.
+        sources: citations (``"<file> (page N)"``) of the excerpts the answer
+            was built from; empty when the documents do not contain it.
+    """
+
+    text: str
+    sources: tuple[str, ...]

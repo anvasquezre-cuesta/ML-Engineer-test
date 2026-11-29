@@ -13,6 +13,7 @@ from app.config import Settings
 from app.container import Container
 from app.services.extraction import ExtractionService
 from app.services.ingestion import IngestionService
+from app.services.question_answering import QuestionAnsweringService
 
 
 def get_container(request: Request) -> Container:
@@ -37,3 +38,10 @@ def get_ingestion_service(
 ) -> IngestionService:
     """The ingestion use case (OCR, chunks, embeddings, vector store)."""
     return container.ingestion
+
+
+def get_question_answering_service(
+    container: Annotated[Container, Depends(get_container)],
+) -> QuestionAnsweringService:
+    """The question answering use case (retrieval and LLM)."""
+    return container.question_answering

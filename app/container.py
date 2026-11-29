@@ -23,6 +23,7 @@ from app.services.document_ocr import DocumentOcrService
 from app.services.extraction import ExtractionService
 from app.services.ingestion import IngestionService
 from app.services.name_extraction import PersonNameExtractor
+from app.services.question_answering import QuestionAnsweringService
 
 
 @dataclass(frozen=True)
@@ -37,6 +38,7 @@ class Container:
         embedder: turns texts and questions into vectors.
         vector_store: stores chunk vectors and searches them.
         ingestion: indexes documents for retrieval (OCR, chunks, embeddings).
+        question_answering: answers questions from the stored chunks.
     """
 
     settings: Settings
@@ -46,6 +48,7 @@ class Container:
     embedder: Embedder
     vector_store: VectorStore
     ingestion: IngestionService
+    question_answering: QuestionAnsweringService
 
 
 def build_container(settings: Settings) -> Container:
@@ -96,6 +99,13 @@ def build_container(settings: Settings) -> Container:
         chunk_size_chars=settings.chunk_size_chars,
         chunk_overlap_chars=settings.chunk_overlap_chars,
     )
+    question_answering = QuestionAnsweringService(
+        embedder=embedder,
+        vector_store=vector_store,
+        llm_client=build_llm_client(settings),
+        top_k=settings.retrieval_top_k,
+        min_similarity=settings.retrieval_min_similarity,
+    )
     return Container(
         settings=settings,
         document_ocr=document_ocr,
@@ -108,6 +118,7 @@ def build_container(settings: Settings) -> Container:
         embedder=embedder,
         vector_store=vector_store,
         ingestion=ingestion,
+        question_answering=question_answering,
     )
 
 
