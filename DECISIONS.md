@@ -390,8 +390,10 @@ LLM-based NER are discussed in `DESIGN.md` rather than run.
 - Lower bounds in `pyproject.toml`; exact versions in the committed `uv.lock`.
 - The spaCy model is a regular locked dependency (wheel URL in
   `[tool.uv.sources]`), so `uv sync` installs it; no separate download step.
-- The Docker image installs the CPU-only PyTorch build. The default Linux
-  wheel bundles CUDA and is several times larger.
+- **CPU-only PyTorch on Linux.** `torch` is listed directly so
+  `[tool.uv.sources]` can take it from PyTorch's CPU index on Linux (Docker
+  and CI); macOS keeps the PyPI build. The default Linux wheel pulls 43
+  `nvidia-*` packages (several GB) that a CPU-only deployment never uses.
 
 ## 14. Scope beyond the core
 

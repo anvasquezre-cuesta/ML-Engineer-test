@@ -23,6 +23,9 @@ dependencies = [
     "rapidfuzz>=3.14.6",
     # Embeddings + vector store
     "sentence-transformers>=6.3.0",
+    # Used by sentence-transformers and the spaCy transformer model; listed
+    # directly so [tool.uv.sources] can pick its CPU-only build on Linux.
+    "torch>=2.15.0",
     "chromadb>=1.5.9",
     # LLM / HTTP
     "httpx>=0.29.0",
@@ -42,6 +45,16 @@ dev = [
 # spaCy models are not published on PyPI; pinning the release wheel here puts
 # the model in uv.lock, so `uv sync` installs it with no extra download step.
 en-core-web-trf = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_trf-3.8.0/en_core_web_trf-3.8.0-py3-none-any.whl" }
+# PyTorch's default Linux wheels bundle CUDA (several GB of nvidia-* packages)
+# that a CPU-only deployment never uses. On Linux (Docker, CI) the same version
+# comes from PyTorch's CPU index instead; macOS keeps the PyPI build.
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+# Only packages that name this index use it; everything else comes from PyPI.
+explicit = true
 
 [build-system]
 requires = ["hatchling"]
