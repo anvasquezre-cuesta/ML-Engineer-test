@@ -17,6 +17,7 @@ from app.api.error_handlers import register_exception_handlers
 from app.api.extract import router as extract_router
 from app.api.health import router as health_router
 from app.api.rag import router as rag_router
+from app.api.request_size_limit import RequestSizeLimitMiddleware
 from app.config import Settings
 from app.container import Container, build_container
 from app.logging_config import configure_logging, request_context_middleware
@@ -24,6 +25,11 @@ from app.logging_config import configure_logging, request_context_middleware
 logger = logging.getLogger(__name__)
 
 SERVICE_TITLE = "Document Intelligence Service"
+
+# Room in a request body beyond the uploaded file: multipart boundaries, part
+# headers and the ``names`` field. The file's own limit is enforced exactly
+# when it is read.
+MULTIPART_OVERHEAD_BYTES = 1024 * 1024
 
 
 def create_app(
@@ -60,6 +66,12 @@ def create_app(
         logger.info("service stopped")
 
     app = FastAPI(title=SERVICE_TITLE, lifespan=lifespan)
+    # The middleware added last runs first, so the request id and request log
+    # also cover the requests the size limit rejects.
+    app.add_middleware(
+        RequestSizeLimitMiddleware,
+        max_body_bytes=app_settings.max_upload_size_bytes + MULTIPART_OVERHEAD_BYTES,
+    )
     app.middleware("http")(request_context_middleware)
     register_exception_handlers(app)
 

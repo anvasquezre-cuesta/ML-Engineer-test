@@ -181,7 +181,7 @@ stronger on photos, handwriting and poor scans, which motivates the hybrid in
 | Failure | Mitigation |
 |---|---|
 | Upload is not a PDF, empty, corrupt or encrypted | Validated by content before processing → 400 |
-| Oversized file or "PDF bomb" page | Streaming size cap, page count and pixel budget → 413 |
+| Oversized file or "PDF bomb" page | Size cap from `Content-Length` before the body is read (chunked → 411), exact file cap while reading, page count and pixel budget → 413 |
 | OCR hangs or returns garbage | Per-page timeout → 500 naming the page; mean confidence logged per document (per page at debug level) for monitoring |
 | NER misses or invents a name | Most accurate model by default; reviewer sees every box in the audit viewer; measured in `eval/` |
 | Similar names cross the threshold | Score returned; all candidate pairs listed for the reviewer |

@@ -73,15 +73,18 @@ turns them into a reproducible benchmark that runs the service's own code.
 | Check | How | Result |
 |---|---|---|
 | Empty file | Byte count | 400 |
-| Too large | Upload read in chunks and stopped at the limit + 1 byte; never loads an arbitrarily large file | 413 |
+| Too large | A middleware rejects a request whose `Content-Length` exceeds the file limit plus 1 MB of multipart overhead, before any of the body is read (the server never reads past the declared length). A body without `Content-Length` (chunked) is rejected with 411. The file part is then read in 1 MB chunks and stopped at the exact limit + 1 byte | 413 |
 | Not a PDF | Content must start with `%PDF-`; extension and content type are ignored because the client controls them | 400 |
 | Corrupt or password-protected PDF, or no pages | Opened with PyMuPDF from memory, forcing `filetype="pdf"` (otherwise PyMuPDF also opens images); a page that fails to render is also rejected. A truncated file is often repaired by PyMuPDF and processed | 400 |
 | Too many pages / page too large to render | Page count limit; pixel budget per page (size × DPI), checked for every page before any is rendered, so a crafted PDF cannot exhaust memory and no OCR work is wasted | 413 |
-| `names` malformed | Parsed as JSON and validated as `list[NamePair]`; names are stripped, so blank names are rejected | 422 |
-| `names` missing | Optional; no names means `fuzzy_matches: []` | — |
+| `names` malformed | Parsed as JSON and validated as `list[NamePair]`; names are stripped, so blank names are rejected. Checked before the PDF is read | 422 |
+| `names` missing | Optional; omitted, blank or `[]` means `fuzzy_matches: []` | — |
 | Question length | Contract enforces 1–2000 characters; blank questions rejected | 422 |
 
-PDFs are processed in memory, so the service creates no temporary files.
+PDFs are processed in memory; the service's code creates no temporary files.
+Starlette itself spools an upload larger than 1 MB to a temporary file while
+parsing the request, and removes it when the request ends; that is why the
+size limit is enforced from the headers, before the body arrives.
 
 ## 4. OCR
 
@@ -289,6 +292,7 @@ This is the core of the service: a name without a location is not auditable.
 |---|---|---|
 | Empty, non-PDF, corrupt or encrypted upload | `InvalidDocumentError` | 400 |
 | File, page count or page size over the limit | `DocumentTooLargeError` | 413 |
+| Request body declared over the limit / without `Content-Length` / malformed length | — (size-limit middleware) | 413 / 411 / 400 |
 | Tesseract fails or times out on a page | `OcrFailedError` | 500, naming the page |
 | Malformed `names` or question | pydantic validation | 422 |
 | Vector store failure | `VectorStoreError` | 503 |
