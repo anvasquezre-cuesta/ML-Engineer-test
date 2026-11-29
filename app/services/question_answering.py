@@ -6,22 +6,23 @@
    floor cannot decide "I don't know"; the model does, following the rules).
 3. Nothing left → answer that the documents do not contain it, with no
    sources and no LLM call.
-4. Otherwise ask the LLM with the rules and the numbered excerpts.
+4. Otherwise ask the LLM with the rules and the numbered excerpts; it
+   replies with a JSON object saying whether it found the answer.
 5. Sources come from the excerpts' metadata, never from the model's text;
-   when the model says the answer is not there, there are no sources.
+   when the model says the answer is not there, the service gives its fixed
+   "not in the documents" answer with no sources.
 """
 
 import logging
 import time
 
-from app.domain.errors import LlmUnavailableError
 from app.domain.models import Answer
 from app.domain.ports import Embedder, LlmClient, VectorStore
 from app.services.prompting import (
     NOT_IN_DOCUMENTS_ANSWER,
     SYSTEM_PROMPT,
     build_user_prompt,
-    is_not_in_documents_answer,
+    parse_model_reply,
     sources_of,
 )
 from app.timing import elapsed_ms
@@ -61,7 +62,7 @@ class QuestionAnsweringService:
         Raises:
             VectorStoreError: if the store cannot be searched.
             LlmUnavailableError: if the LLM is not configured, fails, or
-                returns an empty reply.
+                returns a reply that is empty or not the expected JSON.
         """
         started_at = time.perf_counter()
 
@@ -70,29 +71,35 @@ class QuestionAnsweringService:
         relevant = [chunk for chunk in retrieved if chunk.similarity >= self._min_similarity]
 
         if not relevant:
-            self._log_answer(started_at, retrieved_count=len(retrieved), used_llm=False)
+            self._log_answer(
+                started_at, retrieved_count=len(retrieved), used_llm=False, answer_found=False
+            )
             return Answer(text=NOT_IN_DOCUMENTS_ANSWER, sources=())
 
         reply = self._llm_client.complete(SYSTEM_PROMPT, build_user_prompt(question, relevant))
-        answer_text = reply.strip()
-        if not answer_text:
-            raise LlmUnavailableError("The language model returned an empty answer")
+        model_reply = parse_model_reply(reply)
 
-        if is_not_in_documents_answer(answer_text):
-            sources: tuple[str, ...] = ()
-        else:
-            sources = tuple(sources_of(relevant))
+        self._log_answer(
+            started_at,
+            retrieved_count=len(relevant),
+            used_llm=True,
+            answer_found=model_reply.found,
+        )
+        if not model_reply.found:
+            # Excerpts that did not answer the question are not cited.
+            return Answer(text=NOT_IN_DOCUMENTS_ANSWER, sources=())
+        return Answer(text=model_reply.answer, sources=tuple(sources_of(relevant)))
 
-        self._log_answer(started_at, retrieved_count=len(relevant), used_llm=True)
-        return Answer(text=answer_text, sources=sources)
-
-    def _log_answer(self, started_at: float, retrieved_count: int, used_llm: bool) -> None:
+    def _log_answer(
+        self, started_at: float, retrieved_count: int, used_llm: bool, answer_found: bool
+    ) -> None:
         """Log counts and timing; never the question or the answer (personal data)."""
         logger.info(
             "question answered",
             extra={
                 "retrieved_chunk_count": retrieved_count,
                 "used_llm": used_llm,
+                "answer_found": answer_found,
                 "duration_ms": elapsed_ms(started_at),
             },
         )

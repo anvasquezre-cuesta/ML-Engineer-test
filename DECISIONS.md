@@ -289,20 +289,31 @@ This is the core of the service: a name without a location is not auditable.
   ranges overlap, so any threshold drops answerable questions or lets
   unanswerable ones through. Only a low floor removes clear junk; the
   prompt makes the model say when the context does not contain the answer.
-- **Prompt:** answer only from the numbered context, keep it short, and when
-  the answer is not there reply with one exact sentence ("The documents do not
-  contain this information."). Excerpts are wrapped in tags and declared to
-  be data, not instructions, and angle brackets inside them are escaped, so a
-  PDF cannot close the tag and pass its text off as instructions.
-  *Checked with `qwen2.5:7b`:* four answerable questions answered correctly,
-  an unanswerable one and an injection attempt ("ignore your instructions…")
-  both get the exact sentence.
+- **Prompt:** answer only from the numbered context, in at most three
+  sentences. Excerpts are wrapped in tags and declared to be data, not
+  instructions, and angle brackets inside them are escaped, so a PDF cannot
+  close the tag and pass its text off as instructions.
+- **The model replies with a JSON object, `{"found": bool, "answer": str}`.**
+  `found` says whether the excerpts contain the answer; when it is false the
+  service returns its own fixed sentence ("The documents do not contain this
+  information.") with no sources. The first version asked for that exact
+  sentence in free text instead, and *eval* showed `qwen2.5:3b` rewording it
+  for 3 of 6 unanswerable questions ("The excerpts do not contain…"), so
+  those answers went out with sources. A yes/no field does not depend on
+  wording.
+  - The reply is parsed from the first `{` to the last `}`, so a Markdown
+    code block or a sentence around the object is tolerated. Anything else
+    (no object, invalid JSON, wrong field types, `found` with an empty
+    answer) is an `LlmUnavailableError` (503): an answer that cannot be read
+    cannot be trusted.
+  - The format is asked for in the prompt only, not with a provider's JSON
+    mode, so it works the same with every `LlmClient` adapter.
 - **`sources` are built from the retrieved chunks' metadata**
   (`file (page N)`, deduplicated, in retrieval order), never parsed from the
   model's output, so they cannot be invented. Pages are numbered from 0, like
-  `page_number` in `/api/extract`. When the model replies with the
-  not-in-the-documents sentence, `sources` is empty: excerpts that did not
-  answer the question are not cited.
+  `page_number` in `/api/extract`. When the model says it did not find the
+  answer, `sources` is empty: excerpts that did not answer the question are
+  not cited.
 - **Two LLM adapters behind `LlmClient`:** Anthropic (official SDK) and any
   OpenAI-compatible endpoint (official `openai` SDK, configurable base URL and
   key: OpenAI, Ollama, vLLM…). Using each provider's SDK keeps the two
@@ -388,7 +399,7 @@ into `eval/RESULTS.md`.
 | Extraction | 150 / 200 / 300 DPI × spaCy `sm` / `md` / `lg` / `trf` | `trf` finds 55/55 at every resolution; F1 `lg` 0.99, `md` 0.96, `sm` 0.88. Resolution only changes OCR time (~330 → 515 ms per page) | 200 DPI + `trf` (§4, §7) |
 | Fuzzy matching | 8 scorers × thresholds 0.80–0.95 | `max(ratio, token_sort_ratio)` at 0.90 has the best F1 (0.84, recall 0.94); without normalisation 0.71. Errors: nicknames, and different names one or two letters apart | Kept (§8) |
 | Retrieval | MiniLM, `bge-small` × 300 / 500 / 800-character chunks | MiniLM at 500: answer in the top 3 for 18/18, MRR 0.87; `bge-small` not clearly better and slower per query; no similarity threshold separates unanswerable questions | Kept (§9) |
-| Answering | `qwen2.5:3b`, `qwen2.5:7b` through Ollama | `7b`: 24/24, ~1.7 s per answer. `3b`: 18/18 answerable, but for 3 of 6 unanswerable it wrote its own refusal instead of the exact sentence, so the service did not recognise it and returned sources | `7b` locally; `3b` only where memory is short (§14) |
+| Answering | `qwen2.5:3b`, `qwen2.5:7b` through Ollama | With a free-text refusal, `3b` reworded it for 3 of 6 unanswerable questions, which went out with sources. With the JSON reply (§9): `7b` 24/24, ~2 s per answer; `3b` 22/24, ~0.8 s (one answerable question refused, one wrong answer about a fact the documents do not state) | JSON reply; `7b` locally; `3b` only where memory is short (§14) |
 
 - **Box positions are not scored here.** They were reviewed in the audit
   viewer on the three samples and are checked by the end-to-end tests.
@@ -440,9 +451,9 @@ into `eval/RESULTS.md`.
   - The compose default LLM is `qwen2.5:3b`, not the `7b` used locally: the
     service needs about 4 GB (the spaCy transformer model is most of it) and
     `7b` about 5 GB more, over Docker Desktop's default 8 GB; `3b` needs about
-    2.5 GB. *eval* (§12): it answers the 18 answerable questions, but
-    rewords the not-in-the-documents sentence for 3 of 6 unanswerable ones.
-    `OLLAMA_MODEL=qwen2.5:7b` selects the larger model where memory allows.
+    2.5 GB. *eval* (§12): `3b` answers 22 of 24 benchmark questions
+    correctly, `7b` all 24. `OLLAMA_MODEL=qwen2.5:7b` selects the larger
+    model where memory allows.
   - Inside Docker on macOS the model runs on CPU (no Apple GPU), so local
     development keeps using Ollama on the host.
 - **Evaluation:** §12.

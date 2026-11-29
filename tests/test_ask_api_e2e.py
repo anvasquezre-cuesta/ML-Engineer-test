@@ -19,7 +19,7 @@ from app.container import Container, build_container
 from app.main import create_app
 from app.services.prompting import NOT_IN_DOCUMENTS_ANSWER
 from app.services.question_answering import QuestionAnsweringService
-from tests.fakes import FakeLlmClient
+from tests.fakes import FOUND_REPLY, FakeLlmClient
 
 pytestmark = pytest.mark.e2e
 
@@ -38,7 +38,7 @@ def ingest_samples(client: TestClient) -> None:
 
 # --- With a fake LLM (runs in CI) ---
 
-FAKE_LLM = FakeLlmClient(reply="Robert Chen.")
+FAKE_LLM = FakeLlmClient(reply=FOUND_REPLY)
 
 
 def build_container_with_fake_llm(settings: Settings) -> Container:

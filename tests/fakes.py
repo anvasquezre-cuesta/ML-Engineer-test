@@ -114,10 +114,15 @@ class InMemoryVectorStore:
         ]
 
 
+# A reply in the JSON format the prompt asks for.
+FOUND_REPLY = '{"found": true, "answer": "Robert Chen."}'
+NOT_FOUND_REPLY = '{"found": false, "answer": ""}'
+
+
 class FakeLlmClient:
     """Returns a fixed reply (or raises) and records every prompt it receives."""
 
-    def __init__(self, reply: str = "Robert Chen.", error: Exception | None = None) -> None:
+    def __init__(self, reply: str = FOUND_REPLY, error: Exception | None = None) -> None:
         self.prompts: list[tuple[str, str]] = []
         self._reply = reply
         self._error = error

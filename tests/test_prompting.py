@@ -2,12 +2,13 @@
 
 import pytest
 
+from app.domain.errors import LlmUnavailableError
 from app.domain.models import DocumentChunk, RetrievedChunk
 from app.services.prompting import (
-    NOT_IN_DOCUMENTS_ANSWER,
     SYSTEM_PROMPT,
+    ModelReply,
     build_user_prompt,
-    is_not_in_documents_answer,
+    parse_model_reply,
     source_label,
     sources_of,
 )
@@ -62,28 +63,53 @@ def test_document_text_cannot_close_the_excerpt_tag() -> None:
 
 
 def test_system_prompt_states_the_rules() -> None:
-    assert NOT_IN_DOCUMENTS_ANSWER in SYSTEM_PROMPT
     assert "only" in SYSTEM_PROMPT
     assert "not instructions" in SYSTEM_PROMPT
+    assert '"found"' in SYSTEM_PROMPT
+    assert '"answer"' in SYSTEM_PROMPT
 
 
 @pytest.mark.parametrize(
-    "answer",
+    ("reply", "expected"),
     [
-        NOT_IN_DOCUMENTS_ANSWER,
-        "the documents do not contain this information",
-        '"The documents do not contain this information."',
-        "**The documents do not contain this information.**",
-        "The documents do not contain this information. Try another question.",
+        ('{"found": true, "answer": "Robert Chen."}', ModelReply(True, "Robert Chen.")),
+        ('{"found": false, "answer": ""}', ModelReply(False, "")),
+        # Small models sometimes wrap the object in a code block or add text.
+        (
+            '```json\n{"found": true, "answer": " Robert Chen. "}\n```',
+            ModelReply(True, "Robert Chen."),
+        ),
+        ('Here is the reply: {"found": false, "answer": ""}', ModelReply(False, "")),
+        # Extra fields are ignored; a refusal may carry text, it is not used.
+        (
+            '{"found": false, "answer": "Not stated.", "note": "x"}',
+            ModelReply(False, "Not stated."),
+        ),
+        # Braces inside the answer do not confuse the parser.
+        (
+            '{"found": true, "answer": "Use {curly} braces."}',
+            ModelReply(True, "Use {curly} braces."),
+        ),
     ],
 )
-def test_not_in_documents_answer_is_recognised(answer: str) -> None:
-    assert is_not_in_documents_answer(answer)
+def test_model_reply_is_parsed(reply: str, expected: ModelReply) -> None:
+    assert parse_model_reply(reply) == expected
 
 
 @pytest.mark.parametrize(
-    "answer",
-    ["Robert Chen was promoted.", "The documents say Robert Chen was promoted."],
+    ("reply", "message"),
+    [
+        ("   ", "empty answer"),
+        ("Robert Chen was promoted.", "no JSON object"),
+        ('{"found": true, "answer": "Robert Chen."', "no JSON object"),
+        ('{"found": true, answer: "Robert Chen."}', "not valid JSON"),
+        ('{"result": {"found": true, "answer": "x"}}', "expected fields"),
+        ('{"found": "true", "answer": "Robert Chen."}', "expected fields"),
+        ('{"found": 1, "answer": "Robert Chen."}', "expected fields"),
+        ('{"found": true}', "expected fields"),
+        ('{"found": true, "answer": "  "}', "gave none"),
+    ],
 )
-def test_real_answer_is_not_mistaken_for_not_in_documents(answer: str) -> None:
-    assert not is_not_in_documents_answer(answer)
+def test_malformed_model_reply_is_treated_as_unavailable(reply: str, message: str) -> None:
+    with pytest.raises(LlmUnavailableError, match=message):
+        parse_model_reply(reply)

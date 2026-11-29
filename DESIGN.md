@@ -124,8 +124,12 @@ sequenceDiagram
     Q-->>C: "not in the documents", sources = []
   else chunks found
     Q->>L: rules + numbered context (timeout, retries)
-    L-->>Q: answer text
-    Q-->>C: answer + sources built from chunk metadata
+    L-->>Q: JSON {found, answer}
+    alt found
+      Q-->>C: answer + sources built from chunk metadata
+    else not found
+      Q-->>C: "not in the documents", sources = []
+    end
   end
 ```
 
@@ -189,6 +193,7 @@ stronger on photos, handwriting and poor scans, which motivates the hybrid in
 | Vector store unavailable | Wrapped as `VectorStoreError` → 503 |
 | LLM slow or down | Timeout + retries on transient errors → 503 with a clear message |
 | LLM answers beyond the context | Rules in the prompt; `sources` taken from retrieval, never from the model |
+| LLM says "not found" in its own words | The reply is JSON with a `found` flag, so refusals do not depend on wording; an unreadable reply → 503 |
 | Prompt injection inside a document | Document text marked as data in the prompt |
 
 ## 8. Routing between models

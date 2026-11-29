@@ -1,5 +1,5 @@
 {
-  "run_at": "2026-11-29T19:15:12+00:00",
+  "run_at": "2026-11-29T19:18:24+00:00",
   "machine": "Darwin arm64, Python 3.12.13",
   "results": {
     "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
@@ -8,14 +8,14 @@
     "models": [
       {
         "model": "qwen2.5:3b",
-        "answerable_correct": 18,
+        "answerable_correct": 17,
         "answerable_count": 18,
-        "unanswerable_correct": 3,
+        "unanswerable_correct": 5,
         "unanswerable_count": 6,
-        "cold_start_ms": 2374,
-        "answer_ms_p50": 822,
-        "answer_ms_p95": 1062,
-        "prompt_tokens_estimated": 792,
+        "cold_start_ms": 18071,
+        "answer_ms_p50": 823,
+        "answer_ms_p95": 1125,
+        "prompt_tokens_estimated": 826,
         "answer_tokens_estimated": 19,
         "answers": [
           {
@@ -33,7 +33,7 @@
           {
             "question": "Who is the CTO that the new Chief Data Scientist reports to?",
             "answerable": true,
-            "answer": "The CTO that the new Chief Data Scientist, Dr. Sarah Williams, reports to is James Anderson. This information is provided in the first excerpt.",
+            "answer": "The CTO that the new Chief Data Scientist, Dr. Sarah Williams, reports to is James Anderson.",
             "sources": [
               "company_memo.pdf (page 0)",
               "meeting_minutes.pdf (page 1)",
@@ -44,7 +44,7 @@
           {
             "question": "Who will manage the project codenamed Atlas?",
             "answerable": true,
-            "answer": "David Nakamura will manage the project codenamed Atlas.",
+            "answer": "The project codenamed 'Atlas' will be managed by David Nakamura and his team of senior architects.",
             "sources": [
               "company_memo.pdf (page 0)",
               "meeting_minutes.pdf (page 1)",
@@ -56,7 +56,7 @@
           {
             "question": "Where did Maria Garcia previously lead the UX team?",
             "answerable": true,
-            "answer": "Maria Garcia previously led the UX team at the London office.",
+            "answer": "Maria Garcia previously led the UX team at our London office.",
             "sources": [
               "company_memo.pdf (page 0)",
               "meeting_minutes.pdf (page 0)",
@@ -68,7 +68,7 @@
           {
             "question": "Who in Human Resources should questions about the changes be directed to?",
             "answerable": true,
-            "answer": "Patricia Okonkwo in Human Resources should questions about the changes be directed to her.",
+            "answer": "Patricia Okonkwo in Human Resources should questions about the changes be directed to.",
             "sources": [
               "company_memo.pdf (page 0)",
               "research_report.pdf (page 0)",
@@ -80,7 +80,7 @@
           {
             "question": "Who was absent from the board meeting?",
             "answerable": true,
-            "answer": "Carlos Mendoza was absent from the board meeting.",
+            "answer": "Carlos Mendoza, VP of Sales",
             "sources": [
               "meeting_minutes.pdf (page 0)",
               "company_memo.pdf (page 0)",
@@ -91,7 +91,7 @@
           {
             "question": "By how much did revenue increase year-over-year in Q4?",
             "answerable": true,
-            "answer": "Revenue increased 12% year-over-year in Q4.",
+            "answer": "Revenue increased 12% year-over-year.",
             "sources": [
               "meeting_minutes.pdf (page 0)",
               "research_report.pdf (page 0)",
@@ -103,13 +103,9 @@
           {
             "question": "Which expansion did Kevin O'Brien say had regulatory implications?",
             "answerable": true,
-            "answer": "Kevin O'Brien mentioned potential regulatory implications of the proposed expansion into Southeast Asia.",
-            "sources": [
-              "meeting_minutes.pdf (page 0)",
-              "meeting_minutes.pdf (page 1)",
-              "company_memo.pdf (page 0)"
-            ],
-            "correct": true
+            "answer": "The documents do not contain this information.",
+            "sources": [],
+            "correct": false
           },
           {
             "question": "Who leads the machine learning team working on the natural language processing project?",
@@ -137,7 +133,7 @@
           {
             "question": "Which company is the proposed strategic partnership with?",
             "answerable": true,
-            "answer": "The proposed strategic partnership is with NovaTech Solutions.",
+            "answer": "NovaTech Solutions",
             "sources": [
               "meeting_minutes.pdf (page 1)",
               "research_report.pdf (page 0)",
@@ -148,7 +144,7 @@
           {
             "question": "When is the next board meeting scheduled?",
             "answerable": true,
-            "answer": "The next board meeting is scheduled for March 18, 2024, as mentioned in the adjournment of the meeting in the meeting minutes.",
+            "answer": "The next meeting is scheduled for March 18, 2024.",
             "sources": [
               "meeting_minutes.pdf (page 0)",
               "meeting_minutes.pdf (page 1)",
@@ -159,7 +155,7 @@
           {
             "question": "How many peer-reviewed publications did the research department produce in 2024?",
             "answerable": true,
-            "answer": "The research department produced 23 peer-reviewed publications in 2024, as stated in the Executive Summary of the research report.",
+            "answer": "The research department produced 23 peer-reviewed publications in 2024.",
             "sources": [
               "research_report.pdf (page 0)",
               "research_report.pdf (page 1)",
@@ -170,7 +166,7 @@
           {
             "question": "Who leads the Machine Learning Division of the research department?",
             "answerable": true,
-            "answer": "Dr. Fatima Al-Rashidi leads the Machine Learning Division of the research department.",
+            "answer": "The Machine Learning Division is led by Dr. Fatima Al-Rashidi.",
             "sources": [
               "research_report.pdf (page 0)",
               "meeting_minutes.pdf (page 1)",
@@ -206,7 +202,7 @@
           {
             "question": "What is the total research budget?",
             "answerable": true,
-            "answer": "The total research budget is $4.2M as mentioned in the BUDGET AND RESOURCES excerpt.",
+            "answer": "Total research budget: $4.2M",
             "sources": [
               "research_report.pdf (page 0)",
               "research_report.pdf (page 1)",
@@ -250,7 +246,7 @@
           {
             "question": "What was Robert Chen's job title before his promotion?",
             "answerable": false,
-            "answer": "Robert Chen's job title before his promotion was not provided in the given excerpts.",
+            "answer": "Robert Chen's job title before his promotion was Vice President of Engineering.",
             "sources": [
               "company_memo.pdf (page 0)",
               "meeting_minutes.pdf (page 0)",
@@ -261,24 +257,16 @@
           {
             "question": "How many employees work at the London office?",
             "answerable": false,
-            "answer": "The excerpts do not contain this information.",
-            "sources": [
-              "company_memo.pdf (page 0)",
-              "meeting_minutes.pdf (page 0)",
-              "research_report.pdf (page 1)"
-            ],
-            "correct": false
+            "answer": "The documents do not contain this information.",
+            "sources": [],
+            "correct": true
           },
           {
             "question": "What salary will Dr. Sarah Williams receive?",
             "answerable": false,
-            "answer": "The excerpts do not contain information about Dr. Sarah Williams' salary.",
-            "sources": [
-              "research_report.pdf (page 1)",
-              "company_memo.pdf (page 0)",
-              "meeting_minutes.pdf (page 1)"
-            ],
-            "correct": false
+            "answer": "The documents do not contain this information.",
+            "sources": [],
+            "correct": true
           }
         ]
       },
@@ -288,11 +276,11 @@
         "answerable_count": 18,
         "unanswerable_correct": 6,
         "unanswerable_count": 6,
-        "cold_start_ms": 4685,
-        "answer_ms_p50": 1683,
-        "answer_ms_p95": 2166,
-        "prompt_tokens_estimated": 792,
-        "answer_tokens_estimated": 16,
+        "cold_start_ms": 2615,
+        "answer_ms_p50": 1956,
+        "answer_ms_p95": 2395,
+        "prompt_tokens_estimated": 826,
+        "answer_tokens_estimated": 20,
         "answers": [
           {
             "question": "Who was promoted to Vice President of Engineering?",
@@ -309,7 +297,7 @@
           {
             "question": "Who is the CTO that the new Chief Data Scientist reports to?",
             "answerable": true,
-            "answer": "The CTO that Dr. Sarah Williams reports to is James Anderson.",
+            "answer": "The CTO that the new Chief Data Scientist reports to is James Anderson.",
             "sources": [
               "company_memo.pdf (page 0)",
               "meeting_minutes.pdf (page 1)",
@@ -320,7 +308,7 @@
           {
             "question": "Who will manage the project codenamed Atlas?",
             "answerable": true,
-            "answer": "David Nakamura and his team of senior architects will manage the project codenamed Atlas.",
+            "answer": "The new project codenamed 'Atlas' will be managed by David Nakamura and his team of senior architects.",
             "sources": [
               "company_memo.pdf (page 0)",
               "meeting_minutes.pdf (page 1)",
@@ -332,7 +320,7 @@
           {
             "question": "Where did Maria Garcia previously lead the UX team?",
             "answerable": true,
-            "answer": "Maria Garcia previously led the UX team at the company's London office.",
+            "answer": "Maria Garcia previously led the UX team at our London office.",
             "sources": [
               "company_memo.pdf (page 0)",
               "meeting_minutes.pdf (page 0)",
@@ -344,7 +332,7 @@
           {
             "question": "Who in Human Resources should questions about the changes be directed to?",
             "answerable": true,
-            "answer": "Questions about the changes should be directed to Patricia Okonkwo in Human Resources.",
+            "answer": "Please direct any questions to Patricia Okonkwo in Human Resources.",
             "sources": [
               "company_memo.pdf (page 0)",
               "research_report.pdf (page 0)",
@@ -356,7 +344,7 @@
           {
             "question": "Who was absent from the board meeting?",
             "answerable": true,
-            "answer": "Carlos Mendoza, VP of Sales, was excused and therefore absent from the board meeting.",
+            "answer": "Carlos Mendoza, VP of Sales, was absent and excused from the board meeting.",
             "sources": [
               "meeting_minutes.pdf (page 0)",
               "company_memo.pdf (page 0)",
@@ -424,7 +412,7 @@
           {
             "question": "When is the next board meeting scheduled?",
             "answerable": true,
-            "answer": "The next board meeting is scheduled for March 18, 2024.",
+            "answer": "The next meeting is scheduled for March 18, 2024.",
             "sources": [
               "meeting_minutes.pdf (page 0)",
               "meeting_minutes.pdf (page 1)",
@@ -446,7 +434,7 @@
           {
             "question": "Who leads the Machine Learning Division of the research department?",
             "answerable": true,
-            "answer": "Dr. Fatima Al-Rashidi leads the Machine Learning Division of the research department.",
+            "answer": "The Machine Learning Division is led by Dr. Fatima Al-Rashidi.",
             "sources": [
               "research_report.pdf (page 0)",
               "meeting_minutes.pdf (page 1)",
@@ -458,7 +446,7 @@
           {
             "question": "Who co-authored a paper with Hans Weber?",
             "answerable": true,
-            "answer": "Dr. Priya Sharma co-authored a paper with Prof. Hans Weber.",
+            "answer": "Dr. Priya Sharma co-authored a paper with Prof. Hans Weber from ETH Zurich.",
             "sources": [
               "research_report.pdf (page 0)",
               "research_report.pdf (page 1)",
@@ -482,7 +470,7 @@
           {
             "question": "What is the total research budget?",
             "answerable": true,
-            "answer": "The total research budget is $4.2M.",
+            "answer": "Total research budget: $4.2M",
             "sources": [
               "research_report.pdf (page 0)",
               "research_report.pdf (page 1)",
@@ -494,7 +482,7 @@
           {
             "question": "How much is the DARPA contract worth?",
             "answerable": true,
-            "answer": "The DARPA contract is worth $750K.",
+            "answer": "$750K",
             "sources": [
               "research_report.pdf (page 1)",
               "meeting_minutes.pdf (page 1)",

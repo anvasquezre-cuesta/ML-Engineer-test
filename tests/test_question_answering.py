@@ -8,7 +8,7 @@ from app.domain.errors import LlmUnavailableError
 from app.domain.models import DocumentChunk, RetrievedChunk
 from app.services.prompting import NOT_IN_DOCUMENTS_ANSWER
 from app.services.question_answering import QuestionAnsweringService
-from tests.fakes import FakeEmbedder, FakeLlmClient
+from tests.fakes import NOT_FOUND_REPLY, FakeEmbedder, FakeLlmClient
 
 MIN_SIMILARITY = 0.10
 
@@ -44,7 +44,7 @@ def make_service(results: list[RetrievedChunk], llm: FakeLlmClient) -> QuestionA
 
 
 def test_answer_comes_from_the_llm_with_sources_from_the_retrieved_chunks() -> None:
-    llm = FakeLlmClient(reply="  Robert Chen.  ")
+    llm = FakeLlmClient(reply='{"found": true, "answer": "  Robert Chen.  "}')
     results = [
         result("memo.pdf", 0, "Robert Chen has been promoted.", 0.62),
         result("minutes.pdf", 1, "Thomas Muller provided an update.", 0.31),
@@ -88,8 +88,18 @@ def test_only_junk_retrieved_answers_without_calling_the_llm() -> None:
     assert llm.prompts == []
 
 
-def test_not_in_documents_reply_has_no_sources() -> None:
-    llm = FakeLlmClient(reply=NOT_IN_DOCUMENTS_ANSWER)
+def test_not_found_reply_gives_the_fixed_answer_with_no_sources() -> None:
+    llm = FakeLlmClient(reply=NOT_FOUND_REPLY)
+
+    answer = make_service([result("memo.pdf", 0, "unrelated", 0.30)], llm).answer("q")
+
+    assert answer.text == NOT_IN_DOCUMENTS_ANSWER
+    assert answer.sources == ()
+
+
+def test_not_found_reply_wins_over_any_text_the_model_wrote() -> None:
+    # A refusal in the model's own words: the flag decides, not the wording.
+    llm = FakeLlmClient(reply='{"found": false, "answer": "The excerpts do not say."}')
 
     answer = make_service([result("memo.pdf", 0, "unrelated", 0.30)], llm).answer("q")
 
@@ -104,8 +114,8 @@ def test_llm_failure_propagates_as_llm_unavailable() -> None:
         make_service([result("memo.pdf", 0, "text", 0.5)], llm).answer("q")
 
 
-def test_empty_llm_reply_is_treated_as_unavailable() -> None:
-    llm = FakeLlmClient(reply="   ")
+def test_reply_that_is_not_json_is_treated_as_unavailable() -> None:
+    llm = FakeLlmClient(reply="Robert Chen.")
 
-    with pytest.raises(LlmUnavailableError, match="empty answer"):
+    with pytest.raises(LlmUnavailableError, match="no JSON object"):
         make_service([result("memo.pdf", 0, "text", 0.5)], llm).answer("q")

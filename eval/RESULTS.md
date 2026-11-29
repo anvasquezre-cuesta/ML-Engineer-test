@@ -81,15 +81,14 @@ When the highest similarity of an unanswerable question is above the lowest of a
 
 Retrieval as in the service: `sentence-transformers/all-MiniLM-L6-v2`, 500-character chunks, top 5. Command: `python -m eval.run_answers`.
 
-_Run 2026-11-29T19:15:12+00:00 on Darwin arm64, Python 3.12.13._
+_Run 2026-11-29T19:18:24+00:00 on Darwin arm64, Python 3.12.13._
 
 | Model | Answerable correct | Unanswerable correct | Cold start ms | Answer ms p50 / p95 | Prompt tokens (est.) | Answer tokens (est.) |
 |---|---|---|---|---|---|---|
-| qwen2.5:3b | 18 / 18 | 3 / 6 | 2374 | 822 / 1062 | 792 | 19 |
-| qwen2.5:7b | 18 / 18 | 6 / 6 | 4685 | 1683 / 2166 | 792 | 16 |
+| qwen2.5:3b | 17 / 18 | 5 / 6 | 18071 | 823 / 1125 | 826 | 19 |
+| qwen2.5:7b | 18 / 18 | 6 / 6 | 2615 | 1956 / 2395 | 826 | 20 |
 
 Wrong answers:
 
-- `qwen2.5:3b`: "What was Robert Chen's job title before his promotion?" -> "Robert Chen's job title before his promotion was not provided in the given excerpts."
-- `qwen2.5:3b`: "How many employees work at the London office?" -> "The excerpts do not contain this information."
-- `qwen2.5:3b`: "What salary will Dr. Sarah Williams receive?" -> "The excerpts do not contain information about Dr. Sarah Williams' salary."
+- `qwen2.5:3b`: "Which expansion did Kevin O'Brien say had regulatory implications?" -> "The documents do not contain this information."
+- `qwen2.5:3b`: "What was Robert Chen's job title before his promotion?" -> "Robert Chen's job title before his promotion was Vice President of Engineering."
