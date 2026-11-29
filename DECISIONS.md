@@ -366,9 +366,17 @@ LLM-based NER are discussed in `DESIGN.md` rather than run.
 
 ## 14. Scope beyond the core
 
-- **Audit viewer:** a single page served by the API that renders the PDF with
-  pdf.js and draws the returned boxes. It is the reviewer's tool and the
-  quickest way to see that boxes land on the names.
+- **Audit viewer** (`GET /viewer`): a single self-contained page (vanilla
+  JavaScript) that sends a PDF to `POST /api/extract`, renders the pages with
+  pdf.js and draws the returned boxes; clicking a name in the table
+  highlights its box. It is the reviewer's tool and the quickest way to see
+  that boxes land on the names.
+  - pdf.js is loaded from jsDelivr at a pinned version (6.5.438). The PDF is
+    rendered inside the browser; only the library is downloaded. An
+    air-gapped deployment would serve the two pdf.js files itself.
+  - Boxes are drawn as `x × scale`, `y × scale` (CSS pixels per point): the
+    API's top-left origin is pdf.js's viewport convention, so no flip.
+  - Names from documents are inserted with `textContent`, never as HTML.
 - **Docker:** `Dockerfile` and `docker-compose.yml` bring up the service with
   `GET /health` passing.
 - **Evaluation:** §12.

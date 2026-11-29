@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit viewer · Document Intelligence Service</title>
+<!--
+  Audit viewer: renders a PDF with pdf.js and draws the boxes returned by
+  POST /api/extract over the detected names, so a reviewer can confirm each
+  name is where the API says it is.
+
+  The PDF never leaves this browser except to be sent to this service's own
+  /api/extract. pdf.js is loaded from a CDN at a pinned version.
+
+  Coordinates: the API returns boxes in PDF points (72 per inch) with the
+  origin at the top-left of the page, which is also pdf.js's viewport
+  convention. Drawing a box is therefore only a multiplication by the
+  rendering scale (CSS pixels per point); no axis flip is needed.
+-->
+<style>
+  :root {
+    --ink: #1d2433;
+    --muted: #5b6475;
+    --line: #d9dee7;
+    --paper: #ffffff;
+    --background: #f3f5f9;
+    --accent: #c62828;
+    --accent-soft: rgba(198, 40, 40, 0.12);
+    --highlight: #f9a825;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--ink);
+    background: var(--background);
+  }
+  header {
+    padding: 16px 24px;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+  }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  header p { margin: 0; color: var(--muted); }
+  form {
+    display: grid;
+    grid-template-columns: minmax(220px, 1fr) minmax(260px, 2fr) auto;
+    gap: 16px;
+    align-items: end;
+    padding: 16px 24px;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+  }
+  label { display: block; font-weight: 600; margin-bottom: 6px; }
+  .hint { font-weight: 400; color: var(--muted); }
+  textarea {
+    width: 100%;
+    min-height: 64px;
+    font: inherit;
+    padding: 6px 8px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    resize: vertical;
+  }
+  button {
+    font: inherit;
+    font-weight: 600;
+    padding: 8px 18px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--ink);
+    color: #fff;
+    cursor: pointer;
+  }
+  button:disabled { opacity: 0.5; cursor: wait; }
+  #status { padding: 10px 24px; color: var(--muted); min-height: 20px; }
+  #status.error { color: var(--accent); }
+  main {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(300px, 2fr);
+    gap: 24px;
+    padding: 0 24px 24px;
+  }
+  .page {
+    position: relative;
+    /* Room above each page for its "Page N" label. */
+    margin: 28px 0 0;
+    background: var(--paper);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+  }
+  .page canvas { display: block; width: 100%; }
+  .page-label {
+    position: absolute;
+    top: -20px;
+    left: 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .box {
+    position: absolute;
+    border: 2px solid var(--accent);
+    background: var(--accent-soft);
+    cursor: pointer;
+  }
+  .box.selected { border-color: var(--highlight); background: rgba(249, 168, 37, 0.25); }
+  aside section {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+  }
+  h2 { font-size: 15px; margin: 0 0 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; }
+  td.number { font-variant-numeric: tabular-nums; text-align: right; }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover, tbody tr.selected { background: #fff6e0; }
+  .empty { color: var(--muted); font-style: italic; }
+  @media (max-width: 900px) {
+    form, main { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Audit viewer</h1>
+  <p>Upload a scanned PDF to see every detected person name boxed on its page.</p>
+</header>
+
+<form id="extract-form">
+  <div>
+    <label for="pdf-file">PDF file</label>
+    <input id="pdf-file" name="pdf_file" type="file" accept="application/pdf,.pdf" required>
+  </div>
+  <div>
+    <label for="names">Names to match <span class="hint">(optional, one per line: first name, then last name)</span></label>
+    <textarea id="names" placeholder="Maria Gonzalez&#10;Robert Chen"></textarea>
+  </div>
+  <div>
+    <button id="submit" type="submit">Extract</button>
+  </div>
+</form>
+
+<div id="status" role="status" aria-live="polite"></div>
+
+<main>
+  <div id="pages" aria-label="Document pages"></div>
+  <aside>
+    <section>
+      <h2>Extracted names</h2>
+      <table>
+        <thead><tr><th>Page</th><th>Name</th><th class="number">x</th><th class="number">y</th><th class="number">w</th><th class="number">h</th></tr></thead>
+        <tbody id="names-table"><tr><td colspan="6" class="empty">No document yet.</td></tr></tbody>
+      </table>
+    </section>
+    <section>
+      <h2>Fuzzy matches</h2>
+      <table>
+        <thead><tr><th>Extracted</th><th>Requested</th><th class="number">Score</th></tr></thead>
+        <tbody id="matches-table"><tr><td colspan="3" class="empty">No document yet.</td></tr></tbody>
+      </table>
+    </section>
+  </aside>
+</main>
+
+<script type="module">
+import * as pdfjsLib from "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.min.mjs";
+
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+  "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.worker.min.mjs";
+
+const form = document.getElementById("extract-form");
+const fileInput = document.getElementById("pdf-file");
+const namesInput = document.getElementById("names");
+const submitButton = document.getElementById("submit");
+const statusLine = document.getElementById("status");
+const pagesContainer = document.getElementById("pages");
+const namesTable = document.getElementById("names-table");
+const matchesTable = document.getElementById("matches-table");
+
+function showStatus(message, isError = false) {
+  statusLine.textContent = message;
+  statusLine.classList.toggle("error", isError);
+}
+
+// "Maria Gonzalez" -> {first_name: "Maria", last_name: "Gonzalez"}. Everything
+// after the first word is the last name ("Fatima Al Rashidi").
+function parseNameLines(text) {
+  const pairs = [];
+  const skipped = [];
+  for (const line of text.split("\n")) {
+    const words = line.trim().split(/\s+/).filter(Boolean);
+    if (words.length === 0) continue;
+    if (words.length === 1) { skipped.push(line.trim()); continue; }
+    pairs.push({ first_name: words[0], last_name: words.slice(1).join(" ") });
+  }
+  return { pairs, skipped };
+}
+
+async function callExtract(file, namePairs) {
+  const body = new FormData();
+  body.append("pdf_file", file);
+  body.append("names", JSON.stringify(namePairs));
+  const response = await fetch("/api/extract", { method: "POST", body });
+  const requestId = response.headers.get("X-Request-ID");
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const detail = typeof payload.detail === "string" ? payload.detail : JSON.stringify(payload.detail);
+    throw new Error(`HTTP ${response.status}: ${detail} (request id ${requestId})`);
+  }
+  return payload;
+}
+
+// Render every page and return, per page, the element that holds its boxes
+// and the scale used (CSS pixels per PDF point).
+async function renderPages(pdfBytes) {
+  pagesContainer.replaceChildren();
+  const pdf = await pdfjsLib.getDocument({ data: pdfBytes }).promise;
+  const rendered = [];
+  const availableWidth = pagesContainer.clientWidth;
+  const pixelRatio = window.devicePixelRatio || 1;
+
+  for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+    const page = await pdf.getPage(pageNumber);
+    const scale = availableWidth / page.getViewport({ scale: 1 }).width;
+    const viewport = page.getViewport({ scale });
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "page";
+    wrapper.style.width = `${viewport.width}px`;
+    wrapper.style.height = `${viewport.height}px`;
+
+    const label = document.createElement("div");
+    label.className = "page-label";
+    label.textContent = `Page ${pageNumber - 1}`;  // The API counts pages from 0.
+
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.floor(viewport.width * pixelRatio);
+    canvas.height = Math.floor(viewport.height * pixelRatio);
+    canvas.style.height = `${viewport.height}px`;
+
+    wrapper.append(label, canvas);
+    pagesContainer.append(wrapper);
+
+    await page.render({
+      canvas,
+      canvasContext: canvas.getContext("2d"),
+      viewport,
+      transform: pixelRatio === 1 ? null : [pixelRatio, 0, 0, pixelRatio, 0, 0],
+    }).promise;
+
+    rendered.push({ wrapper, scale });
+  }
+  return rendered;
+}
+
+function selectEntry(index) {
+  document.querySelectorAll(".selected").forEach((element) => element.classList.remove("selected"));
+  document.querySelectorAll(`[data-entry="${index}"]`).forEach((element) => element.classList.add("selected"));
+}
+
+function drawBoxes(renderedPages, extractedNames) {
+  extractedNames.forEach((entry, index) => {
+    const box = entry.bounding_box;
+    const page = renderedPages[box.page_number];
+    if (!page) return;
+
+    const element = document.createElement("div");
+    element.className = "box";
+    element.dataset.entry = String(index);
+    element.title = entry.name;
+    element.style.left = `${box.x * page.scale}px`;
+    element.style.top = `${box.y * page.scale}px`;
+    element.style.width = `${box.width * page.scale}px`;
+    element.style.height = `${box.height * page.scale}px`;
+    element.addEventListener("click", () => selectEntry(index));
+    page.wrapper.append(element);
+  });
+}
+
+function cell(text, className) {
+  const td = document.createElement("td");
+  td.textContent = text;  // textContent, never innerHTML: names come from the document.
+  if (className) td.className = className;
+  return td;
+}
+
+function emptyRow(columns, message) {
+  const row = document.createElement("tr");
+  const td = cell(message, "empty");
+  td.colSpan = columns;
+  row.append(td);
+  return row;
+}
+
+function fillNamesTable(extractedNames) {
+  namesTable.replaceChildren();
+  if (extractedNames.length === 0) {
+    namesTable.append(emptyRow(6, "No person names found."));
+    return;
+  }
+  extractedNames.forEach((entry, index) => {
+    const box = entry.bounding_box;
+    const row = document.createElement("tr");
+    row.dataset.entry = String(index);
+    row.append(
+      cell(String(box.page_number)),
+      cell(entry.name),
+      cell(box.x.toFixed(1), "number"),
+      cell(box.y.toFixed(1), "number"),
+      cell(box.width.toFixed(1), "number"),
+      cell(box.height.toFixed(1), "number"),
+    );
+    row.addEventListener("click", () => {
+      selectEntry(index);
+      document.querySelector(`.box[data-entry="${index}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+    namesTable.append(row);
+  });
+}
+
+function fillMatchesTable(fuzzyMatches, namesWereRequested) {
+  matchesTable.replaceChildren();
+  if (fuzzyMatches.length === 0) {
+    matchesTable.append(emptyRow(3, namesWereRequested ? "No requested name matched." : "No names requested."));
+    return;
+  }
+  for (const match of fuzzyMatches) {
+    const row = document.createElement("tr");
+    row.append(cell(match.extracted_name), cell(match.matched_name), cell(match.score.toFixed(3), "number"));
+    matchesTable.append(row);
+  }
+}
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const file = fileInput.files[0];
+  if (!file) return;
+
+  const { pairs, skipped } = parseNameLines(namesInput.value);
+  submitButton.disabled = true;
+  showStatus("Running OCR and name extraction…");
+
+  try {
+    const pdfBytes = new Uint8Array(await file.arrayBuffer());
+    const result = await callExtract(file, pairs);
+    // pdf.js takes ownership of the bytes it is given, so pass it a copy.
+    const renderedPages = await renderPages(pdfBytes.slice());
+    drawBoxes(renderedPages, result.extracted_names);
+    fillNamesTable(result.extracted_names);
+    fillMatchesTable(result.fuzzy_matches, pairs.length > 0);
+
+    let message = `${result.extracted_names.length} name boxes on ${renderedPages.length} page(s); ` +
+      `${result.fuzzy_matches.length} fuzzy match(es).`;
+    if (skipped.length > 0) message += ` Skipped (need first and last name): ${skipped.join(", ")}.`;
+    showStatus(message);
+  } catch (error) {
+    showStatus(error.message, true);
+  } finally {
+    submitButton.disabled = false;
+  }
+});
+</script>
+</body>
+</html>

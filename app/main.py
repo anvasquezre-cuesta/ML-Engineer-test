@@ -18,6 +18,7 @@ from app.api.extract import router as extract_router
 from app.api.health import router as health_router
 from app.api.rag import router as rag_router
 from app.api.request_size_limit import RequestSizeLimitMiddleware
+from app.api.viewer import router as viewer_router
 from app.config import Settings
 from app.container import Container, build_container
 from app.logging_config import configure_logging, request_context_middleware
@@ -76,6 +77,7 @@ def create_app(
     register_exception_handlers(app)
 
     app.include_router(health_router, tags=["health"])
+    app.include_router(viewer_router)
     app.include_router(extract_router, prefix="/api", tags=["extraction"])
     app.include_router(rag_router, prefix="/api", tags=["rag"])
     return app
