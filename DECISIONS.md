@@ -415,8 +415,18 @@ LLM-based NER are discussed in `DESIGN.md` rather than run.
   - Boxes are drawn as `x × scale`, `y × scale` (CSS pixels per point): the
     API's top-left origin is pdf.js's viewport convention, so no flip.
   - Names from documents are inserted with `textContent`, never as HTML.
-- **Docker:** `Dockerfile` and `docker-compose.yml` bring up the service with
-  `GET /health` passing.
+- **Docker:** `docker compose up` brings up the service, Ollama and a one-off
+  container that downloads the model; the vector store and the model live in
+  volumes, so they survive restarts. All four endpoints were checked against
+  the containers.
+  - The compose default LLM is `qwen2.5:3b`, not the `7b` used locally: the
+    service needs about 4 GB (the spaCy transformer model is most of it) and
+    `7b` about 5 GB more, over Docker Desktop's default 8 GB; `3b` needs about
+    2.5 GB. *Checked:* it answers the sample questions correctly, including
+    the not-in-the-documents case. `OLLAMA_MODEL=qwen2.5:7b` selects the
+    larger model where memory allows.
+  - Inside Docker on macOS the model runs on CPU (no Apple GPU), so local
+    development keeps using Ollama on the host.
 - **Evaluation:** §12.
 
 ## Use of AI tools

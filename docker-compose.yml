@@ -1,0 +1,56 @@
+# `docker compose up` brings up the service, a local LLM (Ollama) and the
+# model it serves. Everything runs on CPU; nothing is sent outside.
+#
+# The default LLM is qwen2.5:3b: the service needs about 4 GB of memory (the
+# spaCy transformer model is most of it) and the 3B model about 2.5 GB, which
+# fits Docker Desktop's default 8 GB. With more memory, choose a larger model:
+#   OLLAMA_MODEL=qwen2.5:7b docker compose up
+# Any DOCINT_* setting can be added to a .env file next to this one.
+
+services:
+  api:
+    build: .
+    image: document-intelligence-service:local
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DOCINT_LLM_PROVIDER: openai_compatible
+      DOCINT_LLM_BASE_URL: http://ollama:11434/v1
+      DOCINT_LLM_MODEL: ${OLLAMA_MODEL:-qwen2.5:3b}
+    volumes:
+      # Ingested documents survive restarts.
+      - vector-store:/app/data
+    depends_on:
+      # Only /api/ask needs the LLM; the service starts without waiting for
+      # the model download, and answers 503 to questions until it is ready.
+      ollama:
+        condition: service_started
+
+  ollama:
+    image: ollama/ollama:0.40.19
+    volumes:
+      - ollama-models:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  # Runs once: downloads the model into the shared volume, then exits.
+  # Later starts find it there and finish immediately.
+  ollama-model:
+    image: ollama/ollama:0.40.19
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["ollama", "pull", "${OLLAMA_MODEL:-qwen2.5:3b}"]
+    depends_on:
+      ollama:
+        condition: service_healthy
+    restart: "no"
+
+volumes:
+  vector-store:
+  ollama-models:
