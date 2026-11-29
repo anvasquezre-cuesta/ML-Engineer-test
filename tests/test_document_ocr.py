@@ -1,36 +1,14 @@
 """Tests for ``DocumentOcrService`` with a fake OCR engine."""
 
 import pytest
-from PIL import Image
 
 from app.domain.errors import DocumentTooLargeError, OcrFailedError
-from app.domain.models import Box, LineId, OcrWord
+from app.domain.models import Box
 from app.services.document_ocr import DocumentOcrService
+from tests.fakes import FakeOcrEngine
 from tests.pdf_builders import make_blank_pdf, make_pdf
 
 RENDER_DPI = 200
-
-
-class FakeOcrEngine:
-    """Returns one word covering a fixed pixel box and records every call."""
-
-    def __init__(self, failing_call_index: int | None = None) -> None:
-        self.image_sizes_seen: list[tuple[int, int]] = []
-        self._failing_call_index = failing_call_index
-
-    def read_words(self, image: Image.Image) -> list[OcrWord]:
-        call_index = len(self.image_sizes_seen)
-        self.image_sizes_seen.append(image.size)
-        if call_index == self._failing_call_index:
-            raise OcrFailedError("simulated failure")
-        return [
-            OcrWord(
-                text=f"word-{call_index}",
-                confidence=90.0,
-                box_px=Box(x=200, y=1000, width=500, height=50),
-                line_id=LineId(block=1, paragraph=1, line=1),
-            )
-        ]
 
 
 def make_service(

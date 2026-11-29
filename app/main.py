@@ -8,7 +8,7 @@ startup.
 """
 
 import logging
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -18,7 +18,7 @@ from app.api.extract import router as extract_router
 from app.api.health import router as health_router
 from app.api.rag import router as rag_router
 from app.config import Settings
-from app.container import build_container
+from app.container import Container, build_container
 from app.logging_config import configure_logging, request_context_middleware
 
 logger = logging.getLogger(__name__)
@@ -26,13 +26,19 @@ logger = logging.getLogger(__name__)
 SERVICE_TITLE = "Document Intelligence Service"
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None,
+    container_builder: Callable[[Settings], Container] = build_container,
+) -> FastAPI:
     """Build and configure the FastAPI application.
 
     Args:
         settings: configuration to use. When omitted, it is read from the
             ``DOCINT_*`` environment variables (and ``.env``). Tests pass their
             own settings.
+        container_builder: builds the shared objects at startup. Production
+            uses the real one; fast tests pass a builder with fake adapters so
+            they do not load the OCR engine or the NER model.
 
     Returns:
         The configured application. The container is built when the
@@ -48,7 +54,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         """Build shared objects once at startup; runs before the first request."""
-        app.state.container = build_container(app_settings)
+        app.state.container = container_builder(app_settings)
         logger.info("service started")
         yield
         logger.info("service stopped")

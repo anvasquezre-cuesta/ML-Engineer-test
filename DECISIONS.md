@@ -26,6 +26,10 @@ turns them into a reproducible benchmark that runs the service's own code.
   through `Depends`. Heavy models load once per process, not per request, and
   tests replace dependencies with `app.dependency_overrides` instead of
   patching globals.
+- **The container builder is a parameter of `create_app`.** Production uses
+  the real one; fast tests pass a builder with fake adapters, so they never
+  load the OCR engine or the ~3 GB NER model. The real models are exercised
+  by the end-to-end tests (§11), locally and in CI.
 - **Internal types are separate from the API contract.** Plain dataclasses in
   `app/domain/models.py` (OCR words, page text, boxes, chunks); the fixed
   schemas in `app/models/schemas.py` are only used at the HTTP boundary.
@@ -40,7 +44,7 @@ turns them into a reproducible benchmark that runs the service's own code.
   | Skeleton file | Replaced by |
   |---|---|
   | `services/ocr_service.py` | `adapters/tesseract_ocr.py`, `services/pdf_pages.py`, `services/coordinates.py`, `services/document_ocr.py` |
-  | `services/ner_service.py` | `adapters/spacy_ner.py` |
+  | `services/ner_service.py` | `adapters/spacy_ner.py`, `services/name_extraction.py` |
   | `services/bbox_service.py` | `services/page_text.py`, `services/name_locator.py` |
   | `services/fuzzy_service.py` | `services/name_matching.py` |
   | `services/embedding_service.py` | `adapters/st_embedder.py` |
@@ -152,9 +156,15 @@ This is the core of the service: a name without a location is not auditable.
   of the page. With spans, every occurrence brings its own words.
 - **One box per line.** A name that wraps onto the next line yields one
   `ExtractedName` per line segment, with the same `name`. A single enclosing
-  box would cover unrelated text.
-- **Titles are not part of the name or the box.** `Dr.`, `Prof.` and similar
-  are outside the NER span; any that slip in are stripped.
+  box would cover unrelated text. This departs from the skeleton's hint of
+  "one enclosing box per occurrence" only for wrapped names, where the two
+  hints conflict (one enclosing box would merge unrelated words); every other
+  occurrence gets exactly one box. No sample PDF contains a wrapped name.
+- **Titles and possessives are not part of the name.** `Dr.`, `Prof.` and
+  similar are usually outside the NER span; any that slip in are stripped,
+  and so are their boxes. `trf` includes a possessive in the span
+  (`Elizabeth Park's`); the name drops it, while the box keeps the whole OCR
+  word, as with glued punctuation.
 - **Punctuation glued to a word stays inside the box** (`Thompson,`). Trimming
   it needs character-level boxes; the extra width is 2–3 points. Accepted.
 
@@ -301,7 +311,11 @@ This is the core of the service: a name without a location is not auditable.
 | API | `TestClient` with overridden dependencies | non-PDF → 400; empty → 400; oversized → 413; bad `names` → 422; store or LLM down → 503 |
 | End to end | Real Tesseract, spaCy and Chroma (temporary directory); fake LLM | the sample PDFs return the expected names on the right pages and inside the page bounds; two ingests both retrievable |
 
-Slow end-to-end tests are marked so the fast suite runs in seconds.
+Slow end-to-end tests are marked `e2e` so the fast suite runs in under a
+second. CI runs both: the fast job first, then a job with the real models.
+The end-to-end tests check the 55 hand-labelled occurrences
+(`tests/sample_name_labels.py`) and names wrapped across lines on generated
+scanned pages.
 
 ## 12. Evaluation (`eval/`)
 

@@ -10,9 +10,11 @@ them through FastAPI dependencies, and tests can replace them with
 
 from dataclasses import dataclass
 
+from app.adapters.spacy_ner import SpacyPersonRecognizer
 from app.adapters.tesseract_ocr import TesseractOcrEngine
 from app.config import Settings
 from app.services.document_ocr import DocumentOcrService
+from app.services.name_extraction import PersonNameExtractor
 
 
 @dataclass(frozen=True)
@@ -22,10 +24,12 @@ class Container:
     Attributes:
         settings: the validated service configuration.
         document_ocr: turns PDF bytes into OCR pages with boxes in points.
+        name_extractor: finds person names, with boxes, on OCR pages.
     """
 
     settings: Settings
     document_ocr: DocumentOcrService
+    name_extractor: PersonNameExtractor
 
 
 def build_container(settings: Settings) -> Container:
@@ -39,7 +43,9 @@ def build_container(settings: Settings) -> Container:
 
     Raises:
         pytesseract.TesseractNotFoundError: if Tesseract is not installed.
-        ValueError: if the configured OCR language is not installed.
+        ValueError: if the configured OCR language is not installed, or
+            the spaCy model has no entity recogniser.
+        OSError: if the configured spaCy model is not installed.
     """
     ocr_engine = TesseractOcrEngine(
         language=settings.ocr_language,
@@ -54,4 +60,12 @@ def build_container(settings: Settings) -> Container:
         max_pages=settings.max_pages_per_document,
         max_pixels_per_page=settings.max_pixels_per_page,
     )
-    return Container(settings=settings, document_ocr=document_ocr)
+    name_extractor = PersonNameExtractor(
+        recognizer=SpacyPersonRecognizer(model_name=settings.ner_model),
+        min_name_words=settings.ner_min_name_words,
+    )
+    return Container(
+        settings=settings,
+        document_ocr=document_ocr,
+        name_extractor=name_extractor,
+    )

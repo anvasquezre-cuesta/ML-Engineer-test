@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 
 from app.config import Settings
 from app.main import create_app
+from tests.fakes import build_fake_container
 
 
 @pytest.fixture
@@ -18,8 +19,11 @@ def settings() -> Settings:
 
 @pytest.fixture
 def app(settings: Settings) -> FastAPI:
-    """A fresh application built from the test settings."""
-    return create_app(settings)
+    """A fresh application built from the test settings, with fake adapters.
+
+    The real OCR engine and NER model are only used by tests marked ``e2e``.
+    """
+    return create_app(settings, container_builder=build_fake_container)
 
 
 @pytest.fixture

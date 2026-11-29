@@ -137,3 +137,24 @@ class PageText:
 
     text: str
     word_spans: tuple[CharSpan, ...]
+
+
+@dataclass(frozen=True)
+class LocatedName:
+    """One line segment of a person name found on a page.
+
+    A name that wraps onto the next line produces one ``LocatedName`` per line,
+    all with the same ``name`` and ``span``.
+
+    Attributes:
+        name: the cleaned name (no title, no possessive, single spaces).
+        page_number: 0-based index of the page.
+        box_pt: the box around this line segment, in PDF points.
+        span: where the cleaned name sits in the page text; identifies the
+            occurrence, so segments of one wrapped name can be grouped.
+    """
+
+    name: str
+    page_number: int
+    box_pt: Box
+    span: CharSpan
