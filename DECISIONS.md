@@ -279,12 +279,20 @@ This is the core of the service: a name without a location is not auditable.
   an answerable question scored 0.45 and an unanswerable one 0.46; with
   `bge-small` they were 0.02 apart. Only a low floor removes clear junk; the
   prompt makes the model say when the context does not contain the answer.
-- **Prompt:** answer only from the numbered context, say so when the answer
-  is not there, keep it short. Document text is marked as data, not
-  instructions, because a PDF could contain text that tries to override them.
+- **Prompt:** answer only from the numbered context, keep it short, and when
+  the answer is not there reply with one exact sentence ("The documents do not
+  contain this information."). Excerpts are wrapped in tags and declared to
+  be data, not instructions, and angle brackets inside them are escaped, so a
+  PDF cannot close the tag and pass its text off as instructions.
+  *Checked with `qwen2.5:7b`:* four answerable questions answered correctly,
+  an unanswerable one and an injection attempt ("ignore your instructions…")
+  both get the exact sentence.
 - **`sources` are built from the retrieved chunks' metadata**
-  (`file (page N)`, deduplicated), never parsed from the model's output, so
-  they cannot be invented.
+  (`file (page N)`, deduplicated, in retrieval order), never parsed from the
+  model's output, so they cannot be invented. Pages are numbered from 0, like
+  `page_number` in `/api/extract`. When the model replies with the
+  not-in-the-documents sentence, `sources` is empty: excerpts that did not
+  answer the question are not cited.
 - **Two LLM adapters behind `LlmClient`:** Anthropic (official SDK) and any
   OpenAI-compatible endpoint (official `openai` SDK, configurable base URL and
   key: OpenAI, Ollama, vLLM…). Using each provider's SDK keeps the two
