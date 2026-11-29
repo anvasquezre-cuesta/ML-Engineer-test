@@ -27,6 +27,7 @@ dependencies = [
     # LLM / HTTP
     "httpx>=0.29.0",
     "anthropic>=2.14.0",
+    "openai>=3.60.0",
 ]
 
 [project.optional-dependencies]

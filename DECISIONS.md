@@ -297,8 +297,18 @@ This is the core of the service: a name without a location is not auditable.
   OpenAI-compatible endpoint (official `openai` SDK, configurable base URL and
   key: OpenAI, Ollama, vLLM…). Using each provider's SDK keeps the two
   adapters symmetric and reuses their tested timeout and retry handling,
-  configured from `Settings`. Only transient failures (timeouts, 429, 5xx) are
-  retried.
+  configured from `Settings`. Only transient failures (connection errors,
+  timeouts, 408, 409, 429, 5xx) are retried; anything still failing, and an
+  empty reply, is `LlmUnavailableError` (503).
+  - A provider that needs a key and has none gets a stand-in client: the
+    service starts, extraction and ingestion work, and only `/api/ask`
+    answers 503 naming the missing setting.
+  - OpenAI-compatible: local servers need no key, but the SDK requires one,
+    so a placeholder is sent (a real OpenAI endpoint would reject it: 503).
+  - Anthropic: the current Messages API no longer accepts sampling
+    parameters, so no `temperature` is sent; current models think before
+    answering and those tokens count towards `max_tokens`, so the limit must
+    be raised for that provider, and a reply cut off before any text is 503.
 - **Local development uses Ollama** through the OpenAI-compatible adapter: no
   cost, and document text never leaves the machine.
 

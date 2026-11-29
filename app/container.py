@@ -10,12 +10,15 @@ them through FastAPI dependencies, and tests can replace them with
 
 from dataclasses import dataclass
 
+from app.adapters.anthropic_llm import AnthropicLlmClient
 from app.adapters.chroma_store import ChromaVectorStore
+from app.adapters.openai_compatible_llm import OpenAiCompatibleLlmClient
 from app.adapters.spacy_ner import SpacyPersonRecognizer
 from app.adapters.st_embedder import SentenceTransformerEmbedder
 from app.adapters.tesseract_ocr import TesseractOcrEngine
+from app.adapters.unconfigured_llm import UnconfiguredLlmClient
 from app.config import Settings
-from app.domain.ports import Embedder, VectorStore
+from app.domain.ports import Embedder, LlmClient, VectorStore
 from app.services.document_ocr import DocumentOcrService
 from app.services.extraction import ExtractionService
 from app.services.ingestion import IngestionService
@@ -105,4 +108,41 @@ def build_container(settings: Settings) -> Container:
         embedder=embedder,
         vector_store=vector_store,
         ingestion=ingestion,
+    )
+
+
+def build_llm_client(settings: Settings) -> LlmClient:
+    """Build the LLM client chosen by ``DOCINT_LLM_PROVIDER``.
+
+    A provider that cannot work without a key gets a stand-in client when
+    the key is missing: the service still starts, and only questions fail,
+    with a 503 that names the missing setting.
+    """
+    api_key = settings.llm_api_key.get_secret_value() if settings.llm_api_key else None
+
+    if settings.llm_provider == "anthropic":
+        if api_key is None:
+            return UnconfiguredLlmClient("DOCINT_LLM_API_KEY is not set for the anthropic provider")
+        return AnthropicLlmClient(
+            api_key=api_key,
+            model=settings.llm_model,
+            timeout_seconds=settings.llm_timeout_seconds,
+            max_retries=settings.llm_max_retries,
+            max_output_tokens=settings.llm_max_output_tokens,
+        )
+
+    # openai_compatible. Without a base URL the SDK calls OpenAI's own API,
+    # which needs a key; a local server (the default) does not.
+    if settings.llm_base_url is None and api_key is None:
+        return UnconfiguredLlmClient(
+            "DOCINT_LLM_BASE_URL or DOCINT_LLM_API_KEY must be set for openai_compatible"
+        )
+    return OpenAiCompatibleLlmClient(
+        base_url=settings.llm_base_url,
+        api_key=api_key,
+        model=settings.llm_model,
+        timeout_seconds=settings.llm_timeout_seconds,
+        max_retries=settings.llm_max_retries,
+        max_output_tokens=settings.llm_max_output_tokens,
+        temperature=settings.llm_temperature,
     )

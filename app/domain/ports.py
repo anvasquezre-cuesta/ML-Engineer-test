@@ -85,3 +85,20 @@ class VectorStore(Protocol):
             VectorStoreError: if the store cannot be read.
         """
         ...
+
+
+class LlmClient(Protocol):
+    """Generates text with a large language model."""
+
+    def complete(self, system_prompt: str, user_prompt: str) -> str:
+        """Return the model's reply.
+
+        Args:
+            system_prompt: fixed rules for the model.
+            user_prompt: the request (here: excerpts and question).
+
+        Raises:
+            LlmUnavailableError: if the model is not configured, or does not
+                answer after the retries.
+        """
+        ...
