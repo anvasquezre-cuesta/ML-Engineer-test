@@ -11,8 +11,24 @@ from tests.pdf_builders import make_blank_pdf, make_pdf, make_rotated_pdf
 RENDER_DPI = 200
 
 
+class SteppingClock:
+    """A fake clock that moves forward a fixed step every time it is read."""
+
+    def __init__(self, step_seconds: float) -> None:
+        self._now_seconds = 0.0
+        self._step_seconds = step_seconds
+
+    def __call__(self) -> float:
+        current_seconds = self._now_seconds
+        self._now_seconds += self._step_seconds
+        return current_seconds
+
+
 def make_service(
-    ocr_engine: FakeOcrEngine, max_pixels_per_page: int = 25_000_000
+    ocr_engine: FakeOcrEngine,
+    max_pixels_per_page: int = 25_000_000,
+    time_budget_seconds: float = 60.0,
+    clock: SteppingClock | None = None,
 ) -> DocumentOcrService:
     return DocumentOcrService(
         ocr_engine=ocr_engine,
@@ -20,6 +36,8 @@ def make_service(
         max_upload_size_bytes=10_000_000,
         max_pages=10,
         max_pixels_per_page=max_pixels_per_page,
+        time_budget_seconds=time_budget_seconds,
+        clock=clock or SteppingClock(step_seconds=0.0),
     )
 
 
@@ -52,6 +70,28 @@ def test_ocr_failure_names_the_page() -> None:
 
     with pytest.raises(OcrFailedError, match="OCR failed on page 1"):
         make_service(engine).read(make_pdf(["first", "second"]))
+
+
+def test_reading_stops_when_the_time_budget_is_spent() -> None:
+    engine = FakeOcrEngine()
+    # Read at the start (0 s), then before each page: 4 s, 8 s, 12 s.
+    clock = SteppingClock(step_seconds=4.0)
+    service = make_service(engine, time_budget_seconds=10.0, clock=clock)
+
+    with pytest.raises(DocumentTooLargeError, match="within 10 s.*before page 2"):
+        service.read(make_pdf(["first", "second", "third"]))
+
+    assert len(engine.image_sizes_seen) == 2  # No OCR work after the budget.
+
+
+def test_document_within_the_time_budget_is_read_completely() -> None:
+    engine = FakeOcrEngine()
+    clock = SteppingClock(step_seconds=4.0)
+    service = make_service(engine, time_budget_seconds=12.0, clock=clock)
+
+    pages = service.read(make_pdf(["first", "second", "third"]))
+
+    assert len(pages) == 3
 
 
 def test_oversized_page_is_rejected_before_any_ocr_work() -> None:

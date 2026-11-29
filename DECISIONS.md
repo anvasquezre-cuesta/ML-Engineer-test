@@ -93,6 +93,7 @@ enough to compare options, not to promise accuracy on real-world documents.
 | Not a PDF | Content must start with `%PDF-`; extension and content type are ignored because the client controls them | 400 |
 | Corrupt or password-protected PDF, or no pages | Opened with PyMuPDF from memory, forcing `filetype="pdf"` (otherwise PyMuPDF also opens images); a page that fails to render is also rejected. A truncated file is often repaired by PyMuPDF and processed | 400 |
 | Too many pages / page too large to render | Page count limit; pixel budget per page (size × DPI), checked for every page before any is rendered, so a crafted PDF cannot exhaust memory and no OCR work is wasted. At startup, settings are rejected if a US Legal page at the configured DPI would not fit the budget (600 DPI with the default budget), so ordinary pages are never refused | 413 |
+| Document takes too long to read | Total budget per document (120 s, configurable), checked before each page, so it is exceeded by at most one page, which has its own OCR timeout. A document at the page limit needs ~50 s. A retry would take as long, so this is "too large", not 503 | 413 |
 | `names` malformed | Parsed as JSON and validated as `list[NamePair]`; names are stripped, so blank names are rejected; at most 1,000 pairs and 100 characters per name (configurable), since every requested name is compared with every extracted one. Checked before the PDF is read | 422 |
 | `names` missing | Optional; omitted, blank or `[]` means `fuzzy_matches: []` | — |
 | Question length | Contract enforces 1–2000 characters; blank questions rejected | 422 |
@@ -439,7 +440,7 @@ This is the core of the service: a name without a location is not auditable.
 | Situation | Domain exception | HTTP |
 |---|---|---|
 | Empty, non-PDF, corrupt or encrypted upload | `InvalidDocumentError` | 400 |
-| File, page count or page size over the limit | `DocumentTooLargeError` | 413 |
+| File, page count, page size or reading time over the limit | `DocumentTooLargeError` | 413 |
 | Request body declared over the limit / without `Content-Length` / malformed length | — (size-limit middleware) | 413 / 411 / 400 |
 | Tesseract fails or times out on a page | `OcrFailedError` | 500, naming the page |
 | Malformed `names` or question | pydantic validation | 422 |
@@ -584,6 +585,7 @@ reproduced first, then fixed with a test.
 | `sources` listed every retrieved excerpt, not the ones the answer came from: ~3.5 sources from 2–3 files per answer, never one | Design and evaluator reviews; measured from the benchmark's own answers | The model returns the excerpt numbers it used; sources are built only from those that exist; fallback to all if none (§9). Source precision added to the benchmark. Precise sources also exposed an end-to-end test that expected the wrong page (the budget is on page 1); it had passed only because every page was cited | `test_sources_are_only_the_excerpts_the_model_cites`, `test_only_excerpts_that_were_given_can_be_cited`, *eval* §12 |
 | The OpenAI-compatible adapter always sent `max_tokens`, which OpenAI's recent models reject (400, so every question was a 503 with OpenAI) | Running the benchmark against OpenAI | The field name is a setting, `max_tokens` by default (Ollama ignores the newer name) (§9) | `test_openai_compatible_can_name_the_limit_max_completion_tokens`, *eval* §12 |
 | Nothing capped concurrent document work: each request in the 40-thread pool could start its own OCR, so a burst slowed every request until all timed out, and `/health` shared the same pool | Design review | At most two documents at once, the rest 503 with `Retry-After`; `/health` moved to the event loop (§1) | `test_request_over_the_cap_is_refused_with_the_retry_delay`, `test_busy_service_refuses_with_503_and_retry_after`, `test_health_does_not_use_the_thread_pool` |
+| A document had no total time limit: only each page had an OCR timeout, so 100 slow pages could hold a processing slot for 50 minutes | Design review | Total reading budget per document, checked before each page; 413 when spent (§3) | `test_reading_stops_when_the_time_budget_is_spent` |
 | Changing `DOCINT_EMBEDDING_MODEL` with documents already stored broke `/ask` (503 on every question when the vector size differs, wrong results when it does not) | Code review, reproduced | The collection records its embedding model; a different one stops the service at startup with a message naming both (§9) | `test_a_collection_refuses_a_different_embedding_model` |
 
 ## Use of AI tools

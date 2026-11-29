@@ -65,6 +65,7 @@ def test_upload_limit_is_converted_to_bytes() -> None:
         ("log_level", "VERBOSE"),
         ("max_concurrent_documents", 0),
         ("busy_retry_after_seconds", 0),
+        ("ocr_document_time_budget_seconds", 0),
     ],
 )
 def test_out_of_range_value_is_rejected(field_name: str, invalid_value: object) -> None:

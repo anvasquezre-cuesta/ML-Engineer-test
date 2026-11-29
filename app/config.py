@@ -89,6 +89,9 @@ class Settings(BaseSettings):
     # default keeps every word.
     ocr_min_word_confidence: float = Field(default=0.0, ge=0.0, le=100.0)
     ocr_timeout_seconds: float = Field(default=30.0, gt=0.0)
+    # Total time to read one document, checked before each page. At about
+    # 0.5 s per page, a document at the page limit (100) needs about 50 s.
+    ocr_document_time_budget_seconds: float = Field(default=120.0, gt=0.0)
 
     # --- Named-entity recognition ---
     ner_model: str = Field(default="en_core_web_trf", min_length=1)

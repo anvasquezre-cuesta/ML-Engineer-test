@@ -144,6 +144,7 @@ def build_document_ocr(settings: Settings) -> DocumentOcrService:
         max_upload_size_bytes=settings.max_upload_size_bytes,
         max_pages=settings.max_pages_per_document,
         max_pixels_per_page=settings.max_pixels_per_page,
+        time_budget_seconds=settings.ocr_document_time_budget_seconds,
     )
 
 

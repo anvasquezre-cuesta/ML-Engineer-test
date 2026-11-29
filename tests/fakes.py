@@ -158,6 +158,7 @@ def build_fake_container(settings: Settings) -> Container:
         max_upload_size_bytes=settings.max_upload_size_bytes,
         max_pages=settings.max_pages_per_document,
         max_pixels_per_page=settings.max_pixels_per_page,
+        time_budget_seconds=settings.ocr_document_time_budget_seconds,
     )
     name_extractor = PersonNameExtractor(
         recognizer=FakePersonRecognizer(names=[]),

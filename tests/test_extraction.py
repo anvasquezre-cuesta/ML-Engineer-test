@@ -15,6 +15,7 @@ def make_service(recognized_names: list[str]) -> ExtractionService:
         max_upload_size_bytes=10_000_000,
         max_pages=10,
         max_pixels_per_page=25_000_000,
+        time_budget_seconds=60.0,
     )
     name_extractor = PersonNameExtractor(
         FakePersonRecognizer(names=recognized_names), min_name_words=1
