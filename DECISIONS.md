@@ -67,7 +67,8 @@ together.
   [§12](docs/decisions-detail.md#12-evaluation-eval)
 - **Packaging and extras.** Locked dependencies, CPU-only PyTorch on Linux,
   an offline Docker image and a compose file with Ollama; an audit viewer
-  that draws the boxes on the PDF.
+  that draws the boxes on the PDF; a test playground that checks a running
+  service against the validated expectations over HTTP.
   [§13](docs/decisions-detail.md#13-dependencies-and-packaging),
   [§14](docs/decisions-detail.md#14-scope-beyond-the-core)
 - **Reviewed before delivery.** Each finding was reproduced, fixed and

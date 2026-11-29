@@ -579,6 +579,23 @@ into `eval/RESULTS.md`.
   - Inside Docker on macOS the model runs on CPU (no Apple GPU), so local
     development keeps using Ollama on the host.
 - **Evaluation:** §12.
+- **Test playground** (`tools/playground/`, `RUNNING.md`): a page that
+  exercises every endpoint of a running service against validated
+  expectations (labelled names, measured fuzzy cases, benchmark questions,
+  the error and back-pressure contract) and draws the boxes on the pages.
+  - *A separate tool, not a route of the service.* A small standard-library
+    server serves the page and forwards its calls to the service, so the
+    service gains no test route, no CORS setting and no access to the sample
+    files, and the image does not contain it.
+  - *One copy of each expectation:* the server reads the labels from
+    `tests/sample_name_labels.py` and the questions from
+    `eval/data/questions.json`; only the 14 fuzzy cases, measured on the
+    service, live with the tool.
+  - It complements the automated tests: the end-to-end tests check the
+    pipeline in-process; the playground checks a deployed service over HTTP,
+    including what in-process tests cannot see (the size limit before the
+    body is read, back-pressure under a real burst, the health check during
+    it).
 
 ## 15. Hardening after review
 

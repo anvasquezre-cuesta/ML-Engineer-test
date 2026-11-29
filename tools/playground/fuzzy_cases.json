@@ -1,0 +1,16 @@
+[
+ {"file": "company_memo.pdf", "first_name": "Robert", "last_name": "Chen", "expect": "Robert Chen", "score": 1.0, "why": "exact"},
+ {"file": "company_memo.pdf", "first_name": "Chen", "last_name": "Robert", "expect": "Robert Chen", "score": 1.0, "why": "word order (token_sort_ratio)"},
+ {"file": "company_memo.pdf", "first_name": "María", "last_name": "García", "expect": "Maria Garcia", "score": 1.0, "why": "accents removed (NFKD)"},
+ {"file": "company_memo.pdf", "first_name": "PATRICIA", "last_name": "okonkwo", "expect": "Patricia Okonkwo", "score": 1.0, "why": "case (casefold)"},
+ {"file": "company_memo.pdf", "first_name": "Dr. Sarah", "last_name": "Williams", "expect": "Sarah Williams", "score": 1.0, "why": "title removed"},
+ {"file": "company_memo.pdf", "first_name": "Margret", "last_name": "Thompson", "expect": "Margaret Thompson", "score": 0.970, "why": "typo, one letter"},
+ {"file": "company_memo.pdf", "first_name": "David", "last_name": "Nakamure", "expect": "David Nakamura", "score": 0.929, "why": "OCR-like error"},
+ {"file": "company_memo.pdf", "first_name": "Robert James", "last_name": "Chen", "expect": null, "score": 0.786, "why": "known limit: middle name (0.79 < 0.90)"},
+ {"file": "company_memo.pdf", "first_name": "John", "last_name": "Smith", "expect": null, "score": null, "why": "unrelated name"},
+ {"file": "meeting_minutes.pdf", "first_name": "Kevin", "last_name": "OBrien", "expect": "Kevin O'Brien", "score": 1.0, "why": "punctuation removed"},
+ {"file": "meeting_minutes.pdf", "first_name": "Thomas", "last_name": "Müller", "expect": "Thomas Muller", "score": 1.0, "why": "umlaut folded"},
+ {"file": "meeting_minutes.pdf", "first_name": "Elisabeth", "last_name": "Park", "expect": "Elizabeth Park", "score": 0.929, "why": "spelling variant"},
+ {"file": "meeting_minutes.pdf", "first_name": "Jennifer", "last_name": "Li", "expect": "Jennifer Liu", "score": 0.957, "why": "known limit: different person matches (false positive)"},
+ {"file": "meeting_minutes.pdf", "first_name": "Liz", "last_name": "Park", "expect": null, "score": 0.727, "why": "known limit: nickname (0.73)"}
+]

@@ -133,6 +133,30 @@ uv run ruff check . && uv run ruff format --check .
 CI (`.github/workflows/ci.yml`) runs lint, the fast suite, and the end-to-end
 tests that do not need an LLM.
 
+## Test playground
+
+A local page that exercises every endpoint of a running service (local or
+Docker) and checks the answers against validated expectations:
+
+```bash
+uv run python -m tools.playground                                  # service at http://localhost:8000
+uv run python -m tools.playground --target http://localhost:8001   # another one
+# open http://localhost:8765 and press "Run all checks" (~1.5–4 min, mostly the LLM)
+```
+
+| Tab | Checks |
+|---|---|
+| Extract | A sample or any PDF: names with their boxes drawn on the pages; for the samples, every name against the 55 hand-labelled occurrences and every box inside its page |
+| Fuzzy | 14 requested names (accents, order, case, titles, typos) with the match and score measured on the service, including three known limits |
+| Ingest & Ask | Ingestion of the samples (2 / 5 / 5 chunks) and of a blank scan (`no_text`); the 24 benchmark questions, judged by the rules of `eval/run_answers.py` |
+| Robustness | 17 checks of the error contract (400, 404, 413, 422), request ids, blank scans, idempotent re-ingestion, and back-pressure (a burst gets 503 with `Retry-After` while `/health` stays fast) |
+| Log | Every call with its status, time and request id, to find it in the service's logs |
+
+Question answering is reported as WARN, not FAIL, when it is below 100 % but
+at or above the weakest validated model (`qwen2.5:3b`, 22 of 24). The
+playground is a developer tool: the service does not import it and the
+Docker image does not contain it.
+
 ## Evaluation
 
 ```bash

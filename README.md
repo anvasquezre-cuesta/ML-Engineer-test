@@ -4,7 +4,8 @@
 > evaluate the service see [`RUNNING.md`](RUNNING.md) (it replaces "Getting
 > started"; no `spacy download` step is needed). Architecture:
 > [`DESIGN.md`](DESIGN.md). Decisions and measurements:
-> [`DECISIONS.md`](DECISIONS.md). Benchmark: [`eval/`](eval/README.md).
+> [`DECISIONS.md`](DECISIONS.md). Benchmark: [`eval/`](eval/README.md). Test
+> playground for a running service: [`RUNNING.md`](RUNNING.md#test-playground).
 
 Build, from scratch, a small production-quality service that extracts person
 names (with their locations) from scanned PDFs, fuzzy-matches them against a

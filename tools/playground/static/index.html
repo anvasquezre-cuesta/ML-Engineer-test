@@ -1,0 +1,956 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Document Intelligence — Test Playground</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #fff; --ink: #1d2330; --muted: #667085; --line: #e3e6ec;
+    --accent: #2f5bd3; --ok: #1f8a4c; --ok-bg: #e6f4ec; --bad: #c4321c; --bad-bg: #fbe9e6;
+    --warn: #a86200; --warn-bg: #fdf1dc; --box: rgba(47, 91, 211, .22); --box-line: #2f5bd3;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: var(--ink); background: var(--bg); }
+  header { position: sticky; top: 0; z-index: 5; background: var(--panel); border-bottom: 1px solid var(--line); padding: 10px 20px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  header h1 { font-size: 16px; margin: 0 8px 0 0; }
+  .target { display: flex; gap: 6px; align-items: center; color: var(--muted); }
+  input[type=text], textarea, select { font: inherit; border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; background: #fff; color: var(--ink); }
+  textarea { width: 100%; font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+  button { font: inherit; border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 5px 12px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button:disabled { opacity: .5; cursor: default; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; background: #bbb; }
+  .dot.ok { background: var(--ok); } .dot.bad { background: var(--bad); }
+  nav { display: flex; gap: 2px; padding: 0 20px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  nav button { border: none; border-bottom: 2px solid transparent; border-radius: 0; padding: 10px 14px; background: none; color: var(--muted); }
+  nav button.active { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
+  main { padding: 18px 20px 60px; max-width: 1400px; }
+  section.tab { display: none; } section.tab.active { display: block; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
+  .card h2 { font-size: 15px; margin: 0 0 4px; } .card h3 { font-size: 14px; margin: 14px 0 6px; }
+  .hint { color: var(--muted); font-size: 13px; margin: 0 0 10px; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .pass { background: var(--ok-bg); color: var(--ok); } .fail { background: var(--bad-bg); color: var(--bad); }
+  .warn { background: var(--warn-bg); color: var(--warn); } .idle { background: #eef0f4; color: var(--muted); }
+  .mono { font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+  .stats { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
+  .stat { border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; min-width: 110px; }
+  .stat b { display: block; font-size: 18px; } .stat span { color: var(--muted); font-size: 12px; }
+  .grid2 { display: grid; grid-template-columns: minmax(380px, 1fr) minmax(380px, 1.2fr); gap: 14px; align-items: start; }
+  .pages { display: flex; flex-direction: column; gap: 12px; }
+  .page { position: relative; border: 1px solid var(--line); background: #fff; align-self: flex-start; }
+  .page canvas { display: block; }
+  .page .label { position: absolute; top: 4px; right: 6px; font-size: 11px; color: var(--muted); background: #fffc; padding: 0 4px; }
+  .bbox { position: absolute; background: var(--box); outline: 1.5px solid var(--box-line); cursor: pointer; }
+  .bbox.hot { background: rgba(255, 170, 0, .45); outline-color: #d98200; }
+  tr.hot td { background: #fff3d6; }
+  pre { background: #f3f4f7; border-radius: 6px; padding: 8px; overflow: auto; max-height: 260px; font-size: 12px; margin: 6px 0 0; }
+  .muted { color: var(--muted); }
+  details summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+  .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin: 6px 0; }
+  .bar > div { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Document Intelligence — Test Playground</h1>
+  <div class="target">
+    <span class="dot" id="healthDot"></span>
+    <span>Service</span>
+    <input type="text" id="targetInput" size="26">
+    <button id="targetApply">Apply</button>
+    <span id="healthText" class="mono"></span>
+  </div>
+  <div style="flex:1"></div>
+  <button class="primary" id="runAll">Run all checks</button>
+</header>
+<nav id="tabs">
+  <button data-tab="overview" class="active">Overview</button>
+  <button data-tab="extract">Extract</button>
+  <button data-tab="fuzzy">Fuzzy</button>
+  <button data-tab="rag">Ingest &amp; Ask</button>
+  <button data-tab="robust">Robustness</button>
+  <button data-tab="log">Log</button>
+</nav>
+<main>
+
+<!-- OVERVIEW -->
+<section class="tab active" id="tab-overview">
+  <div class="card">
+    <h2>Run all checks</h2>
+    <p class="hint">Runs every check below against the service and compares with the validated expectations:
+      55 hand-labelled names, 14 fuzzy cases measured on the service, the 24 benchmark questions (baselines:
+      <span class="mono">qwen2.5:7b</span> 24/24, <span class="mono">qwen2.5:3b</span> 22/24, <span class="mono">gpt-5.4-mini</span> 24/24),
+      and the error and back-pressure contract. Takes ~2–4 minutes, mostly the LLM.</p>
+    <div class="bar"><div id="allBar"></div></div>
+    <div id="allStatus" class="muted">Not run yet.</div>
+    <table id="summaryTable" style="margin-top:10px">
+      <thead><tr><th>Area</th><th>What is checked</th><th>Result</th><th>Verdict</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h2>How the pieces map to the architecture</h2>
+    <table>
+      <tr><th>Tab</th><th>Endpoint</th><th>Layers exercised</th></tr>
+      <tr><td>Extract</td><td class="mono">POST /api/extract</td><td>upload validation → PDF render → Tesseract (boxes px→pt) → page text → spaCy spans → boxes per line → fuzzy</td></tr>
+      <tr><td>Fuzzy</td><td class="mono">POST /api/extract</td><td>normalisation (case, accents, titles, punctuation) + <span class="mono">max(ratio, token_sort_ratio) ≥ 0.90</span></td></tr>
+      <tr><td>Ingest &amp; Ask</td><td class="mono">POST /api/ingest, /api/ask</td><td>OCR → chunks → MiniLM → Chroma; retrieval → LLM JSON reply → sources from cited excerpts</td></tr>
+      <tr><td>Robustness</td><td class="mono">all</td><td>error mapping (400/404/413/422), request id, empty scans, back-pressure (503 + Retry-After), /health off the thread pool</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- EXTRACT -->
+<section class="tab" id="tab-extract">
+  <div class="grid2">
+    <div>
+      <div class="card">
+        <h2>Extract names with boxes</h2>
+        <p class="hint">Pick a sample (validated against the hand labels) or upload any PDF.</p>
+        <div class="row">
+          <select id="exSample">
+            <option value="company_memo.pdf">company_memo.pdf (1 page, 8 names)</option>
+            <option value="meeting_minutes.pdf">meeting_minutes.pdf (2 pages, 24 names)</option>
+            <option value="research_report.pdf">research_report.pdf (2 pages, 23 names)</option>
+            <option value="__upload">Upload a PDF…</option>
+          </select>
+          <input type="file" id="exFile" accept="application/pdf,.pdf" style="display:none">
+        </div>
+        <h3>Requested names (JSON, optional)</h3>
+        <textarea id="exNames" rows="4"></textarea>
+        <div class="row" style="margin-top:8px">
+          <button class="primary" id="exRun">Run extract</button>
+          <button id="exPreset">Load preset names</button>
+          <span id="exInfo" class="muted"></span>
+        </div>
+        <div class="stats" id="exStats"></div>
+      </div>
+      <div class="card">
+        <h2>Validation against the labels</h2>
+        <div id="exValidation" class="muted">Run a sample to compare with the 55 labelled occurrences.</div>
+      </div>
+      <div class="card">
+        <h2>Extracted names</h2>
+        <table id="exTable"><thead><tr><th>#</th><th>Name</th><th>Page</th><th>x, y, w, h (pt)</th></tr></thead><tbody></tbody></table>
+        <h3>Fuzzy matches</h3>
+        <table id="exMatches"><thead><tr><th>Requested</th><th>Extracted</th><th>Score</th></tr></thead><tbody></tbody></table>
+        <details style="margin-top:10px"><summary>Raw JSON response</summary><pre id="exRaw"></pre></details>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Pages with boxes</h2>
+      <p class="hint">Boxes are drawn from the API's points at the page's scale (top-left origin, no flip). Hover a box or a row to link them.</p>
+      <div class="pages" id="exPages"></div>
+    </div>
+  </div>
+</section>
+
+<!-- FUZZY -->
+<section class="tab" id="tab-fuzzy">
+  <div class="card">
+    <h2>Fuzzy matching cases</h2>
+    <p class="hint">Each requested name is sent to <span class="mono">/api/extract</span> with its sample; the expected match and score were measured on the service. "Known limit" rows document behaviour that is accepted, not a bug.</p>
+    <div class="row"><button class="primary" id="fzRun">Run fuzzy cases</button><span id="fzInfo" class="muted"></span></div>
+    <table id="fzTable" style="margin-top:10px">
+      <thead><tr><th>Sample</th><th>Requested</th><th>Why</th><th>Expected</th><th>Got</th><th>Verdict</th></tr></thead><tbody></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- RAG -->
+<section class="tab" id="tab-rag">
+  <div class="card">
+    <h2>1 · Ingest the samples</h2>
+    <p class="hint">Expected: status <span class="mono">ok</span> and 2 / 5 / 5 chunks. Re-ingesting replaces the document (content-hash ids), so the counts stay the same.</p>
+    <div class="row"><button class="primary" id="igRun">Ingest 3 samples</button><button id="igBlank">Ingest a blank scan</button><span id="igInfo" class="muted"></span></div>
+    <table id="igTable" style="margin-top:10px"><thead><tr><th>File</th><th>Response</th><th>Expected</th><th>ms</th><th>Verdict</th></tr></thead><tbody></tbody></table>
+  </div>
+  <div class="card">
+    <h2>2 · Ask your own question</h2>
+    <div class="row"><input type="text" id="askFree" size="80" placeholder="e.g. What is the total budget of the research project?"><button class="primary" id="askFreeRun">Ask</button></div>
+    <div id="askFreeOut" style="margin-top:8px"></div>
+  </div>
+  <div class="card">
+    <h2>3 · Benchmark questions (24)</h2>
+    <p class="hint">Correct = mentions every key fact and cites the right file; unanswerable = no sources. Source precision = share of sources that are the exact page. Same rules as <span class="mono">eval/run_answers.py</span>.</p>
+    <div class="row"><button class="primary" id="qRunAll">Run all 24</button><span id="qInfo" class="muted"></span></div>
+    <div class="stats" id="qStats"></div>
+    <table id="qTable"><thead><tr><th>#</th><th>Question</th><th>Expected</th><th>Answer</th><th>Sources</th><th>ms</th><th>Verdict</th><th></th></tr></thead><tbody></tbody></table>
+  </div>
+</section>
+
+<!-- ROBUSTNESS -->
+<section class="tab" id="tab-robust">
+  <div class="card">
+    <h2>Error contract and resilience</h2>
+    <p class="hint">Each check sends a crafted request and compares the status code (and headers) with the contract in <span class="mono">DECISIONS.md</span>.</p>
+    <div class="row">
+      <button class="primary" id="rbRun">Run all robustness checks</button>
+      <label class="muted">Burst size <input type="text" id="burstSize" value="5" size="2"></label>
+      <span id="rbInfo" class="muted"></span>
+    </div>
+    <table id="rbTable" style="margin-top:10px"><thead><tr><th>Check</th><th>Expected</th><th>Got</th><th>ms</th><th>Verdict</th><th></th></tr></thead><tbody></tbody></table>
+  </div>
+</section>
+
+<!-- LOG -->
+<section class="tab" id="tab-log">
+  <div class="card">
+    <h2>Request log</h2>
+    <p class="hint">Every call made by this page. The request id is the one the service logs, so a row can be found in <span class="mono">docker compose logs api</span>.</p>
+    <div class="row"><button id="logClear">Clear</button></div>
+    <table id="logTable" style="margin-top:10px"><thead><tr><th>Time</th><th>Call</th><th>Status</th><th>ms</th><th>Request id</th><th>Body (start)</th></tr></thead><tbody></tbody></table>
+  </div>
+</section>
+</main>
+
+<script type="module">
+// Test playground. Every check follows the same steps: call an endpoint
+// through the playground server (same origin, see server.py), compare the
+// answer with a validated expectation, and show PASS / WARN / FAIL.
+// Sections: helpers · API calls and log · header · tabs · Extract · Fuzzy ·
+// Ingest & Ask · Robustness · Run all.
+import * as pdfjsLib from "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.min.mjs";
+
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+  "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.worker.min.mjs";
+
+// ---------- constants and helpers ----------
+
+const SAMPLE_FILES = ["company_memo.pdf", "meeting_minutes.pdf", "research_report.pdf"];
+// Chunks per sample at the default 500-character chunk size.
+const EXPECTED_CHUNKS = { "company_memo.pdf": 2, "meeting_minutes.pdf": 5, "research_report.pdf": 5 };
+// Correct answers of the weakest validated model (qwen2.5:3b); 7b and gpt-5.4-mini get 24.
+const QUESTION_BASELINE_CORRECT = 22;
+const UPLOAD_LIMIT_BYTES = 20 * 1024 * 1024;
+// A burst must not slow the health check: it runs outside the thread pool.
+const HEALTH_DURING_BURST_LIMIT_MS = 500;
+const BOX_TOLERANCE_PT = 0.5;
+
+// Expected results, read by the server from tests/sample_name_labels.py,
+// eval/data/questions.json and tools/playground/fuzzy_cases.json.
+const expected = await (await fetch("/data")).json();
+
+const byId = (id) => document.getElementById(id);
+const escapeHtml = (value) =>
+  String(value ?? "").replace(/[&<>"]/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[character]);
+// verdict: "pass" | "fail" | "warn" | "idle"; the label defaults to the verdict.
+const pill = (verdict, label) => `<span class="pill ${verdict}">${label ?? verdict.toUpperCase()}</span>`;
+const statBoxes = (pairs) =>
+  pairs.map(([value, label]) => `<div class="stat"><b>${value}</b><span>${label}</span></div>`).join("");
+const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+
+const sampleBytesCache = {};
+async function sampleBytes(fileName) {
+  if (!sampleBytesCache[fileName]) {
+    const response = await fetch(`/samples/${fileName}`);
+    sampleBytesCache[fileName] = new Uint8Array(await response.arrayBuffer());
+  }
+  return sampleBytesCache[fileName];
+}
+
+// ---------- API calls (every call is logged) ----------
+
+// Returns { status, ms, body (parsed JSON or null), text, headers }; status 0 if fetch failed.
+async function callApi(method, path, { form, json, headers = {} } = {}) {
+  const request = { method, headers: { ...headers } };
+  if (form) request.body = form;
+  if (json !== undefined) {
+    request.body = JSON.stringify(json);
+    request.headers["Content-Type"] = "application/json";
+  }
+  const startedAt = performance.now();
+  let result;
+  try {
+    const response = await fetch(path, request);
+    const text = await response.text();
+    let body = null;
+    try { body = JSON.parse(text); } catch { /* not JSON: keep the text */ }
+    result = { status: response.status, body, text, headers: response.headers };
+  } catch (error) {
+    result = { status: 0, body: null, text: String(error), headers: new Headers() };
+  }
+  result.ms = Math.round(performance.now() - startedAt);
+  addLogRow(method, path, result);
+  return result;
+}
+
+function pdfForm(bytes, fileName, namesJson) {
+  const form = new FormData();
+  form.append("pdf_file", new Blob([bytes], { type: "application/pdf" }), fileName);
+  if (namesJson) form.append("names", namesJson);
+  return form;
+}
+
+function addLogRow(method, path, result) {
+  const isSuccess = result.status >= 200 && result.status < 300;
+  const verdict = isSuccess ? "pass" : result.status === 503 ? "warn" : "fail";
+  const row = document.createElement("tr");
+  row.innerHTML = `<td class="mono">${new Date().toLocaleTimeString()}</td>
+    <td class="mono">${method} ${escapeHtml(path)}</td>
+    <td>${pill(verdict, result.status || "ERR")}</td>
+    <td class="mono">${result.ms}</td>
+    <td class="mono">${escapeHtml(result.headers.get("x-request-id") ?? "")}</td>
+    <td class="mono muted">${escapeHtml(result.text.slice(0, 140))}</td>`;
+  byId("logTable").tBodies[0].prepend(row);
+}
+byId("logClear").onclick = () => { byId("logTable").tBodies[0].innerHTML = ""; };
+
+// ---------- header: service under test and its health ----------
+
+async function showTarget() {
+  const config = await (await fetch("/config")).json();
+  byId("targetInput").value = config.target;
+}
+
+async function checkHealth() {
+  const result = await callApi("GET", "/health");
+  const isHealthy = result.status === 200 && result.body?.status === "ok";
+  byId("healthDot").className = "dot " + (isHealthy ? "ok" : "bad");
+  byId("healthText").textContent = isHealthy ? `healthy · ${result.ms} ms` : `down (${result.status || "unreachable"})`;
+  return { isHealthy, result };
+}
+
+byId("targetApply").onclick = async () => {
+  const response = await fetch("/config", { method: "POST", body: JSON.stringify({ target: byId("targetInput").value }) });
+  if (!response.ok) byId("healthText").textContent = (await response.json()).detail;
+  else await checkHealth();
+};
+
+// ---------- tabs ----------
+
+for (const tabButton of document.querySelectorAll("#tabs button")) {
+  tabButton.onclick = () => {
+    for (const other of document.querySelectorAll("#tabs button")) other.classList.toggle("active", other === tabButton);
+    for (const section of document.querySelectorAll("section.tab")) {
+      section.classList.toggle("active", section.id === `tab-${tabButton.dataset.tab}`);
+    }
+  };
+}
+
+// ---------- Extract ----------
+
+const PRESET_NAMES = {
+  "company_memo.pdf": [
+    { first_name: "Robert", last_name: "Chen" },
+    { first_name: "María", last_name: "García" },
+    { first_name: "Robert James", last_name: "Chen" },
+  ],
+  "meeting_minutes.pdf": [{ first_name: "Kevin", last_name: "OBrien" }, { first_name: "Jennifer", last_name: "Li" }],
+  "research_report.pdf": [{ first_name: "Fatima", last_name: "Al Rashidi" }],
+};
+
+function loadPresetNames() {
+  byId("exNames").value = JSON.stringify(PRESET_NAMES[byId("exSample").value] ?? []);
+}
+byId("exSample").onchange = () => {
+  byId("exFile").style.display = byId("exSample").value === "__upload" ? "" : "none";
+  loadPresetNames();
+};
+byId("exPreset").onclick = loadPresetNames;
+loadPresetNames();
+
+// Same rule as eval/metrics.py: per page and name, the smaller of the labelled
+// and found counts are true positives; the rest are false negatives / positives.
+function compareWithLabels(fileName, extractedNames) {
+  const labelledPages = expected.labels.filter((label) => label.file === fileName);
+  const pageNumbers = new Set([
+    ...labelledPages.map((label) => label.page),
+    ...extractedNames.map((name) => name.bounding_box.page_number),
+  ]);
+  const rows = [];
+  let truePositives = 0, falsePositives = 0, falseNegatives = 0;
+  for (const pageNumber of [...pageNumbers].sort((a, b) => a - b)) {
+    const labelledCounts = labelledPages.find((label) => label.page === pageNumber)?.names ?? {};
+    const foundCounts = {};
+    for (const name of extractedNames.filter((name) => name.bounding_box.page_number === pageNumber)) {
+      foundCounts[name.name] = (foundCounts[name.name] ?? 0) + 1;
+    }
+    for (const name of new Set([...Object.keys(labelledCounts), ...Object.keys(foundCounts)])) {
+      const labelled = labelledCounts[name] ?? 0;
+      const found = foundCounts[name] ?? 0;
+      const agreed = Math.min(labelled, found);
+      truePositives += agreed;
+      falsePositives += found - agreed;
+      falseNegatives += labelled - agreed;
+      rows.push({ pageNumber, name, labelled, found });
+    }
+  }
+  return { rows, truePositives, falsePositives, falseNegatives, isPerfect: falsePositives === 0 && falseNegatives === 0 };
+}
+
+// Page sizes in points as pdf.js displays them (after /Rotate), the API's frame.
+async function pageSizesPt(bytes) {
+  const pdf = await pdfjsLib.getDocument({ data: bytes.slice() }).promise;
+  const sizes = [];
+  for (let pageIndex = 1; pageIndex <= pdf.numPages; pageIndex++) {
+    const viewport = (await pdf.getPage(pageIndex)).getViewport({ scale: 1 });
+    sizes.push({ width: viewport.width, height: viewport.height });
+  }
+  return sizes;
+}
+
+function allBoxesInsidePages(extractedNames, pageSizes) {
+  return extractedNames.every(({ bounding_box: box }) => {
+    const page = pageSizes[box.page_number];
+    return page !== undefined && box.width > 0 && box.height > 0
+      && box.x >= -BOX_TOLERANCE_PT && box.y >= -BOX_TOLERANCE_PT
+      && box.x + box.width <= page.width + BOX_TOLERANCE_PT
+      && box.y + box.height <= page.height + BOX_TOLERANCE_PT;
+  });
+}
+
+async function runExtract() {
+  const choice = byId("exSample").value;
+  let bytes, fileName;
+  if (choice === "__upload") {
+    const file = byId("exFile").files[0];
+    if (!file) { byId("exInfo").textContent = "Choose a PDF first."; return; }
+    bytes = new Uint8Array(await file.arrayBuffer());
+    fileName = file.name;
+  } else {
+    bytes = await sampleBytes(choice);
+    fileName = choice;
+  }
+  byId("exInfo").textContent = "Running…";
+  const result = await callApi("POST", "/api/extract", { form: pdfForm(bytes, fileName, byId("exNames").value.trim()) });
+  byId("exRaw").textContent = result.body ? JSON.stringify(result.body, null, 2) : result.text;
+  if (result.status !== 200) {
+    byId("exInfo").innerHTML = `${pill("fail", result.status)} ${escapeHtml(result.text)}`;
+    return;
+  }
+  byId("exInfo").textContent = "";
+  const extractedNames = result.body.extracted_names;
+  const fuzzyMatches = result.body.fuzzy_matches;
+  const boxesInside = allBoxesInsidePages(extractedNames, await pageSizesPt(bytes));
+  byId("exStats").innerHTML = statBoxes([
+    [extractedNames.length, "names found"],
+    [new Set(extractedNames.map((name) => name.name)).size, "distinct"],
+    [fuzzyMatches.length, "fuzzy matches"],
+    [`${result.ms} ms`, "round trip"],
+    [boxesInside ? "yes" : "NO", "boxes inside pages"],
+  ]);
+  showExtractedNames(extractedNames, fuzzyMatches);
+  showLabelComparison(fileName, extractedNames);
+  await drawPagesWithBoxes(bytes, extractedNames);
+}
+byId("exRun").onclick = runExtract;
+
+function showExtractedNames(extractedNames, fuzzyMatches) {
+  byId("exTable").tBodies[0].innerHTML = extractedNames.map((name, index) => {
+    const box = name.bounding_box;
+    const boxText = [box.x, box.y, box.width, box.height].map((value) => value.toFixed(1)).join(", ");
+    return `<tr data-index="${index}"><td>${index}</td><td>${escapeHtml(name.name)}</td>
+      <td>${box.page_number}</td><td class="mono">${boxText}</td></tr>`;
+  }).join("");
+  byId("exMatches").tBodies[0].innerHTML = fuzzyMatches.length
+    ? fuzzyMatches.map((match) => `<tr><td>${escapeHtml(match.matched_name)}</td>
+        <td>${escapeHtml(match.extracted_name)}</td><td class="mono">${match.score.toFixed(3)}</td></tr>`).join("")
+    : `<tr><td colspan="3" class="muted">No match at or above the threshold.</td></tr>`;
+}
+
+function showLabelComparison(fileName, extractedNames) {
+  if (!SAMPLE_FILES.includes(fileName)) {
+    byId("exValidation").innerHTML = `<span class="muted">Uploaded file: no labels to compare with.</span>`;
+    return;
+  }
+  const comparison = compareWithLabels(fileName, extractedNames);
+  const found = comparison.truePositives + comparison.falsePositives;
+  const labelled = comparison.truePositives + comparison.falseNegatives;
+  const precision = comparison.truePositives / Math.max(1, found);
+  const recall = comparison.truePositives / Math.max(1, labelled);
+  const rowsHtml = comparison.rows.map((row) => {
+    const verdict = row.labelled === row.found ? pill("pass", "OK") : row.found < row.labelled ? pill("fail", "missed") : pill("fail", "extra");
+    return `<tr><td>${row.pageNumber}</td><td>${escapeHtml(row.name)}</td><td>${row.labelled}</td><td>${row.found}</td><td>${verdict}</td></tr>`;
+  }).join("");
+  byId("exValidation").innerHTML = `<div class="row">${pill(comparison.isPerfect ? "pass" : "fail")}
+      <span>TP ${comparison.truePositives} · FP ${comparison.falsePositives} · FN ${comparison.falseNegatives}
+      · precision ${precision.toFixed(2)} · recall ${recall.toFixed(2)}</span></div>
+    <table style="margin-top:8px"><thead><tr><th>Page</th><th>Name</th><th>Labelled</th><th>Found</th><th></th></tr></thead>
+    <tbody>${rowsHtml}</tbody></table>`;
+}
+
+// Draws each page with pdf.js and puts one div per box on top. The API's
+// boxes are in points with a top-left origin, the same frame as pdf.js's
+// viewport, so a box is just its values times the page scale (no flip).
+async function drawPagesWithBoxes(bytes, extractedNames) {
+  const container = byId("exPages");
+  container.innerHTML = "";
+  const pdf = await pdfjsLib.getDocument({ data: bytes.slice() }).promise;
+  const displayWidthPx = Math.min(container.clientWidth - 4, 720);
+  for (let pageNumber = 0; pageNumber < pdf.numPages; pageNumber++) {
+    const page = await pdf.getPage(pageNumber + 1);
+    const scale = displayWidthPx / page.getViewport({ scale: 1 }).width;
+    const viewport = page.getViewport({ scale });
+    const pageHolder = document.createElement("div");
+    pageHolder.className = "page";
+    pageHolder.style.width = `${viewport.width}px`;
+    pageHolder.style.height = `${viewport.height}px`;
+    const canvas = document.createElement("canvas");
+    const pixelRatio = window.devicePixelRatio || 1; // sharp on high-density screens
+    canvas.width = viewport.width * pixelRatio;
+    canvas.height = viewport.height * pixelRatio;
+    canvas.style.width = `${viewport.width}px`;
+    canvas.style.height = `${viewport.height}px`;
+    pageHolder.appendChild(canvas);
+    pageHolder.insertAdjacentHTML("beforeend", `<span class="label">page ${pageNumber}</span>`);
+    container.appendChild(pageHolder);
+    await page.render({ canvasContext: canvas.getContext("2d"), viewport, transform: [pixelRatio, 0, 0, pixelRatio, 0, 0] }).promise;
+
+    extractedNames.forEach((name, index) => {
+      const box = name.bounding_box;
+      if (box.page_number !== pageNumber) return;
+      const boxElement = document.createElement("div");
+      boxElement.className = "bbox";
+      boxElement.dataset.index = index;
+      boxElement.title = `${name.name} (#${index})`;
+      boxElement.style.left = `${box.x * scale}px`;
+      boxElement.style.top = `${box.y * scale}px`;
+      boxElement.style.width = `${box.width * scale}px`;
+      boxElement.style.height = `${box.height * scale}px`;
+      pageHolder.appendChild(boxElement);
+    });
+  }
+  // Hovering a box or a table row highlights both.
+  const highlight = (index, isOn) => {
+    for (const element of document.querySelectorAll(`[data-index="${index}"]`)) element.classList.toggle("hot", isOn);
+  };
+  for (const element of document.querySelectorAll("#exPages .bbox, #exTable tbody tr")) {
+    element.onmouseenter = () => highlight(element.dataset.index, true);
+    element.onmouseleave = () => highlight(element.dataset.index, false);
+  }
+}
+
+// ---------- Fuzzy ----------
+
+function showFuzzyCases() {
+  byId("fzTable").tBodies[0].innerHTML = expected.fuzzy_cases.map((fuzzyCase, index) => {
+    const expectedText = fuzzyCase.expect
+      ? `${escapeHtml(fuzzyCase.expect)} <span class="mono">${fuzzyCase.score.toFixed(3)}</span>`
+      : `no match${fuzzyCase.score ? ` <span class="mono muted">(${fuzzyCase.score.toFixed(3)})</span>` : ""}`;
+    return `<tr id="fz-${index}"><td class="mono">${fuzzyCase.file}</td>
+      <td>${escapeHtml(fuzzyCase.first_name)} ${escapeHtml(fuzzyCase.last_name)}</td>
+      <td class="muted">${escapeHtml(fuzzyCase.why)}</td><td>${expectedText}</td>
+      <td class="got"></td><td class="verdict">${pill("idle", "—")}</td></tr>`;
+  }).join("");
+}
+showFuzzyCases();
+
+// One /api/extract call per sample, with all of that sample's requested names.
+async function runFuzzyCases() {
+  showFuzzyCases();
+  const casesWithIndex = expected.fuzzy_cases.map((fuzzyCase, index) => ({ ...fuzzyCase, index }));
+  let passed = 0;
+  for (const fileName of new Set(casesWithIndex.map((fuzzyCase) => fuzzyCase.file))) {
+    const cases = casesWithIndex.filter((fuzzyCase) => fuzzyCase.file === fileName);
+    const namesJson = JSON.stringify(cases.map(({ first_name, last_name }) => ({ first_name, last_name })));
+    const result = await callApi("POST", "/api/extract", { form: pdfForm(await sampleBytes(fileName), fileName, namesJson) });
+    for (const fuzzyCase of cases) {
+      const requestedName = `${fuzzyCase.first_name} ${fuzzyCase.last_name}`;
+      const matches = (result.body?.fuzzy_matches ?? []).filter((match) => match.matched_name === requestedName);
+      const isAsExpected = fuzzyCase.expect
+        ? matches.some((match) => match.extracted_name === fuzzyCase.expect && Math.abs(match.score - fuzzyCase.score) < 0.005)
+        : result.status === 200 && matches.length === 0;
+      if (isAsExpected) passed++;
+      const row = byId(`fz-${fuzzyCase.index}`);
+      row.querySelector(".got").innerHTML = result.status !== 200
+        ? pill("fail", result.status)
+        : matches.length
+          ? matches.map((match) => `${escapeHtml(match.extracted_name)} <span class="mono">${match.score.toFixed(3)}</span>`).join("<br>")
+          : "no match";
+      row.querySelector(".verdict").innerHTML = pill(isAsExpected ? "pass" : "fail");
+    }
+  }
+  byId("fzInfo").textContent = `${passed} / ${casesWithIndex.length} as expected`;
+  return { passed, total: casesWithIndex.length };
+}
+byId("fzRun").onclick = runFuzzyCases;
+
+// ---------- Ingest & Ask ----------
+
+// A valid one-page Letter PDF with nothing on it, built by hand: a "blank scan".
+// The cross-reference table needs each object's byte offset.
+function blankPdfBytes() {
+  const objects = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] >>",
+  ];
+  let pdf = "%PDF-1.4\n";
+  const offsets = [];
+  objects.forEach((object, index) => {
+    offsets.push(pdf.length);
+    pdf += `${index + 1} 0 obj\n${object}\nendobj\n`;
+  });
+  const crossReferenceOffset = pdf.length;
+  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+  pdf += offsets.map((offset) => `${String(offset).padStart(10, "0")} 00000 n \n`).join("");
+  pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${crossReferenceOffset}\n%%EOF\n`;
+  return new TextEncoder().encode(pdf);
+}
+
+function addIngestRow(fileName, result, expectedText, isAsExpected) {
+  byId("igTable").tBodies[0].insertAdjacentHTML("beforeend", `<tr><td class="mono">${fileName}</td>
+    <td class="mono">${escapeHtml(result.text)}</td><td class="mono">${expectedText}</td>
+    <td>${result.ms}</td><td>${pill(isAsExpected ? "pass" : "fail")}</td></tr>`);
+}
+
+async function runIngestSamples() {
+  byId("igTable").tBodies[0].innerHTML = "";
+  let passed = 0;
+  for (const fileName of SAMPLE_FILES) {
+    const result = await callApi("POST", "/api/ingest", { form: pdfForm(await sampleBytes(fileName), fileName) });
+    const isAsExpected = result.status === 200 && result.body?.status === "ok"
+      && result.body?.chunks_stored === EXPECTED_CHUNKS[fileName];
+    if (isAsExpected) passed++;
+    addIngestRow(fileName, result, `ok, ${EXPECTED_CHUNKS[fileName]} chunks`, isAsExpected);
+  }
+  byId("igInfo").textContent = `${passed} / ${SAMPLE_FILES.length} as expected`;
+  return { passed, total: SAMPLE_FILES.length };
+}
+byId("igRun").onclick = runIngestSamples;
+byId("igBlank").onclick = async () => {
+  const result = await callApi("POST", "/api/ingest", { form: pdfForm(blankPdfBytes(), "blank_scan.pdf") });
+  const isAsExpected = result.status === 200 && result.body?.status === "no_text" && result.body?.chunks_stored === 0;
+  addIngestRow("blank_scan.pdf", result, "no_text, 0 chunks", isAsExpected);
+};
+
+byId("askFreeRun").onclick = async () => {
+  byId("askFreeOut").innerHTML = "<span class='muted'>Asking…</span>";
+  const result = await callApi("POST", "/api/ask", { json: { question: byId("askFree").value } });
+  byId("askFreeOut").innerHTML = result.status === 200
+    ? `<div><b>${escapeHtml(result.body.answer)}</b></div>
+       <div class="mono muted">sources: ${result.body.sources.map(escapeHtml).join(" · ") || "none"} · ${result.ms} ms</div>`
+    : `${pill("fail", result.status)} <span class="mono">${escapeHtml(result.text)}</span>`;
+};
+
+const isAnswerable = (question) => question.evidence !== null && question.evidence !== undefined;
+
+// Same rules as eval/run_answers.py: correct = every key fact mentioned and the
+// right file cited; unanswerable = no sources. Source precision = share of
+// sources that are the exact page.
+function judgeAnswer(question, body) {
+  const sources = body?.sources ?? [];
+  const answerText = (body?.answer ?? "").toLowerCase();
+  if (!isAnswerable(question)) return { isCorrect: sources.length === 0, sourcePrecision: null };
+  const mentionsEveryFact = question.key_facts.every((fact) => answerText.includes(fact.toLowerCase()));
+  const citesRightFile = sources.some((source) => source.startsWith(`${question.file} `));
+  const expectedSource = `${question.file} (page ${question.page})`;
+  const sourcePrecision = sources.length ? sources.filter((source) => source === expectedSource).length / sources.length : null;
+  return { isCorrect: mentionsEveryFact && citesRightFile, sourcePrecision };
+}
+
+function showQuestions() {
+  byId("qTable").tBodies[0].innerHTML = expected.questions.map((question, index) => {
+    const expectedText = isAnswerable(question)
+      ? `${escapeHtml(question.file)} p${question.page}<br>facts: ${question.key_facts.map(escapeHtml).join(", ")}`
+      : "not in the documents";
+    return `<tr id="q-${index}"><td>${index + 1}</td><td>${escapeHtml(question.question)}</td>
+      <td class="muted">${expectedText}</td><td class="answer"></td><td class="sources mono"></td>
+      <td class="ms mono"></td><td class="verdict">${pill("idle", "—")}</td>
+      <td><button data-question="${index}">Run</button></td></tr>`;
+  }).join("");
+  for (const button of document.querySelectorAll("#qTable button[data-question]")) {
+    button.onclick = () => runQuestion(Number(button.dataset.question));
+  }
+}
+showQuestions();
+
+async function runQuestion(index) {
+  const question = expected.questions[index];
+  const row = byId(`q-${index}`);
+  row.querySelector(".verdict").innerHTML = pill("idle", "…");
+  const result = await callApi("POST", "/api/ask", { json: { question: question.question } });
+  const judgement = result.status === 200 ? judgeAnswer(question, result.body) : { isCorrect: false, sourcePrecision: null };
+  row.querySelector(".answer").textContent = result.body?.answer ?? `${result.status}: ${result.text}`;
+  row.querySelector(".sources").innerHTML = (result.body?.sources ?? []).map(escapeHtml).join("<br>");
+  row.querySelector(".ms").textContent = result.ms;
+  const precisionNote = judgement.sourcePrecision !== null && judgement.sourcePrecision < 1
+    ? " " + pill("warn", `page prec. ${judgement.sourcePrecision.toFixed(2)}`) : "";
+  row.querySelector(".verdict").innerHTML = pill(judgement.isCorrect ? "pass" : "fail") + precisionNote;
+  return { ...judgement, ms: result.ms, status: result.status };
+}
+
+// Sequential on purpose: one question at a time, as a user would ask them.
+async function runAllQuestions(onProgress) {
+  const results = [];
+  for (let index = 0; index < expected.questions.length; index++) {
+    byId("qInfo").textContent = `Question ${index + 1} / ${expected.questions.length}…`;
+    results.push(await runQuestion(index));
+    onProgress?.(index + 1, expected.questions.length);
+  }
+  byId("qInfo").textContent = "";
+  const correct = results.filter((result) => result.isCorrect).length;
+  const precisions = results.map((result) => result.sourcePrecision).filter((precision) => precision !== null);
+  const meanPrecision = precisions.reduce((sum, precision) => sum + precision, 0) / Math.max(1, precisions.length);
+  const sortedMs = results.map((result) => result.ms).sort((a, b) => a - b);
+  const failedCalls = results.filter((result) => result.status !== 200).length;
+  byId("qStats").innerHTML = statBoxes([
+    [`${correct} / ${results.length}`, `correct (baseline ≥ ${QUESTION_BASELINE_CORRECT})`],
+    [meanPrecision.toFixed(2), "mean source precision"],
+    [`${sortedMs[Math.floor(sortedMs.length / 2)]} ms`, "median answer time"],
+    [failedCalls, "non-200 replies"],
+  ]);
+  return { correct, total: results.length, meanPrecision, failedCalls };
+}
+byId("qRunAll").onclick = () => runAllQuestions();
+
+// ---------- Robustness ----------
+
+// Each check returns { passed, got (what happened), ms }.
+const expectStatus = (result, status) => ({ passed: result.status === status, got: `${result.status} ${result.text.slice(0, 140)}`, ms: result.ms });
+
+const ROBUSTNESS_CHECKS = [
+  {
+    name: "Health answers", expected: "200 {status: ok}",
+    run: async () => {
+      const result = await callApi("GET", "/health");
+      return { passed: result.status === 200 && result.body?.status === "ok", got: `${result.status} ${result.text}`, ms: result.ms };
+    },
+  },
+  {
+    name: "Request id is echoed", expected: "X-Request-ID: playground-check-1",
+    run: async () => {
+      const result = await callApi("GET", "/health", { headers: { "X-Request-ID": "playground-check-1" } });
+      const echoed = result.headers.get("x-request-id");
+      return { passed: echoed === "playground-check-1", got: echoed ?? "missing", ms: result.ms };
+    },
+  },
+  {
+    name: "Unsafe request id is replaced", expected: "a new id, not the sent one",
+    run: async () => {
+      const result = await callApi("GET", "/health", { headers: { "X-Request-ID": "bad id with spaces" } });
+      const echoed = result.headers.get("x-request-id");
+      return { passed: Boolean(echoed) && echoed !== "bad id with spaces", got: echoed ?? "missing", ms: result.ms };
+    },
+  },
+  {
+    name: "Not a PDF", expected: "400",
+    run: async () => expectStatus(await callApi("POST", "/api/extract", { form: pdfForm(new TextEncoder().encode("hello, not a pdf"), "note.pdf") }), 400),
+  },
+  {
+    name: "Empty file", expected: "400",
+    run: async () => expectStatus(await callApi("POST", "/api/extract", { form: pdfForm(new Uint8Array(), "empty.pdf") }), 400),
+  },
+  {
+    name: "Corrupt PDF (header only)", expected: "400",
+    run: async () => expectStatus(await callApi("POST", "/api/extract", { form: pdfForm(new TextEncoder().encode("%PDF-1.4\n garbage"), "corrupt.pdf") }), 400),
+  },
+  {
+    name: "File over 20 MB", expected: "413 (rejected from Content-Length)",
+    run: async () => {
+      const oversized = new Uint8Array(UPLOAD_LIMIT_BYTES + 2 * 1024 * 1024);
+      oversized.set(new TextEncoder().encode("%PDF-1.4\n"));
+      return expectStatus(await callApi("POST", "/api/extract", { form: pdfForm(oversized, "huge.pdf") }), 413);
+    },
+  },
+  {
+    name: "Blank scan extracts nothing", expected: "200, no names",
+    run: async () => {
+      const result = await callApi("POST", "/api/extract", { form: pdfForm(blankPdfBytes(), "blank.pdf") });
+      return { passed: result.status === 200 && result.body?.extracted_names?.length === 0, got: `${result.status} ${result.text}`, ms: result.ms };
+    },
+  },
+  {
+    name: "Blank scan ingests as no_text", expected: "200 {status: no_text, chunks_stored: 0}",
+    run: async () => {
+      const result = await callApi("POST", "/api/ingest", { form: pdfForm(blankPdfBytes(), "blank.pdf") });
+      const passed = result.status === 200 && result.body?.status === "no_text" && result.body?.chunks_stored === 0;
+      return { passed, got: `${result.status} ${result.text}`, ms: result.ms };
+    },
+  },
+  {
+    name: "names is not JSON", expected: "422",
+    run: async () => expectStatus(await callApi("POST", "/api/extract", { form: pdfForm(await sampleBytes("company_memo.pdf"), "company_memo.pdf", "Robert Chen") }), 422),
+  },
+  {
+    name: "names with a blank first name", expected: "422",
+    run: async () => {
+      const namesJson = '[{"first_name": "  ", "last_name": "Chen"}]';
+      return expectStatus(await callApi("POST", "/api/extract", { form: pdfForm(await sampleBytes("company_memo.pdf"), "company_memo.pdf", namesJson) }), 422);
+    },
+  },
+  {
+    name: "Too many names (1,001)", expected: "422",
+    run: async () => {
+      const namesJson = JSON.stringify(Array.from({ length: 1001 }, (_, index) => ({ first_name: "Name", last_name: `N${index}` })));
+      return expectStatus(await callApi("POST", "/api/extract", { form: pdfForm(await sampleBytes("company_memo.pdf"), "company_memo.pdf", namesJson) }), 422);
+    },
+  },
+  {
+    name: "Blank question", expected: "422",
+    run: async () => expectStatus(await callApi("POST", "/api/ask", { json: { question: "   " } }), 422),
+  },
+  {
+    name: "Question over 2,000 characters", expected: "422",
+    run: async () => expectStatus(await callApi("POST", "/api/ask", { json: { question: "x".repeat(2001) } }), 422),
+  },
+  {
+    name: "Unknown route", expected: "404",
+    run: async () => expectStatus(await callApi("GET", "/api/does-not-exist"), 404),
+  },
+  {
+    name: "Re-ingest is idempotent", expected: "same chunks_stored twice",
+    run: async () => {
+      const bytes = await sampleBytes("company_memo.pdf");
+      const first = await callApi("POST", "/api/ingest", { form: pdfForm(bytes, "company_memo.pdf") });
+      const second = await callApi("POST", "/api/ingest", { form: pdfForm(bytes, "company_memo.pdf") });
+      const passed = first.status === 200 && second.status === 200 && first.body.chunks_stored === second.body.chunks_stored;
+      return { passed, got: `${first.body?.chunks_stored} then ${second.body?.chunks_stored}`, ms: first.ms + second.ms };
+    },
+  },
+  {
+    // Assumes the default cap of two documents at once: the burst must be larger.
+    name: "Burst: back-pressure", expected: "some 200, the rest 503 + Retry-After; /health fast",
+    run: async () => {
+      const burstSize = Math.max(3, Number(byId("burstSize").value) || 5);
+      const bytes = await sampleBytes("research_report.pdf");
+      const startedAt = performance.now();
+      const burst = Array.from({ length: burstSize }, () => callApi("POST", "/api/extract", { form: pdfForm(bytes, "research_report.pdf") }));
+      await wait(150); // let the burst reach the service first
+      const health = await callApi("GET", "/health");
+      const results = await Promise.all(burst);
+      const succeeded = results.filter((result) => result.status === 200).length;
+      const refused = results.filter((result) => result.status === 503 && result.headers.get("retry-after")).length;
+      const other = results.length - succeeded - refused;
+      const retryAfter = results.find((result) => result.status === 503)?.headers.get("retry-after") ?? "—";
+      const passed = succeeded >= 1 && refused >= 1 && other === 0 && health.status === 200 && health.ms < HEALTH_DURING_BURST_LIMIT_MS;
+      return {
+        passed,
+        got: `${succeeded} × 200, ${refused} × 503 (Retry-After ${retryAfter}), ${other} other; /health ${health.ms} ms`,
+        ms: Math.round(performance.now() - startedAt),
+      };
+    },
+  },
+];
+
+function showRobustnessChecks() {
+  byId("rbTable").tBodies[0].innerHTML = ROBUSTNESS_CHECKS.map((check, index) => `<tr id="rb-${index}">
+    <td>${escapeHtml(check.name)}</td><td class="mono muted">${escapeHtml(check.expected)}</td>
+    <td class="got mono"></td><td class="ms mono"></td><td class="verdict">${pill("idle", "—")}</td>
+    <td><button data-check="${index}">Run</button></td></tr>`).join("");
+  for (const button of document.querySelectorAll("#rbTable button[data-check]")) {
+    button.onclick = () => runRobustnessCheck(Number(button.dataset.check));
+  }
+}
+showRobustnessChecks();
+
+async function runRobustnessCheck(index) {
+  const row = byId(`rb-${index}`);
+  row.querySelector(".verdict").innerHTML = pill("idle", "…");
+  let outcome;
+  try {
+    outcome = await ROBUSTNESS_CHECKS[index].run();
+  } catch (error) {
+    outcome = { passed: false, got: String(error), ms: 0 };
+  }
+  row.querySelector(".got").textContent = outcome.got.slice(0, 220);
+  row.querySelector(".ms").textContent = outcome.ms;
+  row.querySelector(".verdict").innerHTML = pill(outcome.passed ? "pass" : "fail");
+  return outcome;
+}
+
+async function runRobustnessChecks() {
+  let passed = 0;
+  for (let index = 0; index < ROBUSTNESS_CHECKS.length; index++) {
+    byId("rbInfo").textContent = `Check ${index + 1} / ${ROBUSTNESS_CHECKS.length}…`;
+    if ((await runRobustnessCheck(index)).passed) passed++;
+  }
+  byId("rbInfo").textContent = `${passed} / ${ROBUSTNESS_CHECKS.length} passed`;
+  return { passed, total: ROBUSTNESS_CHECKS.length };
+}
+byId("rbRun").onclick = runRobustnessChecks;
+
+// ---------- Run all ----------
+
+function addSummaryRow(area, whatIsChecked, resultText, verdict) {
+  byId("summaryTable").tBodies[0].insertAdjacentHTML("beforeend",
+    `<tr><td><b>${area}</b></td><td class="muted">${whatIsChecked}</td><td>${resultText}</td><td>${pill(verdict)}</td></tr>`);
+}
+
+async function checkExtractionAgainstLabels() {
+  let truePositives = 0, falsePositives = 0, falseNegatives = 0, boxesInside = true;
+  const timesMs = [];
+  for (const fileName of SAMPLE_FILES) {
+    const bytes = await sampleBytes(fileName);
+    const result = await callApi("POST", "/api/extract", { form: pdfForm(bytes, fileName) });
+    if (result.status !== 200) return { passed: false, text: `${fileName}: ${result.status}` };
+    const comparison = compareWithLabels(fileName, result.body.extracted_names);
+    truePositives += comparison.truePositives;
+    falsePositives += comparison.falsePositives;
+    falseNegatives += comparison.falseNegatives;
+    boxesInside = boxesInside && allBoxesInsidePages(result.body.extracted_names, await pageSizesPt(bytes));
+    timesMs.push(result.ms);
+  }
+  return {
+    passed: falsePositives === 0 && falseNegatives === 0 && boxesInside,
+    text: `TP ${truePositives} · FP ${falsePositives} · FN ${falseNegatives} · boxes ${boxesInside ? "inside" : "OUTSIDE"} · ${timesMs.join(" / ")} ms`,
+  };
+}
+
+byId("runAll").onclick = async () => {
+  const button = byId("runAll");
+  button.disabled = true;
+  byId("summaryTable").tBodies[0].innerHTML = "";
+  const startedAt = performance.now();
+  const totalSteps = 6 + expected.questions.length;
+  let stepsDone = 0;
+  const advance = (label) => {
+    stepsDone++;
+    byId("allBar").style.width = `${(100 * stepsDone) / totalSteps}%`;
+    byId("allStatus").textContent = label;
+  };
+  const verdictOf = (passed, total) => (passed === total ? "pass" : "fail");
+
+  const health = await checkHealth();
+  advance("Health checked");
+  addSummaryRow("Service", "GET /health", health.isHealthy ? `healthy, ${health.result.ms} ms` : `down (${health.result.status})`, health.isHealthy ? "pass" : "fail");
+  if (!health.isHealthy) {
+    byId("allStatus").textContent = "The service is down: start it and run again.";
+    button.disabled = false;
+    return;
+  }
+
+  const extraction = await checkExtractionAgainstLabels();
+  advance("Extraction validated");
+  addSummaryRow("Extraction", "3 samples vs 55 labelled occurrences; every box inside its page", extraction.text, extraction.passed ? "pass" : "fail");
+
+  const fuzzy = await runFuzzyCases();
+  advance("Fuzzy cases run");
+  addSummaryRow("Fuzzy matching", "14 measured cases, incl. 3 known limits", `${fuzzy.passed} / ${fuzzy.total} as expected`, verdictOf(fuzzy.passed, fuzzy.total));
+
+  const robustness = await runRobustnessChecks();
+  advance("Robustness checks run");
+  addSummaryRow("Robustness", "errors 400/404/413/422, request id, blank scans, idempotent ingest, back-pressure",
+    `${robustness.passed} / ${robustness.total} passed`, verdictOf(robustness.passed, robustness.total));
+
+  const ingestion = await runIngestSamples();
+  advance("Samples ingested");
+  addSummaryRow("Ingestion", "3 samples → ok, 2 / 5 / 5 chunks", `${ingestion.passed} / ${ingestion.total} as expected`, verdictOf(ingestion.passed, ingestion.total));
+
+  const answers = await runAllQuestions((done, total) => advance(`Question ${done} / ${total}`));
+  // WARN: at or above the weakest validated model, below 100 %: LLM quality, not a service fault.
+  let answersVerdict = "fail";
+  if (answers.failedCalls === 0 && answers.correct === answers.total) answersVerdict = "pass";
+  else if (answers.failedCalls === 0 && answers.correct >= QUESTION_BASELINE_CORRECT) answersVerdict = "warn";
+  addSummaryRow("Question answering", `24 benchmark questions (6 unanswerable); baseline ≥ ${QUESTION_BASELINE_CORRECT} correct (qwen2.5:3b)`,
+    `${answers.correct} / ${answers.total} correct · source precision ${answers.meanPrecision.toFixed(2)} · ${answers.failedCalls} non-200`, answersVerdict);
+
+  byId("allBar").style.width = "100%";
+  const seconds = Math.round((performance.now() - startedAt) / 1000);
+  byId("allStatus").textContent = `Finished in ${seconds} s. WARN = within the validated baseline but below 100 % (LLM quality, not a service fault).`;
+  button.disabled = false;
+};
+
+await showTarget();
+await checkHealth();
+</script>
+</body>
+</html>
