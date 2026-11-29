@@ -6,6 +6,7 @@ return the contract. Domain errors become HTTP responses in
 503).
 """
 
+import unicodedata
 from pathlib import PureWindowsPath
 from typing import Annotated
 
@@ -30,6 +31,10 @@ INGEST_SUCCESS_STATUS = "ok"
 # Used in answer sources when the client sends no file name.
 DEFAULT_FILE_NAME = "document.pdf"
 
+# The usual file-name limit of file systems; longer names are cut. The name
+# is client input that ends up in the prompt and in every answer's sources.
+MAX_FILE_NAME_CHARS = 255
+
 
 @router.post("/ingest", response_model=IngestResponse)
 def ingest(
@@ -48,14 +53,22 @@ def ingest(
 
 
 def display_file_name(uploaded_name: str | None) -> str:
-    """The uploaded file's name without any directory, for answer sources.
+    """The uploaded file's name, cleaned for answer sources and the prompt.
 
-    Clients may send a full path, with ``/`` or ``\\``; ``PureWindowsPath``
-    understands both separators.
+    The name comes from the client, so: drop any directory (clients may send
+    a full path, with ``/`` or ``\\``; ``PureWindowsPath`` understands both),
+    remove control characters such as newlines, trim whitespace, and cut it
+    to ``MAX_FILE_NAME_CHARS``.
     """
     if not uploaded_name:
         return DEFAULT_FILE_NAME
-    return PureWindowsPath(uploaded_name).name or DEFAULT_FILE_NAME
+    base_name = PureWindowsPath(uploaded_name).name
+    # Unicode categories starting with "C" are control and format characters.
+    printable = "".join(
+        character for character in base_name if not unicodedata.category(character).startswith("C")
+    )
+    cleaned = printable.strip()[:MAX_FILE_NAME_CHARS]
+    return cleaned or DEFAULT_FILE_NAME
 
 
 @router.post("/ask", response_model=RAGResponse)
