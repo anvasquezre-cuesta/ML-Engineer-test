@@ -81,7 +81,11 @@ class Settings(BaseSettings):
 
     # --- OCR ---
     ocr_render_dpi: int = Field(default=200, ge=72, le=600)
-    ocr_language: str = Field(default="eng", min_length=1)
+    # English plus the main Western European languages: without their data
+    # Tesseract drops or misreads accents in names ("Göran" -> "G6ran").
+    # Measured on the synthetic scans: recall of accented names 0.54 -> 0.81,
+    # OCR 30-40 % slower; the sample PDFs keep 55/55 (decisions-detail §4).
+    ocr_language: str = Field(default="eng+spa+deu+fra", min_length=1)
     # Tesseract page segmentation mode 3: fully automatic layout analysis
     # (Tesseract's own default), which fits memos and reports.
     ocr_page_segmentation_mode: int = Field(default=3, ge=0, le=13)

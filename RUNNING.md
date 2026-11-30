@@ -45,7 +45,7 @@ seconds.
 | Tool | Why | Install (macOS) |
 |---|---|---|
 | [uv](https://docs.astral.sh/uv/) | Python 3.12 and the dependencies | `brew install uv` |
-| Tesseract 5 with English data | OCR | `brew install tesseract` (Debian/Ubuntu: `apt install tesseract-ocr`) |
+| Tesseract 5 with English, Spanish, German and French data | OCR | `brew install tesseract tesseract-lang` (Debian/Ubuntu: `apt install tesseract-ocr tesseract-ocr-spa tesseract-ocr-deu tesseract-ocr-fra`); with English only, set `DOCINT_OCR_LANGUAGE=eng` |
 | Ollama (optional) | Local LLM for `/api/ask` | `brew install ollama` |
 
 ### Start

@@ -21,7 +21,7 @@ jobs:
 
       # The OCR adapter calls the Tesseract binary, which is not a Python package.
       - name: Install Tesseract
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-spa tesseract-ocr-deu tesseract-ocr-fra
 
       # uv reads the Python version from .python-version and installs it.
       # setup-uv publishes exact tags only (no floating "v10").
@@ -51,7 +51,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Install Tesseract
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-spa tesseract-ocr-deu tesseract-ocr-fra
 
       # setup-uv publishes exact tags only (no floating "v10").
       - uses: astral-sh/setup-uv@v10.4.0

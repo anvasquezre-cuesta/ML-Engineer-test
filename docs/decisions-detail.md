@@ -134,9 +134,25 @@ size limit is enforced from the headers, before the body arrives.
     poor scans and photos but heavier and slower on CPU; OCR-free document
     models (Donut, Nougat) give no word boxes; vision-language models and
     cloud OCR are covered in `DESIGN.md` §5.
+- **Languages: English, Spanish, German and French** (`eng+spa+deu+fra`).
+  With English data only, Tesseract drops or misreads accents in names
+  (`Göran` → `G6ran`), so the NER misses them or the name comes back
+  misspelled.
+
+  | Languages (measured, synthetic scans) | Accented names found (exact / ignoring accents) | F1 exact / ignoring accents | OCR time per page |
+  |---|---|---|---|
+  | `eng` | 0.16 / 0.54 | 0.80 / 0.86 | 1× |
+  | **`eng+spa+deu+fra`** | **0.37 / 0.81** | **0.84 / 0.91** | **~1.3–1.4×** |
+  | `eng` + 7 European languages | 0.39 / 0.81 | 0.85 / 0.91 | ~1.6× |
+
+  Four languages give the gain; more only cost time. The samples keep 55/55
+  (their text changes in one word: `AI` read as `Al`). Accents are still
+  often misread at 150 DPI (`Döring` → `Dóring`); the fuzzy matcher ignores
+  accents, so matching is not affected. Deployments with English documents
+  only can set `DOCINT_OCR_LANGUAGE=eng`.
 - **Pages are rendered with PyMuPDF at 200 DPI, in grayscale.**
 
-  | DPI (measured) | OCR s/page | Mean confidence | Text vs 300 DPI |
+  | DPI (measured, English only) | OCR s/page | Mean confidence | Text vs 300 DPI |
   |---|---|---|---|
   | 150 | 0.35 | 95.1 | identical |
   | **200** | **0.43** | **95.4** | **identical** |
@@ -535,10 +551,10 @@ into `eval/RESULTS.md`.
 
 | Stage | Compared | Result | Decision |
 |---|---|---|---|
-| Extraction | 150 / 200 / 300 DPI × spaCy `sm` / `md` / `lg` / `trf` | `trf` finds 55/55 at every resolution; F1 `lg` 0.99, `md` 0.96, `sm` 0.88. Resolution only changes OCR time (~330 → 515 ms per page) | 200 DPI + `trf` (§4, §7) |
+| Extraction | 150 / 200 / 300 DPI × spaCy `sm` / `md` / `lg` / `trf` | `trf` finds 55/55 at every resolution; F1 `lg` 0.99, `md` 0.96, `sm` 0.88. Resolution only changes OCR time (~490 → 670 ms per page with four languages) | 200 DPI + `trf` (§4, §7) |
 | Fuzzy matching | 8 scorers × thresholds 0.80–0.95 | `max(ratio, token_sort_ratio)` at 0.90 has the best F1 (0.84, recall 0.94); without normalisation 0.71. Errors: nicknames, and different names one or two letters apart | Kept (§8) |
 | Retrieval | MiniLM, `bge-small` × 300 / 500 / 800-character chunks | MiniLM at 500: answer in the top 3 for 18/18, MRR 0.87; `bge-small` not clearly better and slower per query; no similarity threshold separates unanswerable questions | Kept (§9) |
-| Synthetic scans | Service defaults on clean / mild / strong scans | Strict F1 0.80 [0.76, 0.84] (P 0.86, R 0.75); normalised F1 0.86. Clean and mild alike (R 0.84 / 0.83), strong R 0.57. **Boxes:** mean IoU 0.93, 99 % at IoU >= 0.75. Weak spots: accented names (OCR `eng` drops or misreads accents, `Göran` → `G6ran`: R 0.16 strict, 0.54 normalised), the monospaced form (Tesseract's automatic layout split its lines into false columns: R 0.58), hyphenated surnames (0.63); invented names are mostly misspelled accented names and a few headings | Boxes confirmed; next steps in `DECISIONS.md` (OCR languages, segmentation mode per document type) |
+| Synthetic scans | Service defaults on clean / mild / strong scans; OCR languages (§4); page-segmentation mode 3 vs 4 | Strict F1 0.84 [0.80, 0.88] (P 0.91, R 0.79); normalised F1 0.91. Clean and mild alike (R 0.87 / 0.88), strong R 0.62. **Boxes:** mean IoU 0.93, 99 % at IoU >= 0.75. With English OCR only: F1 0.80, accented names R 0.54 even ignoring accents. Weak spot: the most degraded forms (90 of the 101 names missed on forms): thin monospaced text on a noisy grey page, where Tesseract returns no words. Mode 4 (one column) does not help them (form R 0.60 → 0.61) and breaks two-column text (R 0.89 → 0.73) | Four OCR languages (§4); mode 3 kept; image clean-up before OCR is a next step (`DECISIONS.md`) |
 | Answering | `qwen2.5:3b`, `qwen2.5:7b` through Ollama and `gpt-5.4-mini` through OpenAI, with and without provider-enforced JSON | With a free-text refusal, `3b` reworded it for 3 of 6 unanswerable questions, which went out with sources. With the JSON reply and cited excerpts (§9): `7b` 24/24, ~2 s per answer, ~1.06 sources per answer, source precision 0.97; `3b` 22/24, ~0.7–1 s, precision 0.94 (one wrong fact about something the documents do not state, one right answer citing the wrong page); the same with the schema enforced. ~825 prompt and ~30 answer tokens per question. `gpt-5.4-mini`: 24/24, source precision 1.0, ~0.8 s; enforcing the schema adds ~160 prompt tokens per question (the schema is counted as input) | JSON reply with cited excerpts, enforced where supported; `7b` locally; `3b` only where memory is short (§14); an API model where data may leave the infrastructure |
 
 - **Box positions** are reviewed in the audit viewer on the three samples,
