@@ -4,13 +4,20 @@ from collections import Counter
 
 import pytest
 
+from app.domain.models import Box
 from eval.metrics import (
     DetectionCounts,
+    Interval,
+    bootstrap_f1_interval,
+    box_iou,
     compare_labels,
     compare_occurrences,
     hit_at_k,
+    match_boxes,
     percentile,
     reciprocal_rank,
+    share_at_least,
+    wilson_interval,
 )
 
 
@@ -86,3 +93,94 @@ def test_percentile_returns_a_measured_value() -> None:
 def test_percentile_rejects_bad_input(values: list[float], percent: float) -> None:
     with pytest.raises(ValueError):
         percentile(values, percent)
+
+
+def test_wilson_interval_matches_a_known_value() -> None:
+    # 8 of 10: the published Wilson 95 % interval is about [0.490, 0.943].
+    interval = wilson_interval(8, 10)
+
+    assert interval.low == pytest.approx(0.4902, abs=1e-3)
+    assert interval.high == pytest.approx(0.9433, abs=1e-3)
+
+
+def test_wilson_interval_of_a_perfect_score_still_has_a_lower_bound() -> None:
+    # Recall 55/55 on the sample PDFs: the true recall could be as low as ~0.935.
+    interval = wilson_interval(55, 55)
+
+    assert interval.low == pytest.approx(55 / (55 + 1.959963984540054**2))
+    assert interval.high == 1.0
+
+
+def test_wilson_interval_without_trials_is_uninformative() -> None:
+    assert wilson_interval(0, 0) == Interval(0.0, 1.0)
+
+
+def test_wilson_interval_rejects_more_successes_than_trials() -> None:
+    with pytest.raises(ValueError):
+        wilson_interval(3, 2)
+
+
+def test_bootstrap_interval_contains_the_f1_and_is_reproducible() -> None:
+    documents = [DetectionCounts(9, 1, 0), DetectionCounts(5, 0, 5), DetectionCounts(10, 0, 0)]
+    overall_f1 = sum(documents, DetectionCounts(0, 0, 0)).f1
+
+    first = bootstrap_f1_interval(documents, resamples=500, seed=1)
+    second = bootstrap_f1_interval(documents, resamples=500, seed=1)
+
+    assert first == second
+    assert first.low <= overall_f1 <= first.high
+    assert first.low < first.high
+
+
+def test_bootstrap_interval_is_a_point_when_every_document_is_the_same() -> None:
+    documents = [DetectionCounts(4, 1, 1)] * 5
+
+    interval = bootstrap_f1_interval(documents, resamples=100, seed=1)
+
+    assert interval.low == interval.high == pytest.approx(documents[0].f1)
+
+
+def test_bootstrap_interval_needs_documents() -> None:
+    with pytest.raises(ValueError):
+        bootstrap_f1_interval([], resamples=10, seed=1)
+
+
+def test_iou_of_equal_disjoint_and_half_overlapping_boxes() -> None:
+    box = Box(0, 0, 10, 10)
+
+    assert box_iou(box, box) == 1.0
+    assert box_iou(box, Box(20, 20, 5, 5)) == 0.0
+    # Overlap 5 x 10 = 50; union 100 + 100 - 50 = 150.
+    assert box_iou(box, Box(5, 0, 10, 10)) == pytest.approx(50 / 150)
+
+
+def test_boxes_that_only_touch_do_not_overlap() -> None:
+    assert box_iou(Box(0, 0, 10, 10), Box(10, 0, 10, 10)) == 0.0
+
+
+def test_match_boxes_pairs_each_label_with_its_closest_prediction() -> None:
+    first_label, second_label = Box(0, 0, 10, 10), Box(0, 100, 10, 10)
+    predictions = [Box(0, 101, 10, 10), Box(1, 0, 10, 10)]  # in the other order
+
+    ious = match_boxes([first_label, second_label], predictions)
+
+    assert ious == [
+        pytest.approx(box_iou(first_label, predictions[1])),
+        pytest.approx(box_iou(second_label, predictions[0])),
+    ]
+
+
+def test_match_boxes_uses_each_prediction_once() -> None:
+    labels = [Box(0, 0, 10, 10), Box(0, 0, 10, 10)]
+
+    ious = match_boxes(labels, [Box(0, 0, 10, 10)])
+
+    assert ious == [1.0, None]
+
+
+def test_match_boxes_leaves_a_label_unmatched_without_overlap() -> None:
+    assert match_boxes([Box(0, 0, 10, 10)], [Box(50, 50, 10, 10)]) == [None]
+
+
+def test_share_at_least_counts_values_on_the_threshold() -> None:
+    assert share_at_least([0.4, 0.5, 0.9, 1.0], 0.5) == 0.75

@@ -5,9 +5,15 @@ Pure functions with no I/O, so they are unit tested like the service code
 """
 
 import math
+import random
 from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
+
+from app.domain.models import Box
+
+# Two-sided 95 % quantile of the standard normal distribution.
+Z_95 = 1.959963984540054
 
 
 @dataclass(frozen=True)
@@ -136,3 +142,144 @@ def percentile(values: Sequence[float], percent: float) -> float:
     ordered = sorted(values)
     rank = math.ceil(percent / 100 * len(ordered))
     return ordered[rank - 1]
+
+
+@dataclass(frozen=True)
+class Interval:
+    """A confidence interval for a share between 0 and 1."""
+
+    low: float
+    high: float
+
+
+def wilson_interval(successes: int, trials: int, z: float = Z_95) -> Interval:
+    """Wilson score interval for a proportion (95 % by default).
+
+    Preferred over the textbook ``p ± z·sqrt(p(1-p)/n)`` because that one
+    collapses to a zero-width interval when ``p`` is 0 or 1 (recall 55/55
+    would read as "exactly 1.0"), while Wilson still says how low it may be.
+
+    It assumes independent trials. Names on one page are not fully
+    independent, so ``bootstrap_f1_interval`` resamples whole documents.
+
+    Args:
+        successes: e.g. true positives.
+        trials: e.g. true positives + false negatives for recall.
+        z: the normal quantile for the confidence level.
+
+    Returns:
+        The interval; ``[0, 1]`` when there are no trials (nothing is known).
+
+    Raises:
+        ValueError: if ``successes`` is negative or above ``trials``.
+    """
+    if not 0 <= successes <= trials:
+        raise ValueError(f"need 0 <= successes <= trials, got {successes} of {trials}")
+    if trials == 0:
+        return Interval(0.0, 1.0)
+    share = successes / trials
+    z_squared = z * z
+    denominator = 1 + z_squared / trials
+    centre = (share + z_squared / (2 * trials)) / denominator
+    half_width = (
+        z * math.sqrt(share * (1 - share) / trials + z_squared / (4 * trials * trials))
+    ) / denominator
+    return Interval(max(0.0, centre - half_width), min(1.0, centre + half_width))
+
+
+def bootstrap_f1_interval(
+    counts_per_document: Sequence[DetectionCounts],
+    resamples: int,
+    seed: int,
+    confidence: float = 0.95,
+) -> Interval:
+    """Percentile bootstrap interval for the F1 of a dataset.
+
+    Draws as many documents as there are, with replacement, sums their counts
+    and computes F1; repeated ``resamples`` times. Resampling whole documents
+    keeps the names of one document together, so a document that is hard as
+    a whole (a bad scan) widens the interval as it should.
+
+    Args:
+        counts_per_document: the detection counts of each document.
+        resamples: how many bootstrap samples to draw (e.g. 2000).
+        seed: seed of the random generator, so the interval is reproducible.
+        confidence: the coverage of the interval, between 0 and 1.
+
+    Returns:
+        The interval between the matching percentiles of the resampled F1s.
+
+    Raises:
+        ValueError: if there are no documents or ``resamples`` is not positive.
+    """
+    if not counts_per_document:
+        raise ValueError("bootstrap of an empty list of documents")
+    if resamples <= 0:
+        raise ValueError(f"resamples must be positive, got {resamples}")
+    rng = random.Random(seed)
+    resampled_f1s: list[float] = []
+    for _ in range(resamples):
+        sample = rng.choices(counts_per_document, k=len(counts_per_document))
+        resampled_f1s.append(sum(sample, DetectionCounts(0, 0, 0)).f1)
+    tail_percent = (1 - confidence) / 2 * 100
+    return Interval(
+        low=percentile(resampled_f1s, tail_percent),
+        high=percentile(resampled_f1s, 100 - tail_percent),
+    )
+
+
+def box_iou(first: Box, second: Box) -> float:
+    """Intersection over union of two boxes in the same unit: 0 (apart) to 1 (equal)."""
+    overlap_width = min(first.x + first.width, second.x + second.width) - max(first.x, second.x)
+    overlap_height = min(first.y + first.height, second.y + second.height) - max(first.y, second.y)
+    if overlap_width <= 0 or overlap_height <= 0:
+        return 0.0
+    intersection = overlap_width * overlap_height
+    union = first.width * first.height + second.width * second.height - intersection
+    return intersection / union
+
+
+def match_boxes(expected: Sequence[Box], predicted: Sequence[Box]) -> list[float | None]:
+    """Pair labelled and predicted boxes one to one, best overlap first.
+
+    Used per (page, name): a name that appears twice on a page has two
+    labelled boxes and should have two predicted ones. Greedy matching takes
+    the overlapping pair with the highest IoU, removes both, and repeats.
+    It is not guaranteed optimal, but boxes of different occurrences rarely
+    overlap, so in practice it gives the same pairs.
+
+    Args:
+        expected: the labelled boxes.
+        predicted: the boxes the service returned.
+
+    Returns:
+        For each expected box, in order, the IoU with its matched predicted
+        box, or ``None`` if no remaining predicted box overlaps it.
+    """
+    candidate_pairs = [
+        (box_iou(expected_box, predicted_box), expected_index, predicted_index)
+        for expected_index, expected_box in enumerate(expected)
+        for predicted_index, predicted_box in enumerate(predicted)
+    ]
+    overlapping_pairs = sorted(
+        (pair for pair in candidate_pairs if pair[0] > 0), key=lambda pair: pair[0], reverse=True
+    )
+
+    iou_by_expected: list[float | None] = [None] * len(expected)
+    used_predicted: set[int] = set()
+    for iou, expected_index, predicted_index in overlapping_pairs:
+        if iou_by_expected[expected_index] is None and predicted_index not in used_predicted:
+            iou_by_expected[expected_index] = iou
+            used_predicted.add(predicted_index)
+    return iou_by_expected
+
+
+def share_at_least(values: Sequence[float], threshold: float) -> float:
+    """Share of ``values`` that are at or above ``threshold``.
+
+    Raises:
+        ValueError: if ``values`` is empty.
+    """
+    if not values:
+        raise ValueError("share of an empty sequence")
+    return sum(1 for value in values if value >= threshold) / len(values)
