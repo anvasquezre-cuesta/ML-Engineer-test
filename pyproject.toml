@@ -43,12 +43,14 @@ dev = [
 
 [dependency-groups]
 # Only for the benchmark in eval/: the smaller spaCy models it compares with
-# the service's model. Installed with `uv sync --extra dev --group eval`; never
-# part of the service or its Docker image.
+# the service's model, and Faker for the names in the synthetic scans.
+# Installed with `uv sync --extra dev --group eval`; never part of the service
+# or its Docker image.
 eval = [
     "en-core-web-sm",
     "en-core-web-md",
     "en-core-web-lg",
+    "faker>=40.63.0",
 ]
 
 [tool.uv.sources]

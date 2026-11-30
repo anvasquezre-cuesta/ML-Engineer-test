@@ -23,3 +23,6 @@ venv/
 .DS_Store
 .idea/
 .vscode/
+
+# Generated synthetic scans (regenerated from the seed: eval/synthetic/generate.py)
+/eval/synthetic/out/
