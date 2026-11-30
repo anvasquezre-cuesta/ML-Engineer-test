@@ -118,3 +118,11 @@ def test_env_example_documents_every_setting_with_its_default() -> None:
 
     assert documented_names == expected_names
     assert Settings(_env_file=env_example_path) == Settings(_env_file=None)
+
+
+@pytest.mark.parametrize("size_px", [1, 2, 4])
+def test_median_filter_must_be_off_or_an_odd_size_from_three(size_px: int) -> None:
+    with pytest.raises(ValidationError, match="median filter size"):
+        Settings(_env_file=None, ocr_median_filter_px=size_px)
+
+    assert Settings(_env_file=None, ocr_median_filter_px=0).ocr_median_filter_px == 0

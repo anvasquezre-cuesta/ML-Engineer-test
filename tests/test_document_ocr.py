@@ -1,9 +1,11 @@
 """Tests for ``DocumentOcrService`` with a fake OCR engine."""
 
 import pytest
+from PIL import Image
 
 from app.domain.errors import DocumentTooLargeError, OcrFailedError
 from app.domain.models import Box
+from app.services import document_ocr
 from app.services.document_ocr import DocumentOcrService
 from tests.fakes import FakeOcrEngine
 from tests.pdf_builders import make_blank_pdf, make_pdf, make_rotated_pdf
@@ -29,6 +31,7 @@ def make_service(
     max_pixels_per_page: int = 25_000_000,
     time_budget_seconds: float = 60.0,
     clock: SteppingClock | None = None,
+    median_filter_px: int = 0,
 ) -> DocumentOcrService:
     return DocumentOcrService(
         ocr_engine=ocr_engine,
@@ -37,6 +40,7 @@ def make_service(
         max_pages=10,
         max_pixels_per_page=max_pixels_per_page,
         time_budget_seconds=time_budget_seconds,
+        median_filter_px=median_filter_px,
         clock=clock or SteppingClock(step_seconds=0.0),
     )
 
@@ -123,3 +127,21 @@ def test_rotated_page_is_read_as_displayed() -> None:
     # Boxes are relative to the page as a viewer shows it: landscape here.
     assert (page.width_pt, page.height_pt) == (792, 612)
     assert engine.image_sizes_seen == [(2200, 1700)]
+
+
+def test_each_page_image_is_cleaned_with_the_configured_filter(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    filter_sizes_used: list[int] = []
+
+    def recording_cleanup(image: Image.Image, median_filter_px: int) -> Image.Image:
+        filter_sizes_used.append(median_filter_px)
+        return image
+
+    monkeypatch.setattr(document_ocr, "remove_speckle_noise", recording_cleanup)
+    engine = FakeOcrEngine()
+
+    make_service(engine, median_filter_px=3).read(make_pdf(["first", "second"]))
+
+    assert filter_sizes_used == [3, 3]
+    assert len(engine.image_sizes_seen) == 2

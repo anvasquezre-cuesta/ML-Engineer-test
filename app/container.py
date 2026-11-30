@@ -145,6 +145,7 @@ def build_document_ocr(settings: Settings) -> DocumentOcrService:
         max_pages=settings.max_pages_per_document,
         max_pixels_per_page=settings.max_pixels_per_page,
         time_budget_seconds=settings.ocr_document_time_budget_seconds,
+        median_filter_px=settings.ocr_median_filter_px,
     )
 
 

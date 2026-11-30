@@ -20,6 +20,7 @@ from app.domain.errors import DocumentTooLargeError, OcrFailedError
 from app.domain.models import OcrPage, OcrWord, PageWord, RenderedPage
 from app.domain.ports import OcrEngine
 from app.services.coordinates import pixel_box_to_points
+from app.services.image_cleanup import remove_speckle_noise
 from app.services.pdf_pages import ensure_pages_fit_pixel_budget, open_pdf, render_page
 from app.timing import elapsed_ms
 
@@ -37,6 +38,7 @@ class DocumentOcrService:
         max_pages: int,
         max_pixels_per_page: int,
         time_budget_seconds: float,
+        median_filter_px: int = 0,
         clock: Callable[[], float] = time.monotonic,
     ) -> None:
         """Store the OCR engine and the limits.
@@ -48,6 +50,8 @@ class DocumentOcrService:
             max_pages: largest accepted number of pages.
             max_pixels_per_page: largest accepted rendered page (width x height).
             time_budget_seconds: longest time reading one document may take.
+            median_filter_px: median filter applied to each page image before
+                OCR (0: none); see ``image_cleanup``.
             clock: returns the current time in seconds; tests pass a fake
                 one so they do not have to wait.
         """
@@ -57,6 +61,7 @@ class DocumentOcrService:
         self._max_pages = max_pages
         self._max_pixels_per_page = max_pixels_per_page
         self._time_budget_seconds = time_budget_seconds
+        self._median_filter_px = median_filter_px
         self._clock = clock
 
     def read(self, pdf_bytes: bytes) -> list[OcrPage]:
@@ -119,9 +124,10 @@ class DocumentOcrService:
         rendered_page = render_page(page, self._render_dpi)
         render_ms = elapsed_ms(render_started_at)
 
+        page_image = remove_speckle_noise(rendered_page.image, self._median_filter_px)
         ocr_started_at = time.perf_counter()
         try:
-            ocr_words = self._ocr_engine.read_words(rendered_page.image)
+            ocr_words = self._ocr_engine.read_words(page_image)
         except OcrFailedError as error:
             raise OcrFailedError(f"OCR failed on page {rendered_page.page_number}") from error
         ocr_ms = elapsed_ms(ocr_started_at)

@@ -1,5 +1,5 @@
 {
-  "run_at": "2026-11-30T19:39:03+00:00",
+  "run_at": "2026-11-30T20:06:34+00:00",
   "machine": "Darwin arm64, Python 3.12.13",
   "results": [
     {
@@ -7,6 +7,76 @@
       "render_dpi": 150,
       "ner_model": "en_core_web_sm",
       "preset": "light",
+      "precision": 0.846,
+      "recall": 0.8,
+      "f1": 0.822,
+      "true_positives": 44,
+      "false_positives": 8,
+      "false_negatives": 11,
+      "errors": [
+        {
+          "file": "company_memo.pdf",
+          "page": 0,
+          "missed": {
+            "Margaret Thompson": 1
+          },
+          "extra": {
+            "Margaret Thompson Chiet": 1
+          }
+        },
+        {
+          "file": "meeting_minutes.pdf",
+          "page": 0,
+          "missed": {
+            "Richard Hernandez": 1,
+            "Elizabeth Park": 2,
+            "Thomas Muller": 1,
+            "Jennifer Liu": 2
+          },
+          "extra": {
+            "DIRECTORS - MEETING MINUTES Date": 1,
+            "Jenniter Liu": 1,
+            "- Thomas Muller": 1
+          }
+        },
+        {
+          "file": "research_report.pdf",
+          "page": 0,
+          "missed": {
+            "Lucas Zimmermann": 1,
+            "Anna Kowalski": 1,
+            "Raj Krishnamurthy": 1
+          },
+          "extra": {
+            "Anna Kowalski Notable Developed": 1,
+            "Raj Krishnamurthy Notable": 1,
+            "RESEARCH DEPARTMENT - ANNUAL": 1
+          }
+        },
+        {
+          "file": "research_report.pdf",
+          "page": 1,
+          "missed": {
+            "Fatima Al-Rashidi": 1
+          },
+          "extra": {
+            "Fatima Al-Rashidi New": 1
+          }
+        }
+      ],
+      "ocr_word_count": 688,
+      "ocr_ms_per_page_p50": 793,
+      "ocr_ms_per_page_p95": 825,
+      "ner_ms_per_page_p50": 7,
+      "ner_ms_per_page_p95": 10,
+      "load_ms": 176,
+      "peak_memory_mb": 737.2
+    },
+    {
+      "config": "dpi200-sm",
+      "render_dpi": 200,
+      "ner_model": "en_core_web_sm",
+      "preset": null,
       "precision": 0.889,
       "recall": 0.873,
       "f1": 0.881,
@@ -44,61 +114,12 @@
         }
       ],
       "ocr_word_count": 689,
-      "ocr_ms_per_page_p50": 477,
-      "ocr_ms_per_page_p95": 493,
+      "ocr_ms_per_page_p50": 624,
+      "ocr_ms_per_page_p95": 644,
       "ner_ms_per_page_p50": 7,
-      "ner_ms_per_page_p95": 11,
-      "load_ms": 185,
-      "peak_memory_mb": 729.5
-    },
-    {
-      "config": "dpi200-sm",
-      "render_dpi": 200,
-      "ner_model": "en_core_web_sm",
-      "preset": null,
-      "precision": 0.889,
-      "recall": 0.873,
-      "f1": 0.881,
-      "true_positives": 48,
-      "false_positives": 6,
-      "false_negatives": 7,
-      "errors": [
-        {
-          "file": "meeting_minutes.pdf",
-          "page": 0,
-          "missed": {
-            "Elizabeth Park": 2,
-            "Thomas Muller": 1,
-            "Jennifer Liu": 1
-          },
-          "extra": {
-            "- Thomas Muller": 1,
-            "- Jennifer Liu": 1,
-            "DIRECTORS - MEETING MINUTES Date": 1
-          }
-        },
-        {
-          "file": "research_report.pdf",
-          "page": 0,
-          "missed": {
-            "Lucas Zimmermann": 1,
-            "Anna Kowalski": 1,
-            "Raj Krishnamurthy": 1
-          },
-          "extra": {
-            "Anna Kowalski Notable": 1,
-            "RESEARCH DEPARTMENT - ANNUAL": 1,
-            "Raj Krishnamurthy Notable": 1
-          }
-        }
-      ],
-      "ocr_word_count": 689,
-      "ocr_ms_per_page_p50": 545,
-      "ocr_ms_per_page_p95": 573,
-      "ner_ms_per_page_p50": 7,
-      "ner_ms_per_page_p95": 8,
-      "load_ms": 163,
-      "peak_memory_mb": 791.8
+      "ner_ms_per_page_p95": 9,
+      "load_ms": 174,
+      "peak_memory_mb": 788.9
     },
     {
       "config": "dpi200-md",
@@ -133,12 +154,12 @@
         }
       ],
       "ocr_word_count": 689,
-      "ocr_ms_per_page_p50": 545,
-      "ocr_ms_per_page_p95": 574,
-      "ner_ms_per_page_p50": 8,
-      "ner_ms_per_page_p95": 11,
-      "load_ms": 408,
-      "peak_memory_mb": 1042.2
+      "ocr_ms_per_page_p50": 619,
+      "ocr_ms_per_page_p95": 642,
+      "ner_ms_per_page_p50": 9,
+      "ner_ms_per_page_p95": 17,
+      "load_ms": 433,
+      "peak_memory_mb": 1034.1
     },
     {
       "config": "dpi200-lg",
@@ -162,32 +183,64 @@
         }
       ],
       "ocr_word_count": 689,
-      "ocr_ms_per_page_p50": 547,
-      "ocr_ms_per_page_p95": 572,
+      "ocr_ms_per_page_p50": 619,
+      "ocr_ms_per_page_p95": 640,
       "ner_ms_per_page_p50": 8,
-      "ner_ms_per_page_p95": 9,
-      "load_ms": 521,
-      "peak_memory_mb": 1402.8
+      "ner_ms_per_page_p95": 10,
+      "load_ms": 563,
+      "peak_memory_mb": 1412.0
     },
     {
       "config": "dpi150-trf",
       "render_dpi": 150,
       "ner_model": "en_core_web_trf",
       "preset": null,
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1": 1.0,
-      "true_positives": 55,
-      "false_positives": 0,
-      "false_negatives": 0,
-      "errors": [],
-      "ocr_word_count": 689,
-      "ocr_ms_per_page_p50": 488,
-      "ocr_ms_per_page_p95": 504,
-      "ner_ms_per_page_p50": 72,
-      "ner_ms_per_page_p95": 81,
-      "load_ms": 808,
-      "peak_memory_mb": 2975.5
+      "precision": 0.944,
+      "recall": 0.927,
+      "f1": 0.936,
+      "true_positives": 51,
+      "false_positives": 3,
+      "false_negatives": 4,
+      "errors": [
+        {
+          "file": "company_memo.pdf",
+          "page": 0,
+          "missed": {
+            "Margaret Thompson": 1,
+            "James Anderson": 1
+          },
+          "extra": {
+            "Margaret Thompson Chiet": 1
+          }
+        },
+        {
+          "file": "meeting_minutes.pdf",
+          "page": 0,
+          "missed": {
+            "Jennifer Liu": 1
+          },
+          "extra": {
+            "Jenniter Liu": 1
+          }
+        },
+        {
+          "file": "research_report.pdf",
+          "page": 1,
+          "missed": {
+            "Fatima Al-Rashidi": 1
+          },
+          "extra": {
+            "Fatima Al-": 1
+          }
+        }
+      ],
+      "ocr_word_count": 688,
+      "ocr_ms_per_page_p50": 795,
+      "ocr_ms_per_page_p95": 811,
+      "ner_ms_per_page_p50": 61,
+      "ner_ms_per_page_p95": 78,
+      "load_ms": 900,
+      "peak_memory_mb": 2959.2
     },
     {
       "config": "dpi200-trf",
@@ -202,12 +255,12 @@
       "false_negatives": 0,
       "errors": [],
       "ocr_word_count": 689,
-      "ocr_ms_per_page_p50": 552,
-      "ocr_ms_per_page_p95": 580,
-      "ner_ms_per_page_p50": 68,
-      "ner_ms_per_page_p95": 82,
-      "load_ms": 728,
-      "peak_memory_mb": 2961.0
+      "ocr_ms_per_page_p50": 618,
+      "ocr_ms_per_page_p95": 649,
+      "ner_ms_per_page_p50": 73,
+      "ner_ms_per_page_p95": 78,
+      "load_ms": 778,
+      "peak_memory_mb": 2971.6
     },
     {
       "config": "dpi300-trf",
@@ -222,12 +275,12 @@
       "false_negatives": 0,
       "errors": [],
       "ocr_word_count": 689,
-      "ocr_ms_per_page_p50": 668,
-      "ocr_ms_per_page_p95": 693,
-      "ner_ms_per_page_p50": 67,
-      "ner_ms_per_page_p95": 87,
-      "load_ms": 733,
-      "peak_memory_mb": 2964.5
+      "ocr_ms_per_page_p50": 792,
+      "ocr_ms_per_page_p95": 831,
+      "ner_ms_per_page_p50": 73,
+      "ner_ms_per_page_p95": 78,
+      "load_ms": 795,
+      "peak_memory_mb": 2972.5
     }
   ]
 }

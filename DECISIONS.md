@@ -30,8 +30,9 @@ together.
   and French.** Measured: the same text as 300 DPI, a third of the memory of
   RGB. The extra languages keep accents in names (synthetic scans: accented
   names found 0.81 of the time, 0.54 with English only) for 30–40 % more OCR
-  time (0.55 s per page); the samples keep 55/55. No confidence filter:
-  correct words can score low.
+  time; a 3-pixel median filter before OCR removes scanner speckle (noisiest
+  synthetic scans: recall 0.62 → 0.82, clean ones 1–3 points lower). The
+  samples keep 55/55. No confidence filter: correct words can score low.
   [§4](docs/decisions-detail.md#4-ocr)
 - **Boxes in PDF points, top-left origin of the page as displayed**, scaled
   from real image and page sizes: what pdf.js draws, so the viewer needs no
@@ -88,7 +89,7 @@ together.
 | One-word names (`Dr. Chen`) | Allowing them adds false positives | `DOCINT_NER_MIN_NAME_WORDS=1`, or link a surname to a full name found earlier |
 | Middle names and initials in matching | `Robert James Chen` vs `Robert Chen` scores 0.79 and does not match | Compare first and last names separately, tolerate middle names and initials, OCR-aware edit costs, a nickname table; each measured in `eval/` |
 | A wrapped name as one entry | The contract gives `ExtractedName` one box | One entry per line today, so a client counts it twice; a list of boxes would need a contract change |
-| Image clean-up before OCR | On the most degraded synthetic scans recall is 0.62; on thin monospaced text over a noisy grey background Tesseract returns no words at all | A 3-pixel median filter before OCR recovered such a page (0 → 81 words); add it as a setting and measure all three degradation levels and the samples, since it can blur clean text. A deep-learning OCR (docTR, PaddleOCR) is the heavier alternative |
+| Clean-up only where needed | The median filter costs 1–3 points of recall on clean scans | Read each page without it and retry with it only when the page returns few or low-confidence words; measure with `eval/run_synthetic.py`. A deep-learning OCR (docTR, PaddleOCR) is the heavier alternative for poor scans |
 | Hybrid retrieval (BM25), a reranker, chunks that follow the layout | Retrieval is saturated on the samples (answer in the top 3 for 18/18); the miss found by manual testing (a person asked about by first name only) was the model, not retrieval ([§9](docs/decisions-detail.md#9-retrieval-augmented-generation)) | At scale: a chunk listing many people scores only ~0.2 against a question about one of them, so add keyword search fused with the vectors, one chunk per list entry, and a reranker; first add such questions to `eval/` to measure it |
 | LLM fallback | One configured provider | A `FallbackLlmClient` wrapping two `LlmClient`s, built in `container.py` |
 | pdf.js served by the service | Pinned CDN version is simpler | Serve its two files from `app/static` for air-gapped use |

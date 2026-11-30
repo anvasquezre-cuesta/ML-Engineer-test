@@ -76,7 +76,7 @@ flowchart LR
 ## 4. Scaling to 1,000+ PDFs per hour
 
 1,000 PDFs/hour ≈ 0.6 pages/s. Measured per page on one CPU core: OCR
-≈ 0.55 s, NER ≈ 0.08 s, so the average load is under one core; peaks, long
+≈ 0.6 s, NER ≈ 0.08 s, so the average load is under one core; peaks, long
 documents and memory decide the sizing.
 
 - **Asynchronous jobs:** the API stores the file, enqueues a job and returns

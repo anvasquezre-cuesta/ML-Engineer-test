@@ -110,7 +110,7 @@ for any generated document.
 - **Load times are with a warm disk cache** (models already downloaded and
   recently read); a cold container start is slower.
 - **Not run** (argued in `DESIGN.md` §5 and in the options not built in
-  `DECISIONS.md`): image clean-up before OCR, cloud OCR, deep-learning OCR, vision-language models,
+  `DECISIONS.md`): clean-up only on pages that read badly, cloud OCR, deep-learning OCR, vision-language models,
   LLM-based NER, hybrid BM25 retrieval and rerankers (cost, data leaving the
   infrastructure, or setup time for little expected gain on clean typed
   scans; retrieval is already saturated on 12 chunks). API LLMs are run:

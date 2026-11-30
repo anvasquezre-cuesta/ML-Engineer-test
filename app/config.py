@@ -15,6 +15,8 @@ from typing import Literal, Self
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from app.services.image_cleanup import is_valid_median_filter_size
+
 BYTES_PER_MEGABYTE = 1024 * 1024
 
 # The largest common office page, US Legal (8.5 x 14 in). At the configured
@@ -92,9 +94,16 @@ class Settings(BaseSettings):
     # Tesseract confidence is 0-100. Correct words can score low, so the
     # default keeps every word.
     ocr_min_word_confidence: float = Field(default=0.0, ge=0.0, le=100.0)
+    # Median filter applied to the page image before OCR, in pixels (odd,
+    # >= 3); 0 turns it off. It removes scanner speckle that can hide thin
+    # text from Tesseract. Measured on the synthetic scans: recall on the
+    # noisiest pages 0.62 -> 0.82, 1-3 points lower on clean ones, F1 0.84 ->
+    # 0.87; the sample PDFs keep 55/55. Sized for 200 DPI: below that it
+    # erases stroke detail, so set 0 (decisions-detail §4).
+    ocr_median_filter_px: int = Field(default=3, ge=0)
     ocr_timeout_seconds: float = Field(default=30.0, gt=0.0)
     # Total time to read one document, checked before each page. At about
-    # 0.5 s per page, a document at the page limit (100) needs about 50 s.
+    # 0.6 s per page, a document at the page limit (100) needs about 60 s.
     ocr_document_time_budget_seconds: float = Field(default=120.0, gt=0.0)
 
     # --- Named-entity recognition ---
@@ -158,6 +167,18 @@ class Settings(BaseSettings):
         if mode in PAGE_SEGMENTATION_MODES_WITHOUT_TEXT:
             raise ValueError(f"page segmentation mode {mode} returns no text; use 1 or 3-13")
         return mode
+
+    @field_validator("ocr_median_filter_px")
+    @classmethod
+    def check_median_filter_size(cls, size_px: int) -> int:
+        """Accept 0 (off) or an odd window of at least 3 pixels.
+
+        Raises:
+            ValueError: for any other size.
+        """
+        if not is_valid_median_filter_size(size_px):
+            raise ValueError(f"median filter size must be 0 or an odd number >= 3, got {size_px}")
+        return size_px
 
     @model_validator(mode="after")
     def check_common_pages_fit_the_pixel_budget(self) -> Self:

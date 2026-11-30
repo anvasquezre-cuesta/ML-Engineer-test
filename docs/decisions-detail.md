@@ -150,6 +150,24 @@ size limit is enforced from the headers, before the body arrives.
   often misread at 150 DPI (`Döring` → `Dóring`); the fuzzy matcher ignores
   accents, so matching is not affected. Deployments with English documents
   only can set `DOCINT_OCR_LANGUAGE=eng`.
+- **A 3-pixel median filter is applied to each page image before OCR**
+  (`DOCINT_OCR_MEDIAN_FILTER_PX`, 0 turns it off). Each pixel becomes the
+  median of its 3 × 3 neighbourhood: isolated specks of scanner noise go,
+  strokes wider than a pixel stay, and nothing moves, so boxes stay exact.
+  *Found* with the synthetic scans: on thin monospaced text over a noisy
+  grey page Tesseract returned no words at all; the filter recovered the
+  page (0 → 81 words).
+
+  | Median filter (measured, synthetic scans) | Recall clean / mild / strong | F1 exact [95 %] / ignoring accents |
+  |---|---|---|
+  | none | 0.87 / 0.88 / 0.62 | 0.84 [0.80, 0.88] / 0.91 |
+  | **3 px** | **0.86 / 0.85 / 0.82** | **0.87 [0.85, 0.89] / 0.94** |
+
+  It loses a little fine detail on good scans and gains much on poor ones;
+  the samples keep 55/55. The window is sized for the 200 DPI render: at
+  150 DPI the same 3 pixels cover more of each stroke and the samples drop
+  to 51/55, so set it to 0 when rendering below 200 DPI. Applying it only
+  to pages that read badly is a next step (`DECISIONS.md`).
 - **Pages are rendered with PyMuPDF at 200 DPI, in grayscale.**
 
   | DPI (measured, English only) | OCR s/page | Mean confidence | Text vs 300 DPI |
@@ -551,10 +569,10 @@ into `eval/RESULTS.md`.
 
 | Stage | Compared | Result | Decision |
 |---|---|---|---|
-| Extraction | 150 / 200 / 300 DPI × spaCy `sm` / `md` / `lg` / `trf` | `trf` finds 55/55 at every resolution; F1 `lg` 0.99, `md` 0.96, `sm` 0.88. Resolution only changes OCR time (~490 → 670 ms per page with four languages) | 200 DPI + `trf` (§4, §7) |
+| Extraction | 150 / 200 / 300 DPI × spaCy `sm` / `md` / `lg` / `trf` | Without the median filter `trf` finds 55/55 at every resolution; F1 at 200 DPI `lg` 0.99, `md` 0.96, `sm` 0.88. With the filter (the default, §4) `trf` keeps 55/55 at 200 and 300 DPI but finds 51/55 at 150. OCR ~620 ms per page at 200 DPI with four languages and the filter | 200 DPI + `trf` (§4, §7) |
 | Fuzzy matching | 8 scorers × thresholds 0.80–0.95 | `max(ratio, token_sort_ratio)` at 0.90 has the best F1 (0.84, recall 0.94); without normalisation 0.71. Errors: nicknames, and different names one or two letters apart | Kept (§8) |
 | Retrieval | MiniLM, `bge-small` × 300 / 500 / 800-character chunks | MiniLM at 500: answer in the top 3 for 18/18, MRR 0.87; `bge-small` not clearly better and slower per query; no similarity threshold separates unanswerable questions | Kept (§9) |
-| Synthetic scans | Service defaults on clean / mild / strong scans; OCR languages (§4); page-segmentation mode 3 vs 4 | Strict F1 0.84 [0.80, 0.88] (P 0.91, R 0.79); normalised F1 0.91. Clean and mild alike (R 0.87 / 0.88), strong R 0.62. **Boxes:** mean IoU 0.93, 99 % at IoU >= 0.75. With English OCR only: F1 0.80, accented names R 0.54 even ignoring accents. Weak spot: the most degraded forms (90 of the 101 names missed on forms): thin monospaced text on a noisy grey page, where Tesseract returns no words. Mode 4 (one column) does not help them (form R 0.60 → 0.61) and breaks two-column text (R 0.89 → 0.73) | Four OCR languages (§4); mode 3 kept; image clean-up before OCR is a next step (`DECISIONS.md`) |
+| Synthetic scans | Service defaults on clean / mild / strong scans; OCR languages, median filter (§4); page-segmentation mode 3 vs 4 | Strict F1 0.87 [0.85, 0.89] (P 0.90, R 0.84); normalised F1 0.94. Recall clean / mild / strong 0.86 / 0.85 / 0.82. **Boxes:** mean IoU 0.93, 99 % at IoU >= 0.75. Steps: English OCR only F1 0.80 (accented names R 0.54 even ignoring accents); four languages 0.84; the median filter 0.87, mainly on the noisiest forms, where Tesseract had returned no words (form R 0.60 → 0.91). Mode 4 (one column) did not help those forms (0.61) and broke two-column text (R 0.89 → 0.73) | Four OCR languages and the median filter (§4); mode 3 kept |
 | Answering | `qwen2.5:3b`, `qwen2.5:7b` through Ollama and `gpt-5.4-mini` through OpenAI, with and without provider-enforced JSON | With a free-text refusal, `3b` reworded it for 3 of 6 unanswerable questions, which went out with sources. With the JSON reply and cited excerpts (§9): `7b` 24/24, ~2 s per answer, ~1.06 sources per answer, source precision 0.97; `3b` 22/24, ~0.7–1 s, precision 0.94 (one wrong fact about something the documents do not state, one right answer citing the wrong page); the same with the schema enforced. ~825 prompt and ~30 answer tokens per question. `gpt-5.4-mini`: 24/24, source precision 1.0, ~0.8 s; enforcing the schema adds ~160 prompt tokens per question (the schema is counted as input) | JSON reply with cited excerpts, enforced where supported; `7b` locally; `3b` only where memory is short (§14); an API model where data may leave the infrastructure |
 
 - **Box positions** are reviewed in the audit viewer on the three samples,

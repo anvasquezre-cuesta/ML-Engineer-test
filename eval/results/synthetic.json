@@ -1,5 +1,5 @@
 {
-  "run_at": "2026-11-30T19:44:33+00:00",
+  "run_at": "2026-11-30T20:12:04+00:00",
   "machine": "Darwin arm64, Python 3.12.13",
   "results": {
     "dataset": {
@@ -13,247 +13,247 @@
       "ocr_render_dpi": 200,
       "ner_model": "en_core_web_trf"
     },
-    "ms_per_page_p50": 906,
-    "ms_per_page_p95": 1643,
+    "ms_per_page_p50": 990,
+    "ms_per_page_p95": 1441,
     "overall": {
       "strict": {
-        "precision": 0.905,
+        "precision": 0.897,
         "precision_95": [
-          0.886,
-          0.921
+          0.878,
+          0.913
         ],
-        "recall": 0.789,
+        "recall": 0.841,
         "recall_95": [
-          0.765,
-          0.811
+          0.82,
+          0.861
         ],
-        "f1": 0.843,
-        "true_positives": 960,
-        "false_positives": 101,
-        "false_negatives": 257,
+        "f1": 0.868,
+        "true_positives": 1024,
+        "false_positives": 118,
+        "false_negatives": 193,
         "f1_95": [
-          0.804,
-          0.877
+          0.849,
+          0.887
         ],
         "boxes": {
           "labelled_boxes": 1354,
-          "matched_boxes": 1077,
-          "mean_iou": 0.933,
-          "share_iou_0.5": 0.998,
-          "share_iou_0.75": 0.994
+          "matched_boxes": 1141,
+          "mean_iou": 0.932,
+          "share_iou_0.5": 1.0,
+          "share_iou_0.75": 0.999
         },
         "by_degradation": {
           "clean": {
-            "precision": 0.904,
+            "precision": 0.903,
             "precision_95": [
-              0.87,
-              0.93
+              0.869,
+              0.929
             ],
-            "recall": 0.867,
+            "recall": 0.857,
             "recall_95": [
-              0.83,
-              0.897
+              0.819,
+              0.888
             ],
-            "f1": 0.885,
-            "true_positives": 340,
+            "f1": 0.88,
+            "true_positives": 336,
             "false_positives": 36,
-            "false_negatives": 52,
+            "false_negatives": 56,
             "boxes": {
               "labelled_boxes": 429,
-              "matched_boxes": 372,
-              "mean_iou": 0.954,
+              "matched_boxes": 367,
+              "mean_iou": 0.948,
               "share_iou_0.5": 1.0,
               "share_iou_0.75": 1.0
             }
           },
           "mild": {
-            "precision": 0.912,
+            "precision": 0.89,
             "precision_95": [
-              0.881,
-              0.936
+              0.856,
+              0.917
             ],
-            "recall": 0.876,
+            "recall": 0.85,
             "recall_95": [
-              0.841,
-              0.904
+              0.813,
+              0.881
             ],
-            "f1": 0.894,
-            "true_positives": 374,
-            "false_positives": 36,
-            "false_negatives": 53,
+            "f1": 0.869,
+            "true_positives": 363,
+            "false_positives": 45,
+            "false_negatives": 64,
             "boxes": {
               "labelled_boxes": 485,
-              "matched_boxes": 428,
-              "mean_iou": 0.947,
+              "matched_boxes": 414,
+              "mean_iou": 0.944,
               "share_iou_0.5": 1.0,
               "share_iou_0.75": 1.0
             }
           },
           "strong": {
-            "precision": 0.895,
+            "precision": 0.898,
             "precision_95": [
-              0.853,
-              0.926
+              0.862,
+              0.925
             ],
-            "recall": 0.618,
+            "recall": 0.817,
             "recall_95": [
-              0.569,
-              0.664
+              0.776,
+              0.852
             ],
-            "f1": 0.731,
-            "true_positives": 246,
-            "false_positives": 29,
-            "false_negatives": 152,
+            "f1": 0.855,
+            "true_positives": 325,
+            "false_positives": 37,
+            "false_negatives": 73,
             "boxes": {
               "labelled_boxes": 440,
-              "matched_boxes": 277,
-              "mean_iou": 0.884,
-              "share_iou_0.5": 0.993,
-              "share_iou_0.75": 0.975
+              "matched_boxes": 360,
+              "mean_iou": 0.902,
+              "share_iou_0.5": 1.0,
+              "share_iou_0.75": 0.997
             }
           }
         },
         "by_template": {
           "memo": {
-            "precision": 0.88,
+            "precision": 0.883,
             "precision_95": [
-              0.833,
-              0.914
+              0.837,
+              0.917
             ],
             "recall": 0.805,
             "recall_95": [
               0.754,
               0.848
             ],
-            "f1": 0.841,
+            "f1": 0.842,
             "true_positives": 219,
-            "false_positives": 30,
+            "false_positives": 29,
             "false_negatives": 53,
             "boxes": {
               "labelled_boxes": 313,
-              "matched_boxes": 252,
-              "mean_iou": 0.93,
+              "matched_boxes": 253,
+              "mean_iou": 0.932,
               "share_iou_0.5": 1.0,
               "share_iou_0.75": 1.0
             }
           },
           "minutes": {
-            "precision": 0.877,
+            "precision": 0.879,
             "precision_95": [
-              0.837,
-              0.909
+              0.838,
+              0.91
             ],
-            "recall": 0.838,
+            "recall": 0.847,
             "recall_95": [
-              0.794,
-              0.874
+              0.804,
+              0.882
             ],
-            "f1": 0.857,
-            "true_positives": 279,
+            "f1": 0.862,
+            "true_positives": 282,
             "false_positives": 39,
-            "false_negatives": 54,
+            "false_negatives": 51,
             "boxes": {
               "labelled_boxes": 366,
-              "matched_boxes": 307,
-              "mean_iou": 0.933,
-              "share_iou_0.5": 1.0,
-              "share_iou_0.75": 0.984
-            }
-          },
-          "form": {
-            "precision": 0.95,
-            "precision_95": [
-              0.904,
-              0.974
-            ],
-            "recall": 0.601,
-            "recall_95": [
-              0.539,
-              0.659
-            ],
-            "f1": 0.736,
-            "true_positives": 152,
-            "false_positives": 8,
-            "false_negatives": 101,
-            "boxes": {
-              "labelled_boxes": 262,
-              "matched_boxes": 159,
-              "mean_iou": 0.947,
+              "matched_boxes": 312,
+              "mean_iou": 0.936,
               "share_iou_0.5": 1.0,
               "share_iou_0.75": 1.0
             }
           },
-          "report": {
-            "precision": 0.928,
+          "form": {
+            "precision": 0.92,
             "precision_95": [
-              0.895,
-              0.951
+              0.879,
+              0.947
             ],
-            "recall": 0.864,
+            "recall": 0.905,
             "recall_95": [
-              0.824,
-              0.895
+              0.863,
+              0.935
             ],
-            "f1": 0.895,
-            "true_positives": 310,
-            "false_positives": 24,
-            "false_negatives": 49,
+            "f1": 0.912,
+            "true_positives": 229,
+            "false_positives": 20,
+            "false_negatives": 24,
+            "boxes": {
+              "labelled_boxes": 262,
+              "matched_boxes": 236,
+              "mean_iou": 0.925,
+              "share_iou_0.5": 1.0,
+              "share_iou_0.75": 0.996
+            }
+          },
+          "report": {
+            "precision": 0.907,
+            "precision_95": [
+              0.871,
+              0.934
+            ],
+            "recall": 0.819,
+            "recall_95": [
+              0.776,
+              0.855
+            ],
+            "f1": 0.861,
+            "true_positives": 294,
+            "false_positives": 30,
+            "false_negatives": 65,
             "boxes": {
               "labelled_boxes": 413,
-              "matched_boxes": 359,
-              "mean_iou": 0.929,
-              "share_iou_0.5": 0.994,
-              "share_iou_0.75": 0.994
+              "matched_boxes": 340,
+              "mean_iou": 0.934,
+              "share_iou_0.5": 1.0,
+              "share_iou_0.75": 1.0
             }
           }
         }
       },
       "normalised": {
-        "precision": 0.976,
+        "precision": 0.975,
         "precision_95": [
-          0.965,
-          0.984
+          0.964,
+          0.982
         ],
-        "recall": 0.85,
+        "recall": 0.914,
         "recall_95": [
-          0.829,
-          0.869
+          0.897,
+          0.928
         ],
-        "f1": 0.909,
-        "true_positives": 1035,
-        "false_positives": 25,
-        "false_negatives": 182,
+        "f1": 0.943,
+        "true_positives": 1112,
+        "false_positives": 29,
+        "false_negatives": 105,
         "f1_95": [
-          0.867,
-          0.943
+          0.927,
+          0.957
         ],
         "boxes": {
           "labelled_boxes": 1354,
-          "matched_boxes": 1160,
-          "mean_iou": 0.934,
-          "share_iou_0.5": 0.998,
-          "share_iou_0.75": 0.992
+          "matched_boxes": 1239,
+          "mean_iou": 0.933,
+          "share_iou_0.5": 1.0,
+          "share_iou_0.75": 0.999
         },
         "by_degradation": {
           "clean": {
-            "precision": 0.979,
+            "precision": 0.973,
             "precision_95": [
-              0.959,
-              0.989
+              0.951,
+              0.985
             ],
-            "recall": 0.939,
+            "recall": 0.923,
             "recall_95": [
-              0.911,
-              0.959
+              0.893,
+              0.946
             ],
-            "f1": 0.958,
-            "true_positives": 368,
-            "false_positives": 8,
-            "false_negatives": 24,
+            "f1": 0.948,
+            "true_positives": 362,
+            "false_positives": 10,
+            "false_negatives": 30,
             "boxes": {
               "labelled_boxes": 429,
-              "matched_boxes": 402,
-              "mean_iou": 0.954,
+              "matched_boxes": 395,
+              "mean_iou": 0.949,
               "share_iou_0.5": 1.0,
               "share_iou_0.75": 1.0
             }
@@ -264,44 +264,44 @@
               0.972,
               0.995
             ],
-            "recall": 0.946,
+            "recall": 0.944,
             "recall_95": [
-              0.92,
-              0.964
+              0.918,
+              0.962
             ],
-            "f1": 0.967,
-            "true_positives": 404,
+            "f1": 0.965,
+            "true_positives": 403,
             "false_positives": 5,
-            "false_negatives": 23,
+            "false_negatives": 24,
             "boxes": {
               "labelled_boxes": 485,
-              "matched_boxes": 461,
-              "mean_iou": 0.948,
+              "matched_boxes": 459,
+              "mean_iou": 0.945,
               "share_iou_0.5": 1.0,
               "share_iou_0.75": 1.0
             }
           },
           "strong": {
-            "precision": 0.956,
+            "precision": 0.961,
             "precision_95": [
-              0.925,
-              0.975
+              0.936,
+              0.977
             ],
-            "recall": 0.661,
+            "recall": 0.872,
             "recall_95": [
-              0.613,
-              0.706
+              0.835,
+              0.901
             ],
-            "f1": 0.782,
-            "true_positives": 263,
-            "false_positives": 12,
-            "false_negatives": 135,
+            "f1": 0.914,
+            "true_positives": 347,
+            "false_positives": 14,
+            "false_negatives": 51,
             "boxes": {
               "labelled_boxes": 440,
-              "matched_boxes": 297,
-              "mean_iou": 0.883,
-              "share_iou_0.5": 0.993,
-              "share_iou_0.75": 0.97
+              "matched_boxes": 385,
+              "mean_iou": 0.902,
+              "share_iou_0.5": 1.0,
+              "share_iou_0.75": 0.997
             }
           }
         },
@@ -312,90 +312,90 @@
               0.954,
               0.991
             ],
-            "recall": 0.897,
+            "recall": 0.893,
             "recall_95": [
-              0.855,
-              0.928
+              0.851,
+              0.925
             ],
-            "f1": 0.937,
-            "true_positives": 244,
+            "f1": 0.935,
+            "true_positives": 243,
             "false_positives": 5,
-            "false_negatives": 28,
+            "false_negatives": 29,
             "boxes": {
               "labelled_boxes": 313,
-              "matched_boxes": 280,
-              "mean_iou": 0.931,
-              "share_iou_0.5": 1.0,
-              "share_iou_0.75": 0.996
-            }
-          },
-          "minutes": {
-            "precision": 0.962,
-            "precision_95": [
-              0.935,
-              0.978
-            ],
-            "recall": 0.919,
-            "recall_95": [
-              0.885,
-              0.944
-            ],
-            "f1": 0.94,
-            "true_positives": 306,
-            "false_positives": 12,
-            "false_negatives": 27,
-            "boxes": {
-              "labelled_boxes": 366,
-              "matched_boxes": 334,
+              "matched_boxes": 279,
               "mean_iou": 0.934,
-              "share_iou_0.5": 1.0,
-              "share_iou_0.75": 0.982
-            }
-          },
-          "form": {
-            "precision": 0.987,
-            "precision_95": [
-              0.955,
-              0.997
-            ],
-            "recall": 0.621,
-            "recall_95": [
-              0.559,
-              0.678
-            ],
-            "f1": 0.762,
-            "true_positives": 157,
-            "false_positives": 2,
-            "false_negatives": 96,
-            "boxes": {
-              "labelled_boxes": 262,
-              "matched_boxes": 165,
-              "mean_iou": 0.947,
               "share_iou_0.5": 1.0,
               "share_iou_0.75": 1.0
             }
           },
-          "report": {
-            "precision": 0.982,
+          "minutes": {
+            "precision": 0.963,
             "precision_95": [
-              0.961,
-              0.992
+              0.936,
+              0.978
             ],
-            "recall": 0.914,
+            "recall": 0.928,
             "recall_95": [
-              0.88,
-              0.939
+              0.895,
+              0.951
             ],
-            "f1": 0.947,
-            "true_positives": 328,
-            "false_positives": 6,
-            "false_negatives": 31,
+            "f1": 0.945,
+            "true_positives": 309,
+            "false_positives": 12,
+            "false_negatives": 24,
+            "boxes": {
+              "labelled_boxes": 366,
+              "matched_boxes": 339,
+              "mean_iou": 0.937,
+              "share_iou_0.5": 1.0,
+              "share_iou_0.75": 1.0
+            }
+          },
+          "form": {
+            "precision": 0.984,
+            "precision_95": [
+              0.959,
+              0.994
+            ],
+            "recall": 0.964,
+            "recall_95": [
+              0.934,
+              0.981
+            ],
+            "f1": 0.974,
+            "true_positives": 244,
+            "false_positives": 4,
+            "false_negatives": 9,
+            "boxes": {
+              "labelled_boxes": 262,
+              "matched_boxes": 253,
+              "mean_iou": 0.925,
+              "share_iou_0.5": 1.0,
+              "share_iou_0.75": 0.996
+            }
+          },
+          "report": {
+            "precision": 0.975,
+            "precision_95": [
+              0.952,
+              0.987
+            ],
+            "recall": 0.88,
+            "recall_95": [
+              0.843,
+              0.91
+            ],
+            "f1": 0.925,
+            "true_positives": 316,
+            "false_positives": 8,
+            "false_negatives": 43,
             "boxes": {
               "labelled_boxes": 413,
-              "matched_boxes": 381,
-              "mean_iou": 0.929,
-              "share_iou_0.5": 0.995,
-              "share_iou_0.75": 0.995
+              "matched_boxes": 368,
+              "mean_iou": 0.934,
+              "share_iou_0.5": 1.0,
+              "share_iou_0.75": 1.0
             }
           }
         }
@@ -404,71 +404,71 @@
     "by_tag": {
       "two_column": {
         "occurrences": 278,
-        "recall_strict": 0.892,
-        "recall_normalised": 0.95
+        "recall_strict": 0.874,
+        "recall_normalised": 0.942
       },
       "plain": {
         "occurrences": 256,
-        "recall_strict": 0.844,
-        "recall_normalised": 0.848
+        "recall_strict": 0.953,
+        "recall_normalised": 0.957
       },
       "accent": {
         "occurrences": 162,
-        "recall_strict": 0.37,
-        "recall_normalised": 0.809
+        "recall_strict": 0.352,
+        "recall_normalised": 0.858
       },
       "form_field": {
         "occurrences": 150,
-        "recall_strict": 0.66,
-        "recall_normalised": 0.7
+        "recall_strict": 0.927,
+        "recall_normalised": 0.98
       },
       "common_word_surname": {
         "occurrences": 139,
-        "recall_strict": 0.813,
-        "recall_normalised": 0.827
+        "recall_strict": 0.82,
+        "recall_normalised": 0.842
       },
       "wrapped": {
         "occurrences": 137,
         "recall_strict": 0.854,
-        "recall_normalised": 0.905
+        "recall_normalised": 0.92
       },
       "title": {
         "occurrences": 132,
-        "recall_strict": 0.803,
-        "recall_normalised": 0.894
+        "recall_strict": 0.871,
+        "recall_normalised": 0.962
       },
       "hyphenated": {
         "occurrences": 120,
-        "recall_strict": 0.733,
-        "recall_normalised": 0.833
+        "recall_strict": 0.742,
+        "recall_normalised": 0.892
       },
       "name_list": {
         "occurrences": 105,
-        "recall_strict": 0.867,
-        "recall_normalised": 0.962
+        "recall_strict": 0.876,
+        "recall_normalised": 0.971
       },
       "table_cell": {
         "occurrences": 81,
-        "recall_strict": 0.765,
-        "recall_normalised": 0.79
+        "recall_strict": 0.63,
+        "recall_normalised": 0.667
       },
       "possessive": {
         "occurrences": 70,
-        "recall_strict": 0.8,
-        "recall_normalised": 0.9
+        "recall_strict": 0.814,
+        "recall_normalised": 0.914
       },
       "apostrophe": {
         "occurrences": 67,
-        "recall_strict": 0.746,
-        "recall_normalised": 0.776
+        "recall_strict": 0.866,
+        "recall_normalised": 0.91
       },
       "multi_word_surname": {
         "occurrences": 66,
-        "recall_strict": 0.803,
-        "recall_normalised": 0.833
+        "recall_strict": 0.833,
+        "recall_normalised": 0.848
       }
     },
-    "missed_count": 257,
+    "missed_count": 193,
     "missed": [
       {
         "name": "Nicolás Arana-Fonseca",
@@ -536,9 +536,11 @@
         ]
       },
       {
-        "name": "Letícia Andrade",
+        "name": "Göran Lundh",
         "tags": [
-          "accent"
+          "accent",
+          "name_list",
+          "title"
         ],
         "file": "synthetic_001_minutes_clean.pdf",
         "page": 0,
@@ -548,8 +550,39 @@
           "normalised": true
         },
         "returned_here": [
-          "Leticia Andrade"
+          "Góran Lundh"
         ]
+      },
+      {
+        "name": "Burckhard Geißler",
+        "tags": [
+          "accent",
+          "name_list"
+        ],
+        "file": "synthetic_001_minutes_clean.pdf",
+        "page": 0,
+        "degradation": "clean",
+        "found": {
+          "strict": false,
+          "normalised": false
+        },
+        "returned_here": [
+          "Burckhard GeiBler"
+        ]
+      },
+      {
+        "name": "Witold Textor",
+        "tags": [
+          "name_list"
+        ],
+        "file": "synthetic_001_minutes_clean.pdf",
+        "page": 0,
+        "degradation": "clean",
+        "found": {
+          "strict": false,
+          "normalised": false
+        },
+        "returned_here": []
       },
       {
         "name": "João Guilherme Nunes",
@@ -596,23 +629,7 @@
           "normalised": true
         },
         "returned_here": [
-          "Ebba Bjorklund"
-        ]
-      },
-      {
-        "name": "Letícia Cavalcante",
-        "tags": [
-          "accent"
-        ],
-        "file": "synthetic_001_minutes_clean.pdf",
-        "page": 1,
-        "degradation": "clean",
-        "found": {
-          "strict": false,
-          "normalised": true
-        },
-        "returned_here": [
-          "Leticia Cavalcante"
+          "Ebba Bjórklund"
         ]
       },
       {
@@ -725,7 +742,7 @@
           "normalised": true
         },
         "returned_here": [
-          "Beatriz Aragáo"
+          "Beatriz Aragao"
         ]
       },
       {
@@ -811,6 +828,21 @@
         ]
       },
       {
+        "name": "Christl Warmer-Riehl",
+        "tags": [
+          "hyphenated",
+          "name_list"
+        ],
+        "file": "synthetic_005_minutes_mild.pdf",
+        "page": 0,
+        "degradation": "mild",
+        "found": {
+          "strict": false,
+          "normalised": false
+        },
+        "returned_here": []
+      },
+      {
         "name": "John Malmström",
         "tags": [
           "accent"
@@ -844,10 +876,43 @@
         ]
       },
       {
-        "name": "Mateus Gonçalves",
+        "name": "Lucrezia Wood",
+        "tags": [
+          "common_word_surname",
+          "table_cell"
+        ],
+        "file": "synthetic_007_report_mild.pdf",
+        "page": 0,
+        "degradation": "mild",
+        "found": {
+          "strict": false,
+          "normalised": false
+        },
+        "returned_here": []
+      },
+      {
+        "name": "Wilhelm Persson-Söderberg",
         "tags": [
           "accent",
-          "possessive",
+          "hyphenated",
+          "two_column",
+          "wrapped"
+        ],
+        "file": "synthetic_007_report_mild.pdf",
+        "page": 0,
+        "degradation": "mild",
+        "found": {
+          "strict": false,
+          "normalised": true
+        },
+        "returned_here": [
+          "Wilhelm Persson-Sóderberg"
+        ]
+      },
+      {
+        "name": "Maria Luísa Lopes",
+        "tags": [
+          "accent",
           "two_column"
         ],
         "file": "synthetic_007_report_mild.pdf",
@@ -858,7 +923,44 @@
           "normalised": true
         },
         "returned_here": [
-          "Mateus Goncalves"
+          "Maria Luisa Lopes"
+        ]
+      },
+      {
+        "name": "Élisabeth Seguin-Chrétien",
+        "tags": [
+          "accent",
+          "hyphenated",
+          "two_column",
+          "wrapped"
+        ],
+        "file": "synthetic_007_report_mild.pdf",
+        "page": 0,
+        "degradation": "mild",
+        "found": {
+          "strict": false,
+          "normalised": true
+        },
+        "returned_here": [
+          "Elisabeth Seguin-Chrétien"
+        ]
+      },
+      {
+        "name": "Ángeles Ramos",
+        "tags": [
+          "accent",
+          "two_column",
+          "wrapped"
+        ],
+        "file": "synthetic_007_report_mild.pdf",
+        "page": 0,
+        "degradation": "mild",
+        "found": {
+          "strict": false,
+          "normalised": true
+        },
+        "returned_here": [
+          "Angeles Ramos"
         ]
       },
       {
@@ -893,6 +995,23 @@
         ]
       },
       {
+        "name": "Emilia Sundström-Nilsson",
+        "tags": [
+          "accent",
+          "hyphenated"
+        ],
+        "file": "synthetic_008_memo_strong.pdf",
+        "page": 0,
+        "degradation": "strong",
+        "found": {
+          "strict": false,
+          "normalised": false
+        },
+        "returned_here": [
+          "Emilia Sundstr6m-Nilsson"
+        ]
+      },
+      {
         "name": "Isabella Pires",
         "tags": [],
         "file": "synthetic_008_memo_strong.pdf",
@@ -907,20 +1026,6 @@
         ]
       },
       {
-        "name": "Céline Moreau",
-        "tags": [
-          "accent"
-        ],
-        "file": "synthetic_008_memo_strong.pdf",
-        "page": 1,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
         "name": "Chus Llorens",
         "tags": [],
         "file": "synthetic_008_memo_strong.pdf",
@@ -931,53 +1036,6 @@
           "normalised": false
         },
         "returned_here": []
-      },
-      {
-        "name": "Alejandra O'Connor",
-        "tags": [
-          "apostrophe"
-        ],
-        "file": "synthetic_008_memo_strong.pdf",
-        "page": 1,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Gloria Battelli",
-        "tags": [
-          "name_list"
-        ],
-        "file": "synthetic_009_minutes_strong.pdf",
-        "page": 0,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": [
-          "Gloria Buttelli"
-        ]
-      },
-      {
-        "name": "Heinfried Bähr",
-        "tags": [
-          "accent",
-          "name_list"
-        ],
-        "file": "synthetic_009_minutes_strong.pdf",
-        "page": 0,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": [
-          "Heinftied Bähr"
-        ]
       },
       {
         "name": "Agustín Valderrama",
@@ -996,18 +1054,21 @@
         ]
       },
       {
-        "name": "Noelia Guitart",
+        "name": "Natália Araújo",
         "tags": [
-          "wrapped"
+          "accent",
+          "possessive"
         ],
         "file": "synthetic_009_minutes_strong.pdf",
         "page": 0,
         "degradation": "strong",
         "found": {
           "strict": false,
-          "normalised": false
+          "normalised": true
         },
-        "returned_here": []
+        "returned_here": [
+          "Natalia Araújo"
+        ]
       },
       {
         "name": "Ilse Rose",
@@ -1022,36 +1083,8 @@
           "normalised": false
         },
         "returned_here": [
-          "Ise Rose"
+          "Hse Rose"
         ]
-      },
-      {
-        "name": "Sian Rogers",
-        "tags": [
-          "form_field"
-        ],
-        "file": "synthetic_010_form_strong.pdf",
-        "page": 0,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Madeleine Nordin",
-        "tags": [
-          "form_field"
-        ],
-        "file": "synthetic_010_form_strong.pdf",
-        "page": 0,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
       },
       {
         "name": "Ermanno Pagliaro",
@@ -1063,36 +1096,11 @@
         "degradation": "strong",
         "found": {
           "strict": false,
-          "normalised": false
+          "normalised": true
         },
-        "returned_here": []
-      },
-      {
-        "name": "Diana Long",
-        "tags": [
-          "common_word_surname",
-          "form_field"
-        ],
-        "file": "synthetic_010_form_strong.pdf",
-        "page": 0,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Sian Rogers",
-        "tags": [],
-        "file": "synthetic_010_form_strong.pdf",
-        "page": 0,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
+        "returned_here": [
+          "Ermánno Pagliaro"
+        ]
       },
       {
         "name": "Etta Carocci-Matteotti",
@@ -1104,201 +1112,11 @@
         "degradation": "strong",
         "found": {
           "strict": false,
-          "normalised": false
+          "normalised": true
         },
-        "returned_here": []
-      },
-      {
-        "name": "Christina Westin",
-        "tags": [
-          "form_field"
-        ],
-        "file": "synthetic_010_form_strong.pdf",
-        "page": 1,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Gail Wilkinson",
-        "tags": [
-          "form_field"
-        ],
-        "file": "synthetic_010_form_strong.pdf",
-        "page": 1,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Marianne Lundberg",
-        "tags": [
-          "form_field"
-        ],
-        "file": "synthetic_010_form_strong.pdf",
-        "page": 1,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Thijs Kathagen-Hondeveld",
-        "tags": [
-          "form_field",
-          "hyphenated"
-        ],
-        "file": "synthetic_010_form_strong.pdf",
-        "page": 1,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Christina Westin",
-        "tags": [],
-        "file": "synthetic_010_form_strong.pdf",
-        "page": 1,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Thibault Leroux",
-        "tags": [],
-        "file": "synthetic_010_form_strong.pdf",
-        "page": 1,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Théo O'Sullivan",
-        "tags": [
-          "accent",
-          "apostrophe"
-        ],
-        "file": "synthetic_010_form_strong.pdf",
-        "page": 1,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Clara Silva",
-        "tags": [],
-        "file": "synthetic_010_form_strong.pdf",
-        "page": 1,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Angela Perry",
-        "tags": [],
-        "file": "synthetic_010_form_strong.pdf",
-        "page": 1,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Carlo Pizziol",
-        "tags": [],
-        "file": "synthetic_010_form_strong.pdf",
-        "page": 1,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Evelyn Rios",
-        "tags": [
-          "form_field"
-        ],
-        "file": "synthetic_010_form_strong.pdf",
-        "page": 2,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Augusto Pucci-Catenazzi",
-        "tags": [
-          "form_field",
-          "hyphenated"
-        ],
-        "file": "synthetic_010_form_strong.pdf",
-        "page": 2,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Monique Wood",
-        "tags": [
-          "common_word_surname",
-          "form_field",
-          "title"
-        ],
-        "file": "synthetic_010_form_strong.pdf",
-        "page": 2,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Venancio Long",
-        "tags": [
-          "common_word_surname",
-          "form_field"
-        ],
-        "file": "synthetic_010_form_strong.pdf",
-        "page": 2,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
+        "returned_here": [
+          "Etta Cárocci-Matteottí"
+        ]
       },
       {
         "name": "Evelyn Rios",
@@ -1310,45 +1128,9 @@
           "strict": false,
           "normalised": false
         },
-        "returned_here": []
-      },
-      {
-        "name": "Jessica Reig",
-        "tags": [],
-        "file": "synthetic_010_form_strong.pdf",
-        "page": 2,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Ariel Long",
-        "tags": [
-          "common_word_surname"
-        ],
-        "file": "synthetic_010_form_strong.pdf",
-        "page": 2,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Hayley Pearson",
-        "tags": [],
-        "file": "synthetic_010_form_strong.pdf",
-        "page": 2,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
+        "returned_here": [
+          "Evelyn Rios"
+        ]
       },
       {
         "name": "Isis van Beek",
@@ -1367,6 +1149,35 @@
       },
       {
         "name": "Ian Romero",
+        "tags": [
+          "table_cell"
+        ],
+        "file": "synthetic_011_report_strong.pdf",
+        "page": 0,
+        "degradation": "strong",
+        "found": {
+          "strict": false,
+          "normalised": false
+        },
+        "returned_here": []
+      },
+      {
+        "name": "Jennifer King",
+        "tags": [
+          "common_word_surname",
+          "table_cell"
+        ],
+        "file": "synthetic_011_report_strong.pdf",
+        "page": 0,
+        "degradation": "strong",
+        "found": {
+          "strict": false,
+          "normalised": false
+        },
+        "returned_here": []
+      },
+      {
+        "name": "Paula Hofmann",
         "tags": [
           "table_cell"
         ],
@@ -1409,8 +1220,40 @@
         "returned_here": []
       },
       {
-        "name": "Maria Isis Silva",
+        "name": "Lydia Bell",
         "tags": [
+          "common_word_surname",
+          "possessive",
+          "two_column"
+        ],
+        "file": "synthetic_011_report_strong.pdf",
+        "page": 0,
+        "degradation": "strong",
+        "found": {
+          "strict": false,
+          "normalised": false
+        },
+        "returned_here": []
+      },
+      {
+        "name": "Christian Park",
+        "tags": [
+          "common_word_surname",
+          "two_column"
+        ],
+        "file": "synthetic_011_report_strong.pdf",
+        "page": 0,
+        "degradation": "strong",
+        "found": {
+          "strict": false,
+          "normalised": false
+        },
+        "returned_here": []
+      },
+      {
+        "name": "María Manuela Heras",
+        "tags": [
+          "accent",
           "two_column"
         ],
         "file": "synthetic_011_report_strong.pdf",
@@ -1421,7 +1264,7 @@
           "normalised": true
         },
         "returned_here": [
-          "María Isis Silva"
+          "Maria Manuela Heras"
         ]
       },
       {
@@ -1531,7 +1374,7 @@
           "normalised": true
         },
         "returned_here": [
-          "Hans Strómberg"
+          "Hans Stromberg"
         ]
       },
       {
@@ -1561,6 +1404,18 @@
         "returned_here": []
       },
       {
+        "name": "Duuk Timmermans",
+        "tags": [],
+        "file": "synthetic_013_minutes_clean.pdf",
+        "page": 0,
+        "degradation": "clean",
+        "found": {
+          "strict": false,
+          "normalised": false
+        },
+        "returned_here": []
+      },
+      {
         "name": "Minna Börner",
         "tags": [
           "accent"
@@ -1573,6 +1428,22 @@
           "normalised": false
         },
         "returned_here": []
+      },
+      {
+        "name": "Rodrigo Araújo",
+        "tags": [
+          "accent"
+        ],
+        "file": "synthetic_013_minutes_clean.pdf",
+        "page": 1,
+        "degradation": "clean",
+        "found": {
+          "strict": false,
+          "normalised": false
+        },
+        "returned_here": [
+          "Rodrigo Aratijo"
+        ]
       },
       {
         "name": "James Rose",
@@ -1652,7 +1523,7 @@
           "normalised": true
         },
         "returned_here": [
-          "Marvin Rómer"
+          "Marvin Romer"
         ]
       },
       {
@@ -1682,23 +1553,6 @@
           "normalised": false
         },
         "returned_here": []
-      },
-      {
-        "name": "Ulf Björk",
-        "tags": [
-          "accent",
-          "name_list"
-        ],
-        "file": "synthetic_017_minutes_mild.pdf",
-        "page": 0,
-        "degradation": "mild",
-        "found": {
-          "strict": false,
-          "normalised": true
-        },
-        "returned_here": [
-          "Ulf Bjórk"
-        ]
       },
       {
         "name": "Eugène Guichard",
@@ -1749,6 +1603,54 @@
         ]
       },
       {
+        "name": "Pili Chacón",
+        "tags": [
+          "accent",
+          "form_field"
+        ],
+        "file": "synthetic_018_form_mild.pdf",
+        "page": 0,
+        "degradation": "mild",
+        "found": {
+          "strict": false,
+          "normalised": false
+        },
+        "returned_here": [
+          "Pili Chacén"
+        ]
+      },
+      {
+        "name": "Hugues Couturier",
+        "tags": [
+          "wrapped"
+        ],
+        "file": "synthetic_018_form_mild.pdf",
+        "page": 0,
+        "degradation": "mild",
+        "found": {
+          "strict": false,
+          "normalised": false
+        },
+        "returned_here": []
+      },
+      {
+        "name": "Lívia D'Angelo",
+        "tags": [
+          "accent",
+          "apostrophe"
+        ],
+        "file": "synthetic_018_form_mild.pdf",
+        "page": 0,
+        "degradation": "mild",
+        "found": {
+          "strict": false,
+          "normalised": true
+        },
+        "returned_here": [
+          "Livia D'Angelo"
+        ]
+      },
+      {
         "name": "Stella Aragão",
         "tags": [
           "accent",
@@ -1794,11 +1696,9 @@
         "degradation": "strong",
         "found": {
           "strict": false,
-          "normalised": true
+          "normalised": false
         },
-        "returned_here": [
-          "Natividad . Roldan"
-        ]
+        "returned_here": []
       },
       {
         "name": "Lauren Barnes",
@@ -1816,37 +1716,19 @@
         "returned_here": []
       },
       {
-        "name": "Ingolf Schmidtke-Mälzer",
+        "name": "Günther Oderwald",
         "tags": [
-          "accent",
-          "hyphenated",
-          "wrapped"
+          "accent"
         ],
         "file": "synthetic_020_memo_strong.pdf",
         "page": 0,
         "degradation": "strong",
         "found": {
           "strict": false,
-          "normalised": false
+          "normalised": true
         },
         "returned_here": [
-          "Ingolf Schmidtke-Maizer"
-        ]
-      },
-      {
-        "name": "Paul Long",
-        "tags": [
-          "common_word_surname"
-        ],
-        "file": "synthetic_020_memo_strong.pdf",
-        "page": 0,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": [
-          "Paut Long"
+          "Gúnther Oderwald"
         ]
       },
       {
@@ -1894,6 +1776,20 @@
         ]
       },
       {
+        "name": "Hans Georg Schuchhardt",
+        "tags": [],
+        "file": "synthetic_021_minutes_strong.pdf",
+        "page": 0,
+        "degradation": "strong",
+        "found": {
+          "strict": false,
+          "normalised": false
+        },
+        "returned_here": [
+          "Hans Georg Schuchhardi"
+        ]
+      },
+      {
         "name": "Custodia Varela",
         "tags": [],
         "file": "synthetic_021_minutes_strong.pdf",
@@ -1912,234 +1808,6 @@
           "hyphenated"
         ],
         "file": "synthetic_021_minutes_strong.pdf",
-        "page": 1,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Michael Schmidt",
-        "tags": [
-          "form_field"
-        ],
-        "file": "synthetic_022_form_strong.pdf",
-        "page": 0,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Michael Gonzalez-Lawson",
-        "tags": [
-          "form_field",
-          "hyphenated"
-        ],
-        "file": "synthetic_022_form_strong.pdf",
-        "page": 0,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Dietlind Junken",
-        "tags": [
-          "form_field"
-        ],
-        "file": "synthetic_022_form_strong.pdf",
-        "page": 0,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "James Collins",
-        "tags": [
-          "form_field"
-        ],
-        "file": "synthetic_022_form_strong.pdf",
-        "page": 0,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Michael Schmidt",
-        "tags": [],
-        "file": "synthetic_022_form_strong.pdf",
-        "page": 0,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Cirillo Ruggieri",
-        "tags": [],
-        "file": "synthetic_022_form_strong.pdf",
-        "page": 0,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Hans O'Neill",
-        "tags": [
-          "apostrophe",
-          "wrapped"
-        ],
-        "file": "synthetic_022_form_strong.pdf",
-        "page": 0,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Fiene O'Sullivan",
-        "tags": [
-          "apostrophe",
-          "form_field"
-        ],
-        "file": "synthetic_022_form_strong.pdf",
-        "page": 1,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Emma Puente",
-        "tags": [
-          "form_field"
-        ],
-        "file": "synthetic_022_form_strong.pdf",
-        "page": 1,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Inga Holmberg",
-        "tags": [
-          "form_field",
-          "title"
-        ],
-        "file": "synthetic_022_form_strong.pdf",
-        "page": 1,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Jeffrey Warner",
-        "tags": [
-          "form_field"
-        ],
-        "file": "synthetic_022_form_strong.pdf",
-        "page": 1,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Fiene O'Sullivan",
-        "tags": [
-          "apostrophe"
-        ],
-        "file": "synthetic_022_form_strong.pdf",
-        "page": 1,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Chuy Blazquez",
-        "tags": [],
-        "file": "synthetic_022_form_strong.pdf",
-        "page": 1,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Fedde Bosman",
-        "tags": [],
-        "file": "synthetic_022_form_strong.pdf",
-        "page": 1,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Declan Lambert",
-        "tags": [],
-        "file": "synthetic_022_form_strong.pdf",
-        "page": 1,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Mirthe Jerusalem",
-        "tags": [],
-        "file": "synthetic_022_form_strong.pdf",
-        "page": 1,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Jessica Collins",
-        "tags": [],
-        "file": "synthetic_022_form_strong.pdf",
         "page": 1,
         "degradation": "strong",
         "found": {
@@ -2193,6 +1861,21 @@
         "returned_here": []
       },
       {
+        "name": "Nino Rose",
+        "tags": [
+          "common_word_surname",
+          "table_cell"
+        ],
+        "file": "synthetic_023_report_strong.pdf",
+        "page": 0,
+        "degradation": "strong",
+        "found": {
+          "strict": false,
+          "normalised": false
+        },
+        "returned_here": []
+      },
+      {
         "name": "Lori Mack",
         "tags": [
           "table_cell"
@@ -2219,10 +1902,7 @@
           "strict": false,
           "normalised": false
         },
-        "returned_here": [
-          "Fe Alva Avon",
-          "Neil Steven Young"
-        ]
+        "returned_here": []
       },
       {
         "name": "Steven Young",
@@ -2237,8 +1917,22 @@
           "strict": false,
           "normalised": false
         },
+        "returned_here": []
+      },
+      {
+        "name": "Helena Schleich",
+        "tags": [
+          "two_column"
+        ],
+        "file": "synthetic_023_report_strong.pdf",
+        "page": 0,
+        "degradation": "strong",
+        "found": {
+          "strict": false,
+          "normalised": false
+        },
         "returned_here": [
-          "Neil Steven Young"
+          "Helena Schieich"
         ]
       },
       {
@@ -2274,7 +1968,7 @@
           "normalised": true
         },
         "returned_here": [
-          "Carina Ekstróm"
+          "Carina Ekstrôm"
         ]
       },
       {
@@ -2459,24 +2153,6 @@
         "returned_here": []
       },
       {
-        "name": "Hans-Günter Röhricht",
-        "tags": [
-          "accent",
-          "hyphenated",
-          "title"
-        ],
-        "file": "synthetic_025_minutes_clean.pdf",
-        "page": 0,
-        "degradation": "clean",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": [
-          "Hans-Giinter Röhricht"
-        ]
-      },
-      {
         "name": "Rosario Ramírez",
         "tags": [
           "accent",
@@ -2528,6 +2204,23 @@
         ]
       },
       {
+        "name": "Marie Dahlström",
+        "tags": [
+          "accent",
+          "form_field"
+        ],
+        "file": "synthetic_028_memo_mild.pdf",
+        "page": 0,
+        "degradation": "mild",
+        "found": {
+          "strict": false,
+          "normalised": true
+        },
+        "returned_here": [
+          "Marie Dahlstrom"
+        ]
+      },
+      {
         "name": "João Miguel Sá",
         "tags": [
           "accent"
@@ -2540,7 +2233,7 @@
           "normalised": true
         },
         "returned_here": [
-          "Joao Miguel Sa"
+          "Joao Miguel Sá"
         ]
       },
       {
@@ -2602,26 +2295,10 @@
         "degradation": "mild",
         "found": {
           "strict": false,
-          "normalised": false
+          "normalised": true
         },
         "returned_here": [
-          "Janin Hével"
-        ]
-      },
-      {
-        "name": "Gino Mühle",
-        "tags": [
-          "accent"
-        ],
-        "file": "synthetic_029_minutes_mild.pdf",
-        "page": 0,
-        "degradation": "mild",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": [
-          "Gino Miihle"
+          "Janin Hóvel"
         ]
       },
       {
@@ -2639,20 +2316,6 @@
         "returned_here": [
           "Louise Sóderberg"
         ]
-      },
-      {
-        "name": "Graham Spencer",
-        "tags": [
-          "wrapped"
-        ],
-        "file": "synthetic_029_minutes_mild.pdf",
-        "page": 0,
-        "degradation": "mild",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
       },
       {
         "name": "Lucía Espinosa",
@@ -2738,6 +2401,22 @@
         "returned_here": []
       },
       {
+        "name": "Andrei Lindau",
+        "tags": [
+          "title"
+        ],
+        "file": "synthetic_033_minutes_strong.pdf",
+        "page": 0,
+        "degradation": "strong",
+        "found": {
+          "strict": false,
+          "normalised": true
+        },
+        "returned_here": [
+          "Andreí Lindau"
+        ]
+      },
+      {
         "name": "Kirstin O'Sullivan",
         "tags": [
           "apostrophe"
@@ -2758,115 +2437,6 @@
         ],
         "file": "synthetic_033_minutes_strong.pdf",
         "page": 1,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Ana Clara Alves",
-        "tags": [
-          "form_field"
-        ],
-        "file": "synthetic_034_form_strong.pdf",
-        "page": 0,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Meinolf Freudenberger",
-        "tags": [
-          "form_field"
-        ],
-        "file": "synthetic_034_form_strong.pdf",
-        "page": 0,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Júlia Ribeiro",
-        "tags": [
-          "accent",
-          "form_field"
-        ],
-        "file": "synthetic_034_form_strong.pdf",
-        "page": 0,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Margaret Lenoir",
-        "tags": [
-          "form_field"
-        ],
-        "file": "synthetic_034_form_strong.pdf",
-        "page": 0,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Ana Clara Alves",
-        "tags": [],
-        "file": "synthetic_034_form_strong.pdf",
-        "page": 0,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Marco Callegaro",
-        "tags": [],
-        "file": "synthetic_034_form_strong.pdf",
-        "page": 0,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Melchor Wood",
-        "tags": [
-          "common_word_surname"
-        ],
-        "file": "synthetic_034_form_strong.pdf",
-        "page": 0,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Audrey Boulay",
-        "tags": [
-          "table_cell"
-        ],
-        "file": "synthetic_035_report_strong.pdf",
-        "page": 0,
         "degradation": "strong",
         "found": {
           "strict": false,
@@ -2905,6 +2475,20 @@
         "returned_here": []
       },
       {
+        "name": "Ashleigh Goddard",
+        "tags": [
+          "table_cell"
+        ],
+        "file": "synthetic_035_report_strong.pdf",
+        "page": 0,
+        "degradation": "strong",
+        "found": {
+          "strict": false,
+          "normalised": false
+        },
+        "returned_here": []
+      },
+      {
         "name": "Daniël de Leeuw",
         "tags": [
           "accent",
@@ -2918,10 +2502,10 @@
         "degradation": "strong",
         "found": {
           "strict": false,
-          "normalised": true
+          "normalised": false
         },
         "returned_here": [
-          "Daniél de Leeuw"
+          "Daniöl de Leeuw"
         ]
       },
       {
@@ -2969,7 +2553,7 @@
           "normalised": true
         },
         "returned_here": [
-          "Nicoló Fox"
+          "Nicolo Fox"
         ]
       },
       {
@@ -3116,6 +2700,23 @@
       {
         "name": "Sofía Cortés",
         "tags": [
+          "accent",
+          "form_field"
+        ],
+        "file": "synthetic_042_form_mild.pdf",
+        "page": 1,
+        "degradation": "mild",
+        "found": {
+          "strict": false,
+          "normalised": true
+        },
+        "returned_here": [
+          "Sofia Cortés"
+        ]
+      },
+      {
+        "name": "Sofía Cortés",
+        "tags": [
           "accent"
         ],
         "file": "synthetic_042_form_mild.pdf",
@@ -3123,10 +2724,62 @@
         "degradation": "mild",
         "found": {
           "strict": false,
+          "normalised": true
+        },
+        "returned_here": [
+          "Sofia Cortés"
+        ]
+      },
+      {
+        "name": "Klaus-Jürgen Henschel",
+        "tags": [
+          "accent",
+          "hyphenated"
+        ],
+        "file": "synthetic_042_form_mild.pdf",
+        "page": 1,
+        "degradation": "mild",
+        "found": {
+          "strict": false,
+          "normalised": true
+        },
+        "returned_here": [
+          "Klaus-Júrgen Henschel"
+        ]
+      },
+      {
+        "name": "Sönke Kraushaar-Hesse",
+        "tags": [
+          "accent",
+          "hyphenated",
+          "table_cell"
+        ],
+        "file": "synthetic_043_report_mild.pdf",
+        "page": 0,
+        "degradation": "mild",
+        "found": {
+          "strict": false,
+          "normalised": true
+        },
+        "returned_here": [
+          "Sónke Kraushaar-Hesse"
+        ]
+      },
+      {
+        "name": "Teo Vigil-Pablo",
+        "tags": [
+          "hyphenated",
+          "table_cell"
+        ],
+        "file": "synthetic_043_report_mild.pdf",
+        "page": 0,
+        "degradation": "mild",
+        "found": {
+          "strict": false,
           "normalised": false
         },
         "returned_here": [
-          "Sofía Cortés"
+          "Teo Vigil"
         ]
       },
       {
@@ -3191,22 +2844,6 @@
         ]
       },
       {
-        "name": "Letizia Brunelleschi",
-        "tags": [
-          "name_list"
-        ],
-        "file": "synthetic_045_minutes_strong.pdf",
-        "page": 0,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": true
-        },
-        "returned_here": [
-          "Letizia Brunelleschí"
-        ]
-      },
-      {
         "name": "Ing-Marie Lindström",
         "tags": [
           "accent",
@@ -3227,63 +2864,6 @@
       {
         "name": "Luciano Berrocal",
         "tags": [
-          "form_field"
-        ],
-        "file": "synthetic_046_form_strong.pdf",
-        "page": 0,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Luiz Miguel Fogaça",
-        "tags": [
-          "accent",
-          "form_field"
-        ],
-        "file": "synthetic_046_form_strong.pdf",
-        "page": 0,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Sam Knuf",
-        "tags": [
-          "form_field"
-        ],
-        "file": "synthetic_046_form_strong.pdf",
-        "page": 0,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Mart Cadefau",
-        "tags": [
-          "form_field"
-        ],
-        "file": "synthetic_046_form_strong.pdf",
-        "page": 0,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Luciano Berrocal",
-        "tags": [
           "title"
         ],
         "file": "synthetic_046_form_strong.pdf",
@@ -3293,130 +2873,9 @@
           "strict": false,
           "normalised": false
         },
-        "returned_here": []
-      },
-      {
-        "name": "Bradley Hermans",
-        "tags": [],
-        "file": "synthetic_046_form_strong.pdf",
-        "page": 0,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "David Johnson",
-        "tags": [
-          "possessive",
-          "title"
-        ],
-        "file": "synthetic_046_form_strong.pdf",
-        "page": 0,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Isa van Rijthoven",
-        "tags": [
-          "form_field",
-          "multi_word_surname"
-        ],
-        "file": "synthetic_046_form_strong.pdf",
-        "page": 1,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Andrea Keller-Garcia",
-        "tags": [
-          "form_field",
-          "hyphenated"
-        ],
-        "file": "synthetic_046_form_strong.pdf",
-        "page": 1,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Heloisa Correia",
-        "tags": [
-          "form_field"
-        ],
-        "file": "synthetic_046_form_strong.pdf",
-        "page": 1,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Richard Rey",
-        "tags": [
-          "form_field"
-        ],
-        "file": "synthetic_046_form_strong.pdf",
-        "page": 1,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Isa van Rijthoven",
-        "tags": [
-          "multi_word_surname"
-        ],
-        "file": "synthetic_046_form_strong.pdf",
-        "page": 1,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Chad Garrett",
-        "tags": [],
-        "file": "synthetic_046_form_strong.pdf",
-        "page": 1,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Anna Dunn",
-        "tags": [],
-        "file": "synthetic_046_form_strong.pdf",
-        "page": 1,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
+        "returned_here": [
+          "Luciano Berrocal"
+        ]
       },
       {
         "name": "Piermaria Giovine",
@@ -3428,77 +2887,11 @@
         "degradation": "strong",
         "found": {
           "strict": false,
-          "normalised": false
+          "normalised": true
         },
-        "returned_here": []
-      },
-      {
-        "name": "Ruperto Pérez",
-        "tags": [
-          "accent"
-        ],
-        "file": "synthetic_046_form_strong.pdf",
-        "page": 1,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Victor Evans",
-        "tags": [],
-        "file": "synthetic_046_form_strong.pdf",
-        "page": 1,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Cheryl Bates",
-        "tags": [],
-        "file": "synthetic_046_form_strong.pdf",
-        "page": 1,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Victoria Drub-Ernst",
-        "tags": [
-          "form_field",
-          "hyphenated"
-        ],
-        "file": "synthetic_046_form_strong.pdf",
-        "page": 2,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Zaira Pacelli",
-        "tags": [
-          "form_field",
-          "title"
-        ],
-        "file": "synthetic_046_form_strong.pdf",
-        "page": 2,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
+        "returned_here": [
+          "Piermaría Giovine"
+        ]
       },
       {
         "name": "Horst-Günter Fox",
@@ -3513,94 +2906,19 @@
         "degradation": "strong",
         "found": {
           "strict": false,
-          "normalised": false
+          "normalised": true
         },
-        "returned_here": []
+        "returned_here": [
+          "Horst-Gúnter Fox"
+        ]
       },
       {
-        "name": "Heidi Hicks",
+        "name": "Victor Morales",
         "tags": [
-          "form_field"
+          "table_cell"
         ],
-        "file": "synthetic_046_form_strong.pdf",
-        "page": 2,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Victoria Drub-Ernst",
-        "tags": [
-          "hyphenated",
-          "title"
-        ],
-        "file": "synthetic_046_form_strong.pdf",
-        "page": 2,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Lance D'Angelo",
-        "tags": [
-          "apostrophe"
-        ],
-        "file": "synthetic_046_form_strong.pdf",
-        "page": 2,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Kevin Hooper",
-        "tags": [],
-        "file": "synthetic_046_form_strong.pdf",
-        "page": 2,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Alice Turner",
-        "tags": [],
-        "file": "synthetic_046_form_strong.pdf",
-        "page": 2,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Melina Lucchesi",
-        "tags": [],
-        "file": "synthetic_046_form_strong.pdf",
-        "page": 2,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Viridiana Finetti",
-        "tags": [],
-        "file": "synthetic_046_form_strong.pdf",
-        "page": 2,
+        "file": "synthetic_047_report_strong.pdf",
+        "page": 0,
         "degradation": "strong",
         "found": {
           "strict": false,
@@ -3621,7 +2939,25 @@
           "strict": false,
           "normalised": false
         },
-        "returned_here": []
+        "returned_here": [
+          "Beacon sere ja Mariana Tomasini"
+        ]
+      },
+      {
+        "name": "Marcelo Cirino",
+        "tags": [
+          "table_cell"
+        ],
+        "file": "synthetic_047_report_strong.pdf",
+        "page": 0,
+        "degradation": "strong",
+        "found": {
+          "strict": false,
+          "normalised": false
+        },
+        "returned_here": [
+          "Beacon sere ja Mariana Tomasini"
+        ]
       },
       {
         "name": "Donna Tyler",
@@ -3635,7 +2971,25 @@
           "strict": false,
           "normalised": false
         },
-        "returned_here": []
+        "returned_here": [
+          "Beacon sere ja Mariana Tomasini"
+        ]
+      },
+      {
+        "name": "Mariana Tomasini",
+        "tags": [
+          "two_column"
+        ],
+        "file": "synthetic_047_report_strong.pdf",
+        "page": 0,
+        "degradation": "strong",
+        "found": {
+          "strict": false,
+          "normalised": false
+        },
+        "returned_here": [
+          "Beacon sere ja Mariana Tomasini"
+        ]
       },
       {
         "name": "Irina Park",
@@ -3663,9 +3017,11 @@
         "degradation": "strong",
         "found": {
           "strict": false,
-          "normalised": false
+          "normalised": true
         },
-        "returned_here": []
+        "returned_here": [
+          "Augusta Lúbs"
+        ]
       },
       {
         "name": "Anastasios Röhricht",
@@ -3686,24 +3042,6 @@
         ]
       },
       {
-        "name": "René Lelièvre",
-        "tags": [
-          "accent",
-          "form_field",
-          "title"
-        ],
-        "file": "synthetic_048_memo_clean.pdf",
-        "page": 0,
-        "degradation": "clean",
-        "found": {
-          "strict": false,
-          "normalised": true
-        },
-        "returned_here": [
-          "René Leliévre"
-        ]
-      },
-      {
         "name": "Ulf Röhrdanz",
         "tags": [
           "accent",
@@ -3714,15 +3052,59 @@
         "degradation": "clean",
         "found": {
           "strict": false,
+          "normalised": false
+        },
+        "returned_here": [
+          "Ulf R6hrdanz"
+        ]
+      },
+      {
+        "name": "Begoña Piñeiro",
+        "tags": [
+          "accent"
+        ],
+        "file": "synthetic_048_memo_clean.pdf",
+        "page": 0,
+        "degradation": "clean",
+        "found": {
+          "strict": false,
           "normalised": true
         },
         "returned_here": [
-          "Ulf Róhrdanz"
+          "Begona Pineiro"
         ]
+      },
+      {
+        "name": "Victoire Couturier-Toussaint",
+        "tags": [
+          "hyphenated"
+        ],
+        "file": "synthetic_048_memo_clean.pdf",
+        "page": 0,
+        "degradation": "clean",
+        "found": {
+          "strict": false,
+          "normalised": false
+        },
+        "returned_here": []
       },
       {
         "name": "Daan Stettyn",
         "tags": [],
+        "file": "synthetic_048_memo_clean.pdf",
+        "page": 0,
+        "degradation": "clean",
+        "found": {
+          "strict": false,
+          "normalised": false
+        },
+        "returned_here": []
+      },
+      {
+        "name": "Calogero Aporti-Missoni",
+        "tags": [
+          "hyphenated"
+        ],
         "file": "synthetic_048_memo_clean.pdf",
         "page": 0,
         "degradation": "clean",
@@ -3749,9 +3131,9 @@
         ]
       },
       {
-        "name": "Marita Austermühle",
+        "name": "Leon Pearce",
         "tags": [
-          "accent"
+          "wrapped"
         ],
         "file": "synthetic_049_minutes_clean.pdf",
         "page": 0,
@@ -3760,9 +3142,7 @@
           "strict": false,
           "normalised": false
         },
-        "returned_here": [
-          "Marita Austermiihle"
-        ]
+        "returned_here": []
       },
       {
         "name": "Roselinde Bähr",
@@ -3779,7 +3159,7 @@
           "normalised": true
         },
         "returned_here": [
-          "Roselinde Báhr"
+          "Roselinde Bahr"
         ]
       },
       {
@@ -3902,7 +3282,7 @@
           "normalised": true
         },
         "returned_here": [
-          "Zbigniew Frohlich"
+          "Zbigniew Fróhlich"
         ]
       },
       {
@@ -3933,6 +3313,22 @@
           "normalised": false
         },
         "returned_here": []
+      },
+      {
+        "name": "Viola Granström",
+        "tags": [
+          "accent"
+        ],
+        "file": "synthetic_054_form_mild.pdf",
+        "page": 1,
+        "degradation": "mild",
+        "found": {
+          "strict": false,
+          "normalised": true
+        },
+        "returned_here": [
+          "Viola Granstróm"
+        ]
       },
       {
         "name": "Éric O'Connor",
@@ -4001,227 +3397,12 @@
         "returned_here": []
       },
       {
-        "name": "José María Aguiló",
-        "tags": [
-          "accent"
-        ],
-        "file": "synthetic_056_memo_strong.pdf",
-        "page": 0,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": true
-        },
-        "returned_here": [
-          "José Maria Aguiló"
-        ]
-      },
-      {
-        "name": "Lex van Clootwijck",
-        "tags": [
-          "multi_word_surname",
-          "name_list"
-        ],
-        "file": "synthetic_057_minutes_strong.pdf",
-        "page": 0,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": [
-          "Lex yan Clootwijck"
-        ]
-      },
-      {
         "name": "Eli Park",
         "tags": [
           "common_word_surname"
         ],
         "file": "synthetic_057_minutes_strong.pdf",
         "page": 0,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Annamaria Germano",
-        "tags": [
-          "possessive",
-          "title",
-          "wrapped"
-        ],
-        "file": "synthetic_057_minutes_strong.pdf",
-        "page": 0,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Hans-Hermann Ullmann",
-        "tags": [
-          "form_field",
-          "hyphenated"
-        ],
-        "file": "synthetic_058_form_strong.pdf",
-        "page": 0,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Glauco D'Souza",
-        "tags": [
-          "apostrophe",
-          "form_field"
-        ],
-        "file": "synthetic_058_form_strong.pdf",
-        "page": 0,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Thies Winkler",
-        "tags": [
-          "form_field"
-        ],
-        "file": "synthetic_058_form_strong.pdf",
-        "page": 0,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Douglas Booth",
-        "tags": [
-          "form_field"
-        ],
-        "file": "synthetic_058_form_strong.pdf",
-        "page": 0,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Hans-Hermann Ullmann",
-        "tags": [
-          "hyphenated",
-          "title"
-        ],
-        "file": "synthetic_058_form_strong.pdf",
-        "page": 0,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Victor Persson",
-        "tags": [],
-        "file": "synthetic_058_form_strong.pdf",
-        "page": 0,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Natalie Stone",
-        "tags": [],
-        "file": "synthetic_058_form_strong.pdf",
-        "page": 0,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Suse Oderwald",
-        "tags": [
-          "form_field"
-        ],
-        "file": "synthetic_058_form_strong.pdf",
-        "page": 1,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Estela Lluch",
-        "tags": [
-          "form_field",
-          "title"
-        ],
-        "file": "synthetic_058_form_strong.pdf",
-        "page": 1,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Wilhelm Eklund",
-        "tags": [
-          "form_field"
-        ],
-        "file": "synthetic_058_form_strong.pdf",
-        "page": 1,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Eduardo Sales",
-        "tags": [
-          "form_field"
-        ],
-        "file": "synthetic_058_form_strong.pdf",
-        "page": 1,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Suse Oderwald",
-        "tags": [],
-        "file": "synthetic_058_form_strong.pdf",
-        "page": 1,
         "degradation": "strong",
         "found": {
           "strict": false,
@@ -4240,15 +3421,48 @@
         "degradation": "strong",
         "found": {
           "strict": false,
+          "normalised": true
+        },
+        "returned_here": [
+          "Agatha Fernandes"
+        ]
+      },
+      {
+        "name": "Bruna Siqueira",
+        "tags": [
+          "table_cell"
+        ],
+        "file": "synthetic_059_report_strong.pdf",
+        "page": 0,
+        "degradation": "strong",
+        "found": {
+          "strict": false,
           "normalised": false
         },
         "returned_here": []
       },
       {
-        "name": "Georges Allain",
-        "tags": [],
-        "file": "synthetic_058_form_strong.pdf",
-        "page": 1,
+        "name": "Graziano Puccini",
+        "tags": [
+          "table_cell"
+        ],
+        "file": "synthetic_059_report_strong.pdf",
+        "page": 0,
+        "degradation": "strong",
+        "found": {
+          "strict": false,
+          "normalised": false
+        },
+        "returned_here": []
+      },
+      {
+        "name": "Faye de Roos",
+        "tags": [
+          "multi_word_surname",
+          "table_cell"
+        ],
+        "file": "synthetic_059_report_strong.pdf",
+        "page": 0,
         "degradation": "strong",
         "found": {
           "strict": false,
@@ -4302,40 +3516,9 @@
         "returned_here": [
           "Inés Colas"
         ]
-      },
-      {
-        "name": "Alexandre D'Souza",
-        "tags": [
-          "apostrophe",
-          "two_column"
-        ],
-        "file": "synthetic_059_report_strong.pdf",
-        "page": 1,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
-      },
-      {
-        "name": "Mohammad O'Connor",
-        "tags": [
-          "apostrophe",
-          "title",
-          "two_column"
-        ],
-        "file": "synthetic_059_report_strong.pdf",
-        "page": 1,
-        "degradation": "strong",
-        "found": {
-          "strict": false,
-          "normalised": false
-        },
-        "returned_here": []
       }
     ],
-    "invented_count": 101,
+    "invented_count": 118,
     "invented": [
       {
         "name": "Nicolas Arana-Fonseca",
@@ -4348,27 +3531,27 @@
         "page": 0
       },
       {
+        "name": "Góran Lundh",
+        "file": "synthetic_001_minutes_clean.pdf",
+        "page": 0
+      },
+      {
         "name": "Joao Guilherme Nunes",
         "file": "synthetic_001_minutes_clean.pdf",
         "page": 0
       },
       {
-        "name": "Leticia Andrade",
+        "name": "Burckhard GeiBler",
         "file": "synthetic_001_minutes_clean.pdf",
         "page": 0
       },
       {
-        "name": "Leticia Cavalcante",
-        "file": "synthetic_001_minutes_clean.pdf",
-        "page": 1
-      },
-      {
-        "name": "Ebba Bjorklund",
-        "file": "synthetic_001_minutes_clean.pdf",
-        "page": 1
-      },
-      {
         "name": "Klaus Peter Dóring",
+        "file": "synthetic_001_minutes_clean.pdf",
+        "page": 1
+      },
+      {
+        "name": "Ebba Bjórklund",
         "file": "synthetic_001_minutes_clean.pdf",
         "page": 1
       },
@@ -4388,7 +3571,7 @@
         "page": 1
       },
       {
-        "name": "Beatriz Aragáo",
+        "name": "Beatriz Aragao",
         "file": "synthetic_004_memo_mild.pdf",
         "page": 0
       },
@@ -4408,11 +3591,6 @@
         "page": 0
       },
       {
-        "name": "John Malmstróm",
-        "file": "synthetic_005_minutes_mild.pdf",
-        "page": 0
-      },
-      {
         "name": "Edith Pichon",
         "file": "synthetic_005_minutes_mild.pdf",
         "page": 0
@@ -4423,12 +3601,32 @@
         "page": 0
       },
       {
+        "name": "John Malmstróm",
+        "file": "synthetic_005_minutes_mild.pdf",
+        "page": 0
+      },
+      {
         "name": "Eugéne Rose",
         "file": "synthetic_006_form_mild.pdf",
         "page": 0
       },
       {
-        "name": "Mateus Goncalves",
+        "name": "Elisabeth Seguin-Chrétien",
+        "file": "synthetic_007_report_mild.pdf",
+        "page": 0
+      },
+      {
+        "name": "Angeles Ramos",
+        "file": "synthetic_007_report_mild.pdf",
+        "page": 0
+      },
+      {
+        "name": "Wilhelm Persson-Sóderberg",
+        "file": "synthetic_007_report_mild.pdf",
+        "page": 0
+      },
+      {
+        "name": "Maria Luisa Lopes",
         "file": "synthetic_007_report_mild.pdf",
         "page": 0
       },
@@ -4443,27 +3641,47 @@
         "page": 0
       },
       {
+        "name": "Emilia Sundstr6m-Nilsson",
+        "file": "synthetic_008_memo_strong.pdf",
+        "page": 0
+      },
+      {
+        "name": "Minutes of the Operations Committee",
+        "file": "synthetic_009_minutes_strong.pdf",
+        "page": 0
+      },
+      {
+        "name": "Natalia Araújo",
+        "file": "synthetic_009_minutes_strong.pdf",
+        "page": 0
+      },
+      {
         "name": "Agustin Valderrama",
         "file": "synthetic_009_minutes_strong.pdf",
         "page": 0
       },
       {
-        "name": "Heinftied Bähr",
+        "name": "Hse Rose",
         "file": "synthetic_009_minutes_strong.pdf",
         "page": 0
       },
       {
-        "name": "Gloria Buttelli",
-        "file": "synthetic_009_minutes_strong.pdf",
+        "name": "Etta Cárocci-Matteottí",
+        "file": "synthetic_010_form_strong.pdf",
         "page": 0
       },
       {
-        "name": "Ise Rose",
-        "file": "synthetic_009_minutes_strong.pdf",
+        "name": "Ermánno Pagliaro",
+        "file": "synthetic_010_form_strong.pdf",
         "page": 0
       },
       {
-        "name": "María Isis Silva",
+        "name": "Eveivh Rios",
+        "file": "synthetic_010_form_strong.pdf",
+        "page": 2
+      },
+      {
+        "name": "Maria Manuela Heras",
         "file": "synthetic_011_report_strong.pdf",
         "page": 0
       },
@@ -4483,23 +3701,23 @@
         "page": 0
       },
       {
-        "name": "Hans Strómberg",
-        "file": "synthetic_013_minutes_clean.pdf",
-        "page": 0
-      },
-      {
         "name": "Victor Bauza",
         "file": "synthetic_013_minutes_clean.pdf",
         "page": 0
       },
       {
-        "name": "Elise Lacombe-Simon",
-        "file": "synthetic_015_report_clean.pdf",
+        "name": "Hans Stromberg",
+        "file": "synthetic_013_minutes_clean.pdf",
         "page": 0
       },
       {
-        "name": "Marvin Rómer",
-        "file": "synthetic_016_memo_mild.pdf",
+        "name": "Rodrigo Aratijo",
+        "file": "synthetic_013_minutes_clean.pdf",
+        "page": 1
+      },
+      {
+        "name": "Elise Lacombe-Simon",
+        "file": "synthetic_015_report_clean.pdf",
         "page": 0
       },
       {
@@ -4508,8 +3726,8 @@
         "page": 0
       },
       {
-        "name": "Ulf Bjórk",
-        "file": "synthetic_017_minutes_mild.pdf",
+        "name": "Marvin Romer",
+        "file": "synthetic_016_memo_mild.pdf",
         "page": 0
       },
       {
@@ -4523,6 +3741,16 @@
         "page": 1
       },
       {
+        "name": "Pili Chacén",
+        "file": "synthetic_018_form_mild.pdf",
+        "page": 0
+      },
+      {
+        "name": "Livia D'Angelo",
+        "file": "synthetic_018_form_mild.pdf",
+        "page": 0
+      },
+      {
         "name": "Stella Aragao",
         "file": "synthetic_019_report_mild.pdf",
         "page": 0
@@ -4533,17 +3761,7 @@
         "page": 0
       },
       {
-        "name": "Paut Long",
-        "file": "synthetic_020_memo_strong.pdf",
-        "page": 0
-      },
-      {
-        "name": "Ingolf Schmidtke-Maizer",
-        "file": "synthetic_020_memo_strong.pdf",
-        "page": 0
-      },
-      {
-        "name": "Natividad . Roldan",
+        "name": "Gúnther Oderwald",
         "file": "synthetic_020_memo_strong.pdf",
         "page": 0
       },
@@ -4553,7 +3771,12 @@
         "page": 0
       },
       {
-        "name": "Carina Ekstróm",
+        "name": "Hans Georg Schuchhardi",
+        "file": "synthetic_021_minutes_strong.pdf",
+        "page": 0
+      },
+      {
+        "name": "Carina Ekstrôm",
         "file": "synthetic_023_report_strong.pdf",
         "page": 0
       },
@@ -4563,17 +3786,12 @@
         "page": 0
       },
       {
-        "name": "Fe Alva Avon",
-        "file": "synthetic_023_report_strong.pdf",
-        "page": 0
-      },
-      {
         "name": "Rocio Rovira",
         "file": "synthetic_023_report_strong.pdf",
         "page": 0
       },
       {
-        "name": "Neil Steven Young",
+        "name": "Helena Schieich",
         "file": "synthetic_023_report_strong.pdf",
         "page": 0
       },
@@ -4588,12 +3806,12 @@
         "page": 0
       },
       {
-        "name": "Reza Lófgren",
+        "name": "Azeneth Juliá",
         "file": "synthetic_024_memo_clean.pdf",
         "page": 0
       },
       {
-        "name": "Azeneth Juliá",
+        "name": "Reza Lófgren",
         "file": "synthetic_024_memo_clean.pdf",
         "page": 0
       },
@@ -4603,17 +3821,12 @@
         "page": 0
       },
       {
-        "name": "Hans-Giinter Röhricht",
-        "file": "synthetic_025_minutes_clean.pdf",
-        "page": 0
-      },
-      {
         "name": "Sophia da Conceigáo",
         "file": "synthetic_025_minutes_clean.pdf",
         "page": 0
       },
       {
-        "name": "Anders Kállstróm",
+        "name": "Juan Carlos Tamarit-Rios",
         "file": "synthetic_025_minutes_clean.pdf",
         "page": 0
       },
@@ -4623,7 +3836,7 @@
         "page": 0
       },
       {
-        "name": "Juan Carlos Tamarit-Rios",
+        "name": "Anders Kállstróm",
         "file": "synthetic_025_minutes_clean.pdf",
         "page": 0
       },
@@ -4643,7 +3856,7 @@
         "page": 0
       },
       {
-        "name": "Joao Miguel Sa",
+        "name": "Marie Dahlstrom",
         "file": "synthetic_028_memo_mild.pdf",
         "page": 0
       },
@@ -4653,7 +3866,12 @@
         "page": 0
       },
       {
-        "name": "Janin Hével",
+        "name": "Joao Miguel Sá",
+        "file": "synthetic_028_memo_mild.pdf",
+        "page": 0
+      },
+      {
+        "name": "Lucia Espinosa",
         "file": "synthetic_029_minutes_mild.pdf",
         "page": 0
       },
@@ -4663,22 +3881,17 @@
         "page": 0
       },
       {
-        "name": "Gino Miihle",
+        "name": "Janin Hóvel",
         "file": "synthetic_029_minutes_mild.pdf",
-        "page": 0
-      },
-      {
-        "name": "Lucia Espinosa",
-        "file": "synthetic_029_minutes_mild.pdf",
-        "page": 0
-      },
-      {
-        "name": "Joáo Pedro Dias",
-        "file": "synthetic_031_report_mild.pdf",
         "page": 0
       },
       {
         "name": "Carsten Hóvel",
+        "file": "synthetic_031_report_mild.pdf",
+        "page": 0
+      },
+      {
+        "name": "Joáo Pedro Dias",
         "file": "synthetic_031_report_mild.pdf",
         "page": 0
       },
@@ -4688,7 +3901,17 @@
         "page": 0
       },
       {
-        "name": "Daniél de Leeuw",
+        "name": "Andreí Lindau",
+        "file": "synthetic_033_minutes_strong.pdf",
+        "page": 0
+      },
+      {
+        "name": "Minutes of the Audit Committee",
+        "file": "synthetic_033_minutes_strong.pdf",
+        "page": 0
+      },
+      {
+        "name": "Daniöl de Leeuw",
         "file": "synthetic_035_report_strong.pdf",
         "page": 0
       },
@@ -4698,7 +3921,12 @@
         "page": 0
       },
       {
-        "name": "Nicoló Fox",
+        "name": "Nicolo Fox",
+        "file": "synthetic_037_minutes_clean.pdf",
+        "page": 0
+      },
+      {
+        "name": "Minutes of the Investment Committee",
         "file": "synthetic_037_minutes_clean.pdf",
         "page": 0
       },
@@ -4733,13 +3961,28 @@
         "page": 1
       },
       {
-        "name": "ismael Araujo",
-        "file": "synthetic_044_memo_strong.pdf",
+        "name": "Sofia Cortés",
+        "file": "synthetic_042_form_mild.pdf",
+        "page": 1
+      },
+      {
+        "name": "Klaus-Júrgen Henschel",
+        "file": "synthetic_042_form_mild.pdf",
+        "page": 1
+      },
+      {
+        "name": "Sónke Kraushaar-Hesse",
+        "file": "synthetic_043_report_mild.pdf",
         "page": 0
       },
       {
-        "name": "Letizia Brunelleschí",
-        "file": "synthetic_045_minutes_strong.pdf",
+        "name": "Teo Vigil",
+        "file": "synthetic_043_report_mild.pdf",
+        "page": 0
+      },
+      {
+        "name": "ismael Araujo",
+        "file": "synthetic_044_memo_strong.pdf",
         "page": 0
       },
       {
@@ -4753,17 +3996,42 @@
         "page": 0
       },
       {
+        "name": "Luciano Bérrocal",
+        "file": "synthetic_046_form_strong.pdf",
+        "page": 0
+      },
+      {
+        "name": "Piermaría Giovine",
+        "file": "synthetic_046_form_strong.pdf",
+        "page": 1
+      },
+      {
+        "name": "Horst-Gúnter Fox",
+        "file": "synthetic_046_form_strong.pdf",
+        "page": 2
+      },
+      {
+        "name": "Augusta Lúbs",
+        "file": "synthetic_047_report_strong.pdf",
+        "page": 0
+      },
+      {
+        "name": "Beacon sere ja Mariana Tomasini",
+        "file": "synthetic_047_report_strong.pdf",
+        "page": 0
+      },
+      {
         "name": "Anastasios Róhricht",
         "file": "synthetic_047_report_strong.pdf",
         "page": 1
       },
       {
-        "name": "René Leliévre",
+        "name": "Begona Pineiro",
         "file": "synthetic_048_memo_clean.pdf",
         "page": 0
       },
       {
-        "name": "Ulf Róhrdanz",
+        "name": "Ulf R6hrdanz",
         "file": "synthetic_048_memo_clean.pdf",
         "page": 0
       },
@@ -4773,17 +4041,12 @@
         "page": 0
       },
       {
-        "name": "Marita Austermiihle",
-        "file": "synthetic_049_minutes_clean.pdf",
-        "page": 0
-      },
-      {
-        "name": "this to to two review",
+        "name": "this to to",
         "file": "synthetic_050_form_clean.pdf",
         "page": 0
       },
       {
-        "name": "Roselinde Báhr",
+        "name": "Roselinde Bahr",
         "file": "synthetic_051_report_clean.pdf",
         "page": 0
       },
@@ -4803,9 +4066,14 @@
         "page": 0
       },
       {
-        "name": "Zbigniew Frohlich",
+        "name": "Zbigniew Fróhlich",
         "file": "synthetic_053_minutes_mild.pdf",
         "page": 0
+      },
+      {
+        "name": "Viola Granstróm",
+        "file": "synthetic_054_form_mild.pdf",
+        "page": 1
       },
       {
         "name": "Gala Hernandez",
@@ -4823,22 +4091,22 @@
         "page": 2
       },
       {
-        "name": "José Maria Aguiló",
-        "file": "synthetic_056_memo_strong.pdf",
-        "page": 0
-      },
-      {
-        "name": "Lex yan Clootwijck",
+        "name": "Minutes of the Audit Committee",
         "file": "synthetic_057_minutes_strong.pdf",
         "page": 0
       },
       {
-        "name": "Harry Aspiund",
+        "name": "Agatha Fernandes",
+        "file": "synthetic_058_form_strong.pdf",
+        "page": 1
+      },
+      {
+        "name": "Inés Colas",
         "file": "synthetic_059_report_strong.pdf",
         "page": 0
       },
       {
-        "name": "Inés Colas",
+        "name": "Harry Aspiund",
         "file": "synthetic_059_report_strong.pdf",
         "page": 0
       }
