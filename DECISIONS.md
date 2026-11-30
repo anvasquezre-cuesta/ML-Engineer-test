@@ -63,7 +63,8 @@ together.
 - **Tests and measurement.** Fakes keep the fast suite under two seconds;
   end-to-end tests run the real models on the sample PDFs (55 labelled
   names) locally and in CI; the `eval/` benchmark backs each default with
-  numbers. [§11](docs/decisions-detail.md#11-testing),
+  numbers, and 60 synthetic scans with exact boxes (1,217 names) give 95 %
+  intervals, box IoU (mean 0.93) and the weak spots by hard case. [§11](docs/decisions-detail.md#11-testing),
   [§12](docs/decisions-detail.md#12-evaluation-eval)
 - **Packaging and extras.** Locked dependencies, CPU-only PyTorch on Linux,
   an offline Docker image and a compose file with Ollama; an audit viewer
@@ -84,7 +85,8 @@ together.
 | One-word names (`Dr. Chen`) | Allowing them adds false positives | `DOCINT_NER_MIN_NAME_WORDS=1`, or link a surname to a full name found earlier |
 | Middle names and initials in matching | `Robert James Chen` vs `Robert Chen` scores 0.79 and does not match | Compare first and last names separately, tolerate middle names and initials, OCR-aware edit costs, a nickname table; each measured in `eval/` |
 | A wrapped name as one entry | The contract gives `ExtractedName` one box | One entry per line today, so a client counts it twice; a list of boxes would need a contract change |
-| Box accuracy scored automatically | The boxes were reviewed in the viewer and bounded in end-to-end tests | Synthetic degraded pages with known name positions, scored by box overlap (IoU) |
+| OCR of accented names | Tesseract runs with `eng` only; on the synthetic scans accented names are found 0.54 of the time even ignoring accents (`Göran` → `G6ran`) | Install the European language packs and set `DOCINT_OCR_LANGUAGE` (e.g. `eng+spa+deu+fra`); measure the gain and the time cost with `eval/run_synthetic.py` |
+| Page-segmentation mode per document type | On the synthetic monospaced forms Tesseract's automatic layout split lines into false columns (recall 0.58) | `DOCINT_OCR_PAGE_SEGMENTATION_MODE` (4: one column) for form-like documents; measure on the synthetic set, since it would break real two-column pages |
 | Hybrid retrieval (BM25), a reranker, chunks that follow the layout | Retrieval is saturated on the samples (answer in the top 3 for 18/18); the miss found by manual testing (a person asked about by first name only) was the model, not retrieval ([§9](docs/decisions-detail.md#9-retrieval-augmented-generation)) | At scale: a chunk listing many people scores only ~0.2 against a question about one of them, so add keyword search fused with the vectors, one chunk per list entry, and a reranker; first add such questions to `eval/` to measure it |
 | LLM fallback | One configured provider | A `FallbackLlmClient` wrapping two `LlmClient`s, built in `container.py` |
 | pdf.js served by the service | Pinned CDN version is simpler | Serve its two files from `app/static` for air-gapped use |
@@ -96,7 +98,8 @@ An AI coding assistant was used during development for:
 
 - Reviewing the task statement and the sample documents.
 - Prototyping and measuring alternative models and parameters.
-- Drafting boilerplate, tests, documentation and the test playground page.
+- Drafting boilerplate, tests, documentation, the synthetic-scan generator
+  and the test playground page.
 - Discussing design alternatives and their trade-offs.
 - Reviewing the finished code, design and commit history before delivery
   (the findings and fixes are in

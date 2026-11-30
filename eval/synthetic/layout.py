@@ -43,7 +43,10 @@ CELL_PADDING_PT = 4.0
 TABLE_RULE_WIDTH_PT = 0.6
 # A multi-word name whose first word ends past this share of the line width
 # is pushed onto two lines, so wrapped names are common enough to measure.
-FORCED_WRAP_FROM = 0.7
+# Only near the end of the line, as in natural text: a line that ends early
+# looks like a paragraph end to Tesseract, which then starts a new paragraph
+# (measured: wrapped-name recall 0.62 when wrapping from 0.70, 0.80 from 0.85).
+FORCED_WRAP_FROM = 0.85
 BOLD_FONT_NAMES = {"helv": "hebo", "tiro": "tibo", "cour": "cobo"}
 
 # Grey level (0 black, 255 white) below which a pixel counts as ink.

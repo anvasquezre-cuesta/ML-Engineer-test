@@ -16,6 +16,7 @@ from PIL import Image
 
 from app.domain.models import Box
 from eval.synthetic.content import (
+    BODY_FONT_SIZE_PT,
     ContentBuilder,
     DocumentSpec,
     Occurrence,
@@ -25,7 +26,11 @@ from eval.synthetic.content import (
 )
 from eval.synthetic.generate import document_plan, generate_dataset
 from eval.synthetic.layout import (
+    FORCED_WRAP_FROM,
+    MARGIN_PT,
+    PAGE_WIDTH_PT,
     DocumentWriter,
+    FontStyle,
     break_into_lines,
     ink_box,
     label_occurrences,
@@ -200,8 +205,16 @@ def test_ink_box_is_tighter_than_the_font_box() -> None:
 
 
 def test_a_wrapped_name_gets_one_box_per_line_and_the_wrapped_tag() -> None:
-    filler = tuple(Word("word") for _ in range(12))
-    paragraph = Paragraph(filler + (Word("Ana", 0), Word("Ruiz", 0)))
+    # Fill the line until "Ana" ends past the forced-wrap point but "Ana Ruiz" still fits.
+    style = FontStyle("helv", BODY_FONT_SIZE_PT)
+    line_width_pt = PAGE_WIDTH_PT - 2 * MARGIN_PT
+    filler: list[Word] = []
+    while (
+        style.measure_pt(" ".join([word.text for word in filler] + ["Ana"]))
+        < FORCED_WRAP_FROM * line_width_pt
+    ):
+        filler.append(Word("word"))
+    paragraph = Paragraph(tuple(filler) + (Word("Ana", 0), Word("Ruiz", 0)))
     spec = write_document([paragraph], ["Ana Ruiz"])
     pdf, placed_words = DocumentWriter(spec).write()
 

@@ -98,3 +98,53 @@ Wrong answers:
 - `qwen2.5:3b`, prompt only: "What was Robert Chen's job title before his promotion?" -> "Robert Chen's job title before his promotion was Vice President of Engineering."
 - `qwen2.5:3b`, enforced: "Who will manage the project codenamed Atlas?" -> "The project codenamed 'Atlas' will be managed by David Nakamura and his team of senior architects."
 - `qwen2.5:3b`, enforced: "What was Robert Chen's job title before his promotion?" -> "Robert Chen's job title before his promotion was Vice President of Engineering."
+
+## 5. Name extraction on synthetic scans (labels with exact boxes)
+
+60 generated documents, 95 pages, 1217 name occurrences (seed 20261130), scanned at 150 DPI with three degradation levels; service defaults (`en_core_web_trf`, 200 DPI). **strict** compares the exact text the API returns; **normalised** uses the fuzzy matcher's normalisation (case, accents, punctuation). Intervals are 95 %: Wilson for precision and recall, document bootstrap for F1. Commands: `python -m eval.synthetic.generate`, then `python -m eval.run_synthetic`.
+
+_Run 2026-11-30T17:38:18+00:00 on Darwin arm64, Python 3.12.13._
+
+| Names compared | Precision | Recall | F1 | TP / FP / FN |
+|---|---|---|---|---|
+| strict | 0.864 [0.842, 0.883] | 0.749 [0.724, 0.773] | 0.802 [0.762, 0.84] | 912 / 144 / 305 |
+| normalised | 0.928 [0.911, 0.942] | 0.805 [0.782, 0.827] | 0.862 [0.821, 0.898] | 980 / 76 / 237 |
+
+Boxes: 1021 of 1354 labelled line boxes got a box of the same name; their mean IoU is 0.934, 0.999 have IoU >= 0.5 and 0.993 >= 0.75. Time per page p50 / p95: 694 / 1455 ms.
+
+By degradation level:
+
+|  | Precision strict [95 %] | Recall strict [95 %] | F1 strict | F1 normalised | Mean IoU | Boxes matched |
+|---|---|---|---|---|---|---|
+| clean | 0.879 [0.842, 0.909] | 0.837 [0.797, 0.87] | 0.858 | 0.92 | 0.953 | 359 / 429 |
+| mild | 0.866 [0.83, 0.896] | 0.834 [0.795, 0.866] | 0.85 | 0.919 | 0.947 | 405 / 485 |
+| strong | 0.838 [0.79, 0.877] | 0.573 [0.524, 0.621] | 0.681 | 0.725 | 0.886 | 257 / 440 |
+
+By template:
+
+|  | Precision strict [95 %] | Recall strict [95 %] | F1 strict | F1 normalised | Mean IoU | Boxes matched |
+|---|---|---|---|---|---|---|
+| memo | 0.845 [0.794, 0.885] | 0.761 [0.707, 0.808] | 0.801 | 0.874 | 0.929 | 239 / 313 |
+| minutes | 0.835 [0.791, 0.872] | 0.793 [0.746, 0.833] | 0.814 | 0.872 | 0.933 | 290 / 366 |
+| form | 0.912 [0.858, 0.947] | 0.577 [0.515, 0.636] | 0.707 | 0.746 | 0.947 | 153 / 262 |
+| report | 0.881 [0.841, 0.911] | 0.822 [0.779, 0.858] | 0.85 | 0.914 | 0.931 | 339 / 413 |
+
+Recall by hard case (an occurrence can have several tags; `plain` has none):
+
+| Tag | Occurrences | Recall strict | Recall normalised |
+|---|---|---|---|
+| two_column | 278 | 0.849 | 0.917 |
+| plain | 256 | 0.836 | 0.84 |
+| accent | 162 | 0.16 | 0.543 |
+| form_field | 150 | 0.627 | 0.673 |
+| common_word_surname | 139 | 0.777 | 0.791 |
+| wrapped | 137 | 0.796 | 0.869 |
+| title | 132 | 0.765 | 0.848 |
+| hyphenated | 120 | 0.625 | 0.725 |
+| name_list | 105 | 0.829 | 0.876 |
+| table_cell | 81 | 0.728 | 0.765 |
+| possessive | 70 | 0.757 | 0.814 |
+| apostrophe | 67 | 0.701 | 0.761 |
+| multi_word_surname | 66 | 0.803 | 0.833 |
+
+305 occurrences missed and 144 names invented (strict); the full lists are in `eval/results/synthetic.json`.

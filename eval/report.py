@@ -238,6 +238,94 @@ def answers_section() -> str:
     )
 
 
+def interval_text(pair: list[float]) -> str:
+    """Format a ``[low, high]`` interval."""
+    return f"[{pair[0]}, {pair[1]}]"
+
+
+def synthetic_group_table(strict_groups: dict[str, Any], normalised_groups: dict[str, Any]) -> str:
+    """One row per degradation level or template: P / R / F1 and box agreement."""
+    rows = [
+        [
+            group,
+            f"{strict['precision']} {interval_text(strict['precision_95'])}",
+            f"{strict['recall']} {interval_text(strict['recall_95'])}",
+            strict["f1"],
+            normalised_groups[group]["f1"],
+            strict["boxes"].get("mean_iou", "-"),
+            f"{strict['boxes']['matched_boxes']} / {strict['boxes']['labelled_boxes']}",
+        ]
+        for group, strict in strict_groups.items()
+    ]
+    return markdown_table(
+        [
+            "",
+            "Precision strict [95 %]",
+            "Recall strict [95 %]",
+            "F1 strict",
+            "F1 normalised",
+            "Mean IoU",
+            "Boxes matched",
+        ],
+        rows,
+    )
+
+
+def synthetic_section() -> str:
+    """Name extraction and boxes on the synthetic scanned PDFs."""
+    document = read_results("synthetic")
+    results = document["results"]
+    dataset = results["dataset"]
+    strict = results["overall"]["strict"]
+    normalised = results["overall"]["normalised"]
+    overall_rows = [
+        [
+            name_form,
+            f"{totals['precision']} {interval_text(totals['precision_95'])}",
+            f"{totals['recall']} {interval_text(totals['recall_95'])}",
+            f"{totals['f1']} {interval_text(totals['f1_95'])}",
+            f"{totals['true_positives']} / {totals['false_positives']} / "
+            f"{totals['false_negatives']}",
+        ]
+        for name_form, totals in (("strict", strict), ("normalised", normalised))
+    ]
+    boxes = strict["boxes"]
+    tag_rows = [
+        [tag, row["occurrences"], row["recall_strict"], row["recall_normalised"]]
+        for tag, row in results["by_tag"].items()
+    ]
+    return "\n\n".join(
+        [
+            "## 5. Name extraction on synthetic scans (labels with exact boxes)",
+            f"{dataset['documents']} generated documents, {dataset['pages']} pages, "
+            f"{dataset['occurrences']} name occurrences (seed {dataset['seed']}), scanned at "
+            f"{dataset['scan_dpi']} DPI with three degradation levels; service defaults "
+            f"(`{results['settings']['ner_model']}`, {results['settings']['ocr_render_dpi']} DPI). "
+            "**strict** compares the exact text the API returns; **normalised** uses the fuzzy "
+            "matcher's normalisation (case, accents, punctuation). Intervals are 95 %: Wilson for "
+            "precision and recall, document bootstrap for F1. Commands: "
+            "`python -m eval.synthetic.generate`, then `python -m eval.run_synthetic`.",
+            run_note(document),
+            markdown_table(
+                ["Names compared", "Precision", "Recall", "F1", "TP / FP / FN"], overall_rows
+            ),
+            f"Boxes: {boxes['matched_boxes']} of {boxes['labelled_boxes']} labelled line boxes "
+            f"got a box of the same name; their mean IoU is {boxes['mean_iou']}, "
+            f"{boxes['share_iou_0.5']} have IoU >= 0.5 and {boxes['share_iou_0.75']} >= 0.75. "
+            f"Time per page p50 / p95: {results['ms_per_page_p50']} / "
+            f"{results['ms_per_page_p95']} ms.",
+            "By degradation level:",
+            synthetic_group_table(strict["by_degradation"], normalised["by_degradation"]),
+            "By template:",
+            synthetic_group_table(strict["by_template"], normalised["by_template"]),
+            "Recall by hard case (an occurrence can have several tags; `plain` has none):",
+            markdown_table(["Tag", "Occurrences", "Recall strict", "Recall normalised"], tag_rows),
+            f"{results['missed_count']} occurrences missed and {results['invented_count']} names "
+            "invented (strict); the full lists are in `eval/results/synthetic.json`.",
+        ]
+    )
+
+
 def main() -> None:
     """Write ``eval/RESULTS.md``."""
     sections = [
@@ -248,6 +336,7 @@ def main() -> None:
         fuzzy_section(),
         retrieval_section(),
         answers_section(),
+        synthetic_section(),
     ]
     (EVAL_DIR / "RESULTS.md").write_text("\n\n".join(sections) + "\n", encoding="utf-8")
 

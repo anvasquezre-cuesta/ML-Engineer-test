@@ -513,7 +513,8 @@ except `llm` (no LLM server in CI); `/api/ask` is covered there with a fake LLM
 over real retrieval.
 The end-to-end tests check the 55 hand-labelled occurrences
 (`tests/sample_name_labels.py`) and names wrapped across lines on generated
-scanned pages. A running service (local or Docker) is checked over HTTP with
+scanned pages. The synthetic benchmark (§12) has its own fast tests for the
+generator, the metrics and the scoring. A running service (local or Docker) is checked over HTTP with
 the test playground (§14), whose own server has fast tests against a fake
 service (`tests/test_playground.py`).
 
@@ -530,26 +531,34 @@ into `eval/RESULTS.md`.
 | The three sample PDFs | 55 hand-labelled name occurrences, shared with the end-to-end tests |
 | 65 name pairs | Same person or not; includes the known hard cases (nicknames, names one or two letters apart) |
 | 24 questions over the samples | 18 with an evidence quote and the key facts of the answer; 6 the documents do not answer |
+| 60 synthetic scanned documents (95 pages) | 1,217 name occurrences with page and exact ink box per line, tagged by hard case; three degradation levels (`eval/README.md`) |
 
 | Stage | Compared | Result | Decision |
 |---|---|---|---|
 | Extraction | 150 / 200 / 300 DPI × spaCy `sm` / `md` / `lg` / `trf` | `trf` finds 55/55 at every resolution; F1 `lg` 0.99, `md` 0.96, `sm` 0.88. Resolution only changes OCR time (~330 → 515 ms per page) | 200 DPI + `trf` (§4, §7) |
 | Fuzzy matching | 8 scorers × thresholds 0.80–0.95 | `max(ratio, token_sort_ratio)` at 0.90 has the best F1 (0.84, recall 0.94); without normalisation 0.71. Errors: nicknames, and different names one or two letters apart | Kept (§8) |
 | Retrieval | MiniLM, `bge-small` × 300 / 500 / 800-character chunks | MiniLM at 500: answer in the top 3 for 18/18, MRR 0.87; `bge-small` not clearly better and slower per query; no similarity threshold separates unanswerable questions | Kept (§9) |
+| Synthetic scans | Service defaults on clean / mild / strong scans | Strict F1 0.80 [0.76, 0.84] (P 0.86, R 0.75); normalised F1 0.86. Clean and mild alike (R 0.84 / 0.83), strong R 0.57. **Boxes:** mean IoU 0.93, 99 % at IoU >= 0.75. Weak spots: accented names (OCR `eng` drops or misreads accents, `Göran` → `G6ran`: R 0.16 strict, 0.54 normalised), the monospaced form (Tesseract's automatic layout split its lines into false columns: R 0.58), hyphenated surnames (0.63); invented names are mostly misspelled accented names and a few headings | Boxes confirmed; next steps in `DECISIONS.md` (OCR languages, segmentation mode per document type) |
 | Answering | `qwen2.5:3b`, `qwen2.5:7b` through Ollama and `gpt-5.4-mini` through OpenAI, with and without provider-enforced JSON | With a free-text refusal, `3b` reworded it for 3 of 6 unanswerable questions, which went out with sources. With the JSON reply and cited excerpts (§9): `7b` 24/24, ~2 s per answer, ~1.06 sources per answer, source precision 0.97; `3b` 22/24, ~0.7–1 s, precision 0.94 (one wrong fact about something the documents do not state, one right answer citing the wrong page); the same with the schema enforced. ~825 prompt and ~30 answer tokens per question. `gpt-5.4-mini`: 24/24, source precision 1.0, ~0.8 s; enforcing the schema adds ~160 prompt tokens per question (the schema is counted as input) | JSON reply with cited excerpts, enforced where supported; `7b` locally; `3b` only where memory is short (§14); an API model where data may leave the infrastructure |
 
-- **Box positions are not scored here.** They were reviewed in the audit
-  viewer on the three samples and are checked by the end-to-end tests.
+- **Box positions** are reviewed in the audit viewer on the three samples,
+  bounded by the end-to-end tests, and scored by IoU on the synthetic set.
+- **The generator was checked against itself:** pushing names onto two
+  lines from 70 % of the line width made Tesseract start a new paragraph
+  after the short line, and wrapped-name recall read 0.62; from 85 %, as in
+  natural text, it is 0.80, close to names without a hard case (0.84).
 - **Limits:** small data (one question is ~6 % of hit@k), no held-out set,
   and the name pairs were written knowing which cases each scorer fails.
-  The numbers compare options; they do not estimate accuracy elsewhere.
+  The synthetic scans are our own templates, Latin-1 names and no geometric
+  distortion. The numbers compare options; they do not estimate accuracy
+  elsewhere.
 - **Not run** (argued in `DESIGN.md` §5 and in the options not built in
-  `DECISIONS.md`): deep-learning or cloud OCR, synthetic degraded scans
-  with exact boxes, hybrid BM25 retrieval, rerankers and LLM-based NER. The
+  `DECISIONS.md`): deep-learning or cloud OCR, hybrid BM25 retrieval, rerankers and LLM-based NER. The
   answering benchmark records prompt and answer tokens, so any API model's
   cost per question follows from its price (`eval/README.md`).
-- The alternative spaCy models live in a separate `eval` dependency group,
-  outside the main dependencies and the Docker image.
+- The alternative spaCy models and `Faker` (synthetic names) live in a
+  separate `eval` dependency group, outside the main dependencies and the
+  Docker image.
 
 ## 13. Dependencies and packaging
 
