@@ -413,6 +413,18 @@ This is the core of the service: a name without a location is not auditable.
     (right answer, wrong page); `7b` always cited the right page, once
     adding a second page of the same report. Before, the right page was
     always among the sources, mixed with unrelated ones.
+- **Known limit: a person named by first name only.** *Checked* with "Who is
+  Carlos, what is his role": the excerpt holding "Carlos Mendoza, VP of
+  Sales" was retrieved (rank 2 of 5) and reached the model, yet `qwen2.5:3b`
+  and `qwen2.5:7b` answered "not in the documents"; moving that excerpt
+  first, sending it alone or adding a first-name rule to the prompt flipped
+  the answer in opposite directions for the two models, while `gpt-5.4-mini`
+  answered correctly in every variant. So it is model size, not retrieval;
+  the service refuses rather than inventing. Retrieval did show the weak
+  spot that matters at scale: a chunk listing eight people scores only
+  0.16–0.25 against such questions, which a larger corpus would push out of
+  the top 5 (hybrid keyword search and structure-aware chunks, in
+  `DECISIONS.md`, address that).
 - **Two LLM adapters behind `LlmClient`:** Anthropic (official SDK) and any
   OpenAI-compatible endpoint (official `openai` SDK, configurable base URL and
   key: OpenAI, Ollama, vLLM…). Using each provider's SDK keeps the two
