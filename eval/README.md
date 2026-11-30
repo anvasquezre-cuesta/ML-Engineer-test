@@ -74,7 +74,9 @@ dominates.
   apart). Read it as a check of known behaviour, not an unbiased estimate.
 - **Load times are with a warm disk cache** (models already downloaded and
   recently read); a cold container start is slower.
-- **Not run, argued in `DESIGN.md`:** cloud OCR, deep-learning OCR,
-  vision-language models, LLM-based NER, hybrid BM25 retrieval, rerankers
-  and API LLMs (cost, data leaving the infrastructure, or setup time for
-  little expected gain on clean typed scans).
+- **Not run** (argued in `DESIGN.md` §5 and in the options not built in
+  `DECISIONS.md`): cloud OCR, deep-learning OCR, vision-language models,
+  LLM-based NER, hybrid BM25 retrieval and rerankers (cost, data leaving the
+  infrastructure, or setup time for little expected gain on clean typed
+  scans; retrieval is already saturated on 12 chunks). API LLMs are run:
+  `gpt-5.4-mini` is in the answering benchmark when a key is set.

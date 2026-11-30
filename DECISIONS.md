@@ -96,7 +96,7 @@ An AI coding assistant was used during development for:
 
 - Reviewing the task statement and the sample documents.
 - Prototyping and measuring alternative models and parameters.
-- Drafting boilerplate, tests and documentation.
+- Drafting boilerplate, tests, documentation and the test playground page.
 - Discussing design alternatives and their trade-offs.
 - Reviewing the finished code, design and commit history before delivery
   (the findings and fixes are in

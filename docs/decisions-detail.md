@@ -49,7 +49,8 @@ documents.
   nothing, and the client decides whether to retry. Two by default because
   NER and embeddings already run one at a time (§7), so more documents only
   add OCR in parallel. `/ask` is not capped: its cost is the LLM call, which
-  has its own timeout. Both values are settings.
+  has its own timeout. Both values are settings
+  (`DOCINT_MAX_CONCURRENT_DOCUMENTS`, `DOCINT_BUSY_RETRY_AFTER_SECONDS`).
 - **`/health` is the one `async def` route.** It does no blocking work, so it
   runs on the event loop and still answers when the thread pool is full: a
   loaded service is not mistaken for a dead one and restarted.
@@ -112,7 +113,7 @@ are kept, and who may query them.
 | Not a PDF | Content must start with `%PDF-`; extension and content type are ignored because the client controls them | 400 |
 | Corrupt or password-protected PDF, or no pages | Opened with PyMuPDF from memory, forcing `filetype="pdf"` (otherwise PyMuPDF also opens images); a page that fails to render is also rejected. A truncated file is often repaired by PyMuPDF and processed | 400 |
 | Too many pages / page too large to render | Page count limit; pixel budget per page (size × DPI), checked for every page before any is rendered, so a crafted PDF cannot exhaust memory and no OCR work is wasted. At startup, settings are rejected if a US Legal page at the configured DPI would not fit the budget (600 DPI with the default budget), so ordinary pages are never refused | 413 |
-| Document takes too long to read | Total budget per document (120 s, configurable), checked before each page, so it is exceeded by at most one page, which has its own OCR timeout. A document at the page limit needs ~50 s. A retry would take as long, so this is "too large", not 503 | 413 |
+| Document takes too long to read | Total budget per document (120 s, `DOCINT_OCR_DOCUMENT_TIME_BUDGET_SECONDS`), checked before each page, so it is exceeded by at most one page, which has its own OCR timeout. A document at the page limit needs ~50 s. A retry would take as long, so this is "too large", not 503 | 413 |
 | `names` malformed | Parsed as JSON and validated as `list[NamePair]`; names are stripped, so blank names are rejected; at most 1,000 pairs and 100 characters per name (configurable), since every requested name is compared with every extracted one. Checked before the PDF is read | 422 |
 | `names` missing | Optional; omitted, blank or `[]` means `fuzzy_matches: []` | — |
 | Question length | Contract enforces 1–2000 characters; blank questions rejected | 422 |
@@ -502,7 +503,7 @@ This is the core of the service: a name without a location is not auditable.
 |---|---|---|
 | Unit | Pure logic, no I/O | normalisation; full-string vs substring; threshold edge; chunking never splits words; pixel→point conversion; span→box with repeated and wrapped names; unique chunk ids |
 | Service | Services with fake adapters implementing the Protocols | every page reaches the OCR; sources equal the retrieved chunks; no LLM call when nothing is retrieved; LLM failure → `LlmUnavailableError` |
-| API | `TestClient` with overridden dependencies | non-PDF → 400; empty → 400; oversized → 413; bad `names` → 422; store or LLM down → 503 |
+| API | `TestClient` with overridden dependencies | non-PDF → 400; empty → 400; oversized → 413; bad `names` → 422; store or LLM down → 503; every slot busy → 503 with `Retry-After`; `/health` off the thread pool |
 | End to end | Real Tesseract, spaCy and Chroma (temporary directory); fake LLM | the sample PDFs return the expected names on the right pages and inside the page bounds; two ingests both retrievable |
 
 Slow end-to-end tests are marked `e2e` so the fast suite runs in under two
@@ -512,7 +513,9 @@ except `llm` (no LLM server in CI); `/api/ask` is covered there with a fake LLM
 over real retrieval.
 The end-to-end tests check the 55 hand-labelled occurrences
 (`tests/sample_name_labels.py`) and names wrapped across lines on generated
-scanned pages.
+scanned pages. A running service (local or Docker) is checked over HTTP with
+the test playground (§14), whose own server has fast tests against a fake
+service (`tests/test_playground.py`).
 
 ## 12. Evaluation (`eval/`)
 
