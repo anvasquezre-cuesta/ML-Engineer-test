@@ -87,7 +87,9 @@ of the whole words it touches, one box per line (the service's rule),
 measured on a 300 DPI render. Each page is then rasterised at 150 DPI and
 degraded (clean; mild: lower contrast, blur, noise; strong: more of each
 and JPEG quality 30) into an image-only PDF. The same seed always gives the
-same files; they are regenerated, not committed.
+same files; they are regenerated, not committed. The **Synthetic** tab of
+the test playground shows the saved run and draws labels and service boxes
+for any generated document.
 
 ## Limits
 

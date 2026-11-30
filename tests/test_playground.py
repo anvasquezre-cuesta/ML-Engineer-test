@@ -9,15 +9,18 @@ import json
 import threading
 from collections.abc import Iterator
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 
 import pytest
 
+from tools.playground import server as playground_server
 from tools.playground.server import (
     PlaygroundServer,
     create_server,
     is_valid_target_url,
     playground_data,
     send_body,
+    synthetic_data,
 )
 
 LABELLED_OCCURRENCES = 55
@@ -128,6 +131,45 @@ def test_page_and_sample_pdfs_are_served(playground: PlaygroundServer) -> None:
     "path", ["/samples/../pyproject.toml", "/samples/missing.pdf", "/samples/%2e%2e/uv.lock"]
 )
 def test_only_the_sample_pdfs_can_be_downloaded(playground: PlaygroundServer, path: str) -> None:
+    assert request(playground, "GET", path).status == 404
+
+
+@pytest.fixture
+def synthetic_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Point the server's synthetic paths at an empty temporary folder."""
+    monkeypatch.setattr(playground_server, "SYNTHETIC_DIR", tmp_path)
+    monkeypatch.setattr(playground_server, "SYNTHETIC_LABELS_PATH", tmp_path / "labels.json")
+    monkeypatch.setattr(playground_server, "SYNTHETIC_RESULTS_PATH", tmp_path / "results.json")
+    return tmp_path
+
+
+def test_synthetic_data_is_none_until_generated(synthetic_folder: Path) -> None:
+    assert synthetic_data() == {"labels": None, "results": None}
+
+
+def test_synthetic_labels_results_and_pdfs_are_served(
+    playground: PlaygroundServer, synthetic_folder: Path
+) -> None:
+    (synthetic_folder / "labels.json").write_text('{"documents": []}', encoding="utf-8")
+    (synthetic_folder / "results.json").write_text('{"results": {}}', encoding="utf-8")
+    (synthetic_folder / "synthetic_000_memo_clean.pdf").write_bytes(b"%PDF-1.7 test")
+
+    data = json.loads(request(playground, "GET", "/synthetic").read())
+    pdf = request(playground, "GET", "/synthetic/synthetic_000_memo_clean.pdf")
+
+    assert data == {"labels": {"documents": []}, "results": {"results": {}}}
+    assert pdf.status == 200
+    assert pdf.read() == b"%PDF-1.7 test"
+
+
+@pytest.mark.parametrize(
+    "path", ["/synthetic/labels.json", "/synthetic/../../uv.lock", "/synthetic/missing.pdf"]
+)
+def test_only_generated_synthetic_pdfs_can_be_downloaded(
+    playground: PlaygroundServer, synthetic_folder: Path, path: str
+) -> None:
+    (synthetic_folder / "labels.json").write_text("{}", encoding="utf-8")
+
     assert request(playground, "GET", path).status == 404
 
 

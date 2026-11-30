@@ -607,6 +607,8 @@ into `eval/RESULTS.md`.
   exercises every endpoint of a running service against validated
   expectations (labelled names, measured fuzzy cases, benchmark questions,
   the error and back-pressure contract) and draws the boxes on the pages.
+  Its Synthetic tab shows the saved synthetic benchmark (§12) and draws a
+  generated document's labelled boxes next to the service's.
   - *A separate tool, not a route of the service.* A small standard-library
     server serves the page and forwards its calls to the service, so the
     service gains no test route, no CORS setting and no access to the sample

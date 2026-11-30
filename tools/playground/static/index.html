@@ -49,6 +49,8 @@
   .page .label { position: absolute; top: 4px; right: 6px; font-size: 11px; color: var(--muted); background: #fffc; padding: 0 4px; }
   .bbox { position: absolute; background: var(--box); outline: 1.5px solid var(--box-line); cursor: pointer; }
   .bbox.hot { background: rgba(255, 170, 0, .45); outline-color: #d98200; }
+  .lbox { position: absolute; outline: 1.5px dashed var(--ok); pointer-events: none; }
+  .legend-label { outline: 1.5px dashed var(--ok); padding: 0 6px; } .legend-service { background: var(--box); outline: 1.5px solid var(--box-line); padding: 0 6px; }
   tr.hot td { background: #fff3d6; }
   pre { background: #f3f4f7; border-radius: 6px; padding: 8px; overflow: auto; max-height: 260px; font-size: 12px; margin: 6px 0 0; }
   .muted { color: var(--muted); }
@@ -76,6 +78,7 @@
   <button data-tab="fuzzy">Fuzzy</button>
   <button data-tab="rag">Ingest &amp; Ask</button>
   <button data-tab="robust">Robustness</button>
+  <button data-tab="synthetic">Synthetic</button>
   <button data-tab="log">Log</button>
 </nav>
 <main>
@@ -200,6 +203,36 @@
   </div>
 </section>
 
+<!-- SYNTHETIC -->
+<section class="tab" id="tab-synthetic">
+  <div class="card">
+    <h2>Synthetic scanned PDFs: saved benchmark run</h2>
+    <p class="hint">Generated documents with exact labels (name, page, ink box per line), scanned at 150 DPI with three degradation levels.
+      <b>strict</b> compares the exact text the API returns; <b>normalised</b> uses the fuzzy matcher's normalisation (case, accents, punctuation).
+      Intervals are 95 % (Wilson for P and R, document bootstrap for F1). IoU is over labelled boxes that got a box of the same name.
+      Read with <code>eval/README.md</code>: synthetic, made by us, no rotation or skew.</p>
+    <div id="syResults"></div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h2>Try one synthetic document live</h2>
+      <p class="hint">Runs <code>POST /api/extract</code> on the service and draws <span class="legend-label">labels</span> and <span class="legend-service">service boxes</span>.
+        Counted per line segment, like the API's entries (a wrapped name is two).</p>
+      <div class="row">
+        <select id="syDocument"></select>
+        <button class="primary" id="syRun">Run extract</button>
+        <span id="syInfo" class="muted"></span>
+      </div>
+      <div class="stats" id="syStats"></div>
+      <div id="syValidation"></div>
+    </div>
+    <div class="card">
+      <h2>Pages with labels and boxes</h2>
+      <div class="pages" id="syPages"></div>
+    </div>
+  </div>
+</section>
+
 <!-- LOG -->
 <section class="tab" id="tab-log">
   <div class="card">
@@ -215,7 +248,7 @@
 // Test playground. Every check follows the same steps: call an endpoint
 // through the playground server (same origin, see server.py), compare the
 // answer with a validated expectation, and show PASS / WARN / FAIL.
-// Sections: helpers · API calls and log · header · tabs · Extract · Fuzzy ·
+// Sections: helpers · API calls and log · header · tabs · Extract · Synthetic · Fuzzy ·
 // Ingest & Ask · Robustness · Run all.
 import * as pdfjsLib from "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.min.mjs";
 
@@ -360,7 +393,11 @@ loadPresetNames();
 // Same rule as eval/metrics.py: per page and name, the smaller of the labelled
 // and found counts are true positives; the rest are false negatives / positives.
 function compareWithLabels(fileName, extractedNames) {
-  const labelledPages = expected.labels.filter((label) => label.file === fileName);
+  return compareCounts(expected.labels.filter((label) => label.file === fileName), extractedNames);
+}
+
+// labelledPages: [{ page, names: { name: count } }].
+function compareCounts(labelledPages, extractedNames) {
   const pageNumbers = new Set([
     ...labelledPages.map((label) => label.page),
     ...extractedNames.map((name) => name.bounding_box.page_number),
@@ -480,8 +517,10 @@ function showLabelComparison(fileName, extractedNames) {
 // Draws each page with pdf.js and puts one div per box on top. The API's
 // boxes are in points with a top-left origin, the same frame as pdf.js's
 // viewport, so a box is just its values times the page scale (no flip).
-async function drawPagesWithBoxes(bytes, extractedNames) {
-  const container = byId("exPages");
+// Options (the Synthetic tab): another container and table, and labelled boxes
+// ([{ page, name, box }]) drawn as dashed outlines under the service's boxes.
+async function drawPagesWithBoxes(bytes, extractedNames, { containerId = "exPages", tableId = "exTable", labelBoxes = [] } = {}) {
+  const container = byId(containerId);
   container.innerHTML = "";
   const pdf = await pdfjsLib.getDocument({ data: bytes.slice() }).promise;
   const displayWidthPx = Math.min(container.clientWidth - 4, 720);
@@ -504,6 +543,16 @@ async function drawPagesWithBoxes(bytes, extractedNames) {
     container.appendChild(pageHolder);
     await page.render({ canvasContext: canvas.getContext("2d"), viewport, transform: [pixelRatio, 0, 0, pixelRatio, 0, 0] }).promise;
 
+    for (const label of labelBoxes.filter((label) => label.page === pageNumber)) {
+      const labelElement = document.createElement("div");
+      labelElement.className = "lbox";
+      labelElement.style.left = `${label.box.x * scale}px`;
+      labelElement.style.top = `${label.box.y * scale}px`;
+      labelElement.style.width = `${label.box.width * scale}px`;
+      labelElement.style.height = `${label.box.height * scale}px`;
+      pageHolder.appendChild(labelElement);
+    }
+
     extractedNames.forEach((name, index) => {
       const box = name.bounding_box;
       if (box.page_number !== pageNumber) return;
@@ -522,11 +571,132 @@ async function drawPagesWithBoxes(bytes, extractedNames) {
   const highlight = (index, isOn) => {
     for (const element of document.querySelectorAll(`[data-index="${index}"]`)) element.classList.toggle("hot", isOn);
   };
-  for (const element of document.querySelectorAll("#exPages .bbox, #exTable tbody tr")) {
+  for (const element of document.querySelectorAll(`#${containerId} .bbox, #${tableId} tbody tr`)) {
     element.onmouseenter = () => highlight(element.dataset.index, true);
     element.onmouseleave = () => highlight(element.dataset.index, false);
   }
 }
+
+// ---------- Synthetic ----------
+
+// Saved run and labels, read by the server from eval/results/synthetic.json and
+// eval/synthetic/out/labels.json (null until generated and run). Re-read before
+// each live run: the dataset may have been regenerated since the page loaded,
+// and old labels drawn on new PDFs would land on the wrong words.
+let synthetic = await (await fetch("/synthetic")).json();
+const MAX_MISSED_ROWS = 80;
+const round3 = (value) => (value === undefined ? "–" : value.toFixed(3));
+const intervalText = (pair) => `[${round3(pair[0])}, ${round3(pair[1])}]`;
+
+function groupTable(groupsStrict, groupsNormalised) {
+  const rowsHtml = Object.entries(groupsStrict).map(([group, strict]) => {
+    const normalised = groupsNormalised[group];
+    return `<tr><td>${escapeHtml(group)}</td><td>${round3(strict.precision)}</td><td>${round3(strict.recall)}</td>
+      <td>${round3(strict.f1)}</td><td>${round3(normalised.f1)}</td><td>${round3(strict.boxes.mean_iou)}</td>
+      <td>${strict.boxes.matched_boxes} / ${strict.boxes.labelled_boxes}</td></tr>`;
+  }).join("");
+  return `<table><thead><tr><th></th><th>P strict</th><th>R strict</th><th>F1 strict</th><th>F1 normalised</th>
+    <th>Mean IoU</th><th>Boxes matched</th></tr></thead><tbody>${rowsHtml}</tbody></table>`;
+}
+
+function showSyntheticResults() {
+  const holder = byId("syResults");
+  if (!synthetic.results) {
+    holder.innerHTML = `<p class="muted">No saved run yet. Run <code>uv run python -m eval.synthetic.generate</code>
+      then <code>uv run python -m eval.run_synthetic</code>, and reload.</p>`;
+    return;
+  }
+  const results = synthetic.results.results;
+  const strict = results.overall.strict;
+  const normalised = results.overall.normalised;
+  const dataset = results.dataset;
+  const tagRows = Object.entries(results.by_tag).map(([tag, row]) =>
+    `<tr><td>${escapeHtml(tag)}</td><td>${row.occurrences}</td><td>${round3(row.recall_strict)}</td><td>${round3(row.recall_normalised)}</td></tr>`).join("");
+  holder.innerHTML = `
+    <p class="muted">${dataset.documents} documents · ${dataset.pages} pages · ${dataset.occurrences} name occurrences ·
+      seed ${dataset.seed} · ${results.settings.ner_model} at ${results.settings.ocr_render_dpi} DPI ·
+      ${results.ms_per_page_p50} / ${results.ms_per_page_p95} ms per page (p50 / p95) · run ${escapeHtml(synthetic.results.run_at)}</p>
+    <div class="stats">${statBoxes([
+      [round3(strict.precision), `precision strict ${intervalText(strict.precision_95)}`],
+      [round3(strict.recall), `recall strict ${intervalText(strict.recall_95)}`],
+      [round3(strict.f1), `F1 strict ${intervalText(strict.f1_95)}`],
+      [round3(normalised.f1), `F1 normalised ${intervalText(normalised.f1_95)}`],
+      [round3(strict.boxes.mean_iou), "mean box IoU"],
+      [round3(strict.boxes["share_iou_0.75"]), "boxes with IoU ≥ 0.75"],
+    ])}</div>
+    <h3>By degradation level</h3>${groupTable(strict.by_degradation, normalised.by_degradation)}
+    <h3>By template</h3>${groupTable(strict.by_template, normalised.by_template)}
+    <h3>Recall by hard case</h3>
+    <table><thead><tr><th>Tag</th><th>Occurrences</th><th>Recall strict</th><th>Recall normalised</th></tr></thead><tbody>${tagRows}</tbody></table>
+    <h3>Missed names (strict) <span class="muted">${results.missed_count} missed · ${results.invented_count} invented</span></h3>
+    <div class="row"><select id="syMissedLevel"><option value="">every level</option><option>clean</option><option>mild</option><option>strong</option></select>
+      <select id="syMissedTag"><option value="">every tag</option>${Object.keys(results.by_tag).map((tag) => `<option>${escapeHtml(tag)}</option>`).join("")}</select></div>
+    <table id="syMissed" style="margin-top:8px"><thead><tr><th>Level</th><th>Labelled name</th><th>Tags</th><th>Service returned here</th><th>File · page</th></tr></thead><tbody></tbody></table>`;
+  byId("syMissedLevel").onchange = showMissed;
+  byId("syMissedTag").onchange = showMissed;
+  showMissed();
+}
+
+function showMissed() {
+  const level = byId("syMissedLevel").value;
+  const tag = byId("syMissedTag").value;
+  const missed = synthetic.results.results.missed.filter((record) =>
+    (!level || record.degradation === level) && (!tag || (tag === "plain" ? record.tags.length === 0 : record.tags.includes(tag))));
+  byId("syMissed").tBodies[0].innerHTML = missed.slice(0, MAX_MISSED_ROWS).map((record) => `<tr>
+      <td>${record.degradation}</td><td>${escapeHtml(record.name)}</td><td class="muted">${escapeHtml(record.tags.join(", "))}</td>
+      <td>${record.returned_here.length ? escapeHtml(record.returned_here.join(" · ")) : '<span class="muted">nothing</span>'}</td>
+      <td class="mono">${escapeHtml(record.file)} · ${record.page}</td></tr>`).join("")
+    + (missed.length > MAX_MISSED_ROWS ? `<tr><td colspan="5" class="muted">… ${missed.length - MAX_MISSED_ROWS} more</td></tr>` : "");
+}
+
+function showSyntheticDocuments() {
+  const documents = synthetic.labels?.documents ?? [];
+  byId("syDocument").innerHTML = documents.length
+    ? documents.map((entry) => `<option value="${escapeHtml(entry.file)}">${escapeHtml(entry.file)}
+        (${entry.page_count} p, ${entry.occurrences.length} names)</option>`).join("")
+    : `<option value="">no generated documents</option>`;
+}
+
+async function runSyntheticDocument() {
+  synthetic = await (await fetch("/synthetic")).json();
+  showSyntheticResults();
+  const syntheticDocument = synthetic.labels?.documents.find((entry) => entry.file === byId("syDocument").value);
+  if (!syntheticDocument) { byId("syInfo").textContent = "Generate the documents first."; return; }
+  byId("syInfo").textContent = "Running…";
+  const bytes = new Uint8Array(await (await fetch(`/synthetic/${syntheticDocument.file}`)).arrayBuffer());
+  const result = await callApi("POST", "/api/extract", { form: pdfForm(bytes, syntheticDocument.file, "") });
+  if (result.status !== 200) {
+    byId("syInfo").innerHTML = `${pill("fail", result.status)} ${escapeHtml(result.text)}`;
+    return;
+  }
+  byId("syInfo").textContent = "";
+  // One expected entry per line box, like the API's entries.
+  const labelBoxes = syntheticDocument.occurrences.flatMap((occurrence) =>
+    occurrence.boxes_pt.map((box) => ({ page: occurrence.page, name: occurrence.name, box })));
+  const labelledPages = [];
+  for (const label of labelBoxes) {
+    let page = labelledPages.find((entry) => entry.page === label.page);
+    if (!page) { page = { page: label.page, names: {} }; labelledPages.push(page); }
+    page.names[label.name] = (page.names[label.name] ?? 0) + 1;
+  }
+  const extractedNames = result.body.extracted_names;
+  const comparison = compareCounts(labelledPages, extractedNames);
+  byId("syStats").innerHTML = statBoxes([
+    [comparison.truePositives, "matching segments"],
+    [comparison.falseNegatives, "missed"],
+    [comparison.falsePositives, "extra"],
+    [`${result.ms} ms`, "round trip"],
+  ]);
+  const wrongRows = comparison.rows.filter((row) => row.labelled !== row.found);
+  byId("syValidation").innerHTML = wrongRows.length
+    ? `<table id="syTable"><thead><tr><th>Page</th><th>Name</th><th>Labelled</th><th>Found</th></tr></thead><tbody>${wrongRows.map((row) =>
+        `<tr><td>${row.pageNumber}</td><td>${escapeHtml(row.name)}</td><td>${row.labelled}</td><td>${row.found}</td></tr>`).join("")}</tbody></table>`
+    : `<table id="syTable"><tbody></tbody></table>${pill("pass", "every labelled segment found, nothing extra")}`;
+  await drawPagesWithBoxes(bytes, extractedNames, { containerId: "syPages", tableId: "syTable", labelBoxes });
+}
+byId("syRun").onclick = runSyntheticDocument;
+showSyntheticResults();
+showSyntheticDocuments();
 
 // ---------- Fuzzy ----------
 

@@ -149,6 +149,7 @@ uv run python -m tools.playground --target http://localhost:8001   # another one
 | Extract | A sample or any PDF: names with their boxes drawn on the pages; for the samples, every name against the 55 hand-labelled occurrences and every box inside its page |
 | Fuzzy | 14 requested names (accents, order, case, titles, typos) with the match and score measured on the service, including three known limits |
 | Ingest & Ask | Ingestion of the samples (2 / 5 / 5 chunks) and of a blank scan (`no_text`); the 24 benchmark questions, judged by the rules of `eval/run_answers.py` |
+| Synthetic | The saved synthetic benchmark (`eval/run_synthetic.py`: intervals, box IoU, breakdowns, missed names); any generated document run live with its labelled boxes drawn next to the service's |
 | Robustness | 17 checks of the error contract (400, 404, 413, 422), request ids, blank scans, idempotent re-ingestion, and back-pressure (a burst gets 503 with `Retry-After` while `/health` stays fast) |
 | Log | Every call with its status, time and request id, to find it in the service's logs |
 

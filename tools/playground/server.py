@@ -7,6 +7,9 @@ benchmark questions and the error contract. This server
 - serves the page, the sample PDFs and the expected data, read from their
   sources in the repo (``tests/sample_name_labels.py``,
   ``eval/data/questions.json``), so there is one copy of each;
+- serves the synthetic benchmark: its saved results
+  (``eval/results/synthetic.json``), labels and generated PDFs
+  (``eval/synthetic/out/``), when they exist;
 - forwards ``/api/*`` and ``/health`` to the service under test (local
   uvicorn or Docker), so the page calls its own origin and the service needs
   no CORS setting or extra route.
@@ -37,6 +40,10 @@ PAGE_PATH = PLAYGROUND_DIR / "static" / "index.html"
 FUZZY_CASES_PATH = PLAYGROUND_DIR / "fuzzy_cases.json"
 QUESTIONS_PATH = REPO_ROOT / "eval" / "data" / "questions.json"
 SAMPLE_PDF_DIR = REPO_ROOT / "sample_pdfs"
+SYNTHETIC_DIR = REPO_ROOT / "eval" / "synthetic" / "out"
+SYNTHETIC_LABELS_PATH = SYNTHETIC_DIR / "labels.json"
+SYNTHETIC_RESULTS_PATH = REPO_ROOT / "eval" / "results" / "synthetic.json"
+SYNTHETIC_PDF_PATTERN = "synthetic_*.pdf"
 
 DEFAULT_TARGET_URL = "http://localhost:8000"
 DEFAULT_HOST = "127.0.0.1"
@@ -77,6 +84,34 @@ def playground_data() -> dict[str, object]:
     questions = json.loads(QUESTIONS_PATH.read_text(encoding="utf-8"))["questions"]
     fuzzy_cases = json.loads(FUZZY_CASES_PATH.read_text(encoding="utf-8"))
     return {"labels": labels, "questions": questions, "fuzzy_cases": fuzzy_cases}
+
+
+def read_json_if_present(path: Path) -> object | None:
+    """The parsed JSON file at ``path``, or ``None`` if it does not exist yet."""
+    if not path.exists():
+        return None
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def synthetic_data() -> dict[str, object | None]:
+    """The synthetic benchmark for the page: ``labels`` and saved ``results``.
+
+    Either is ``None`` until ``eval.synthetic.generate`` / ``eval.run_synthetic``
+    have been run; the page then shows the commands instead.
+    """
+    return {
+        "labels": read_json_if_present(SYNTHETIC_LABELS_PATH),
+        "results": read_json_if_present(SYNTHETIC_RESULTS_PATH),
+    }
+
+
+def synthetic_pdf_path(file_name: str) -> Path | None:
+    """The generated synthetic PDF called ``file_name``, or ``None``.
+
+    Same rule as ``sample_pdf_path``: exact names from a folder listing only.
+    """
+    available = {path.name: path for path in SYNTHETIC_DIR.glob(SYNTHETIC_PDF_PATTERN)}
+    return available.get(file_name)
 
 
 def sample_pdf_path(file_name: str) -> Path | None:
@@ -203,6 +238,10 @@ class PlaygroundRequestHandler(BaseHTTPRequestHandler):
             self.send_json(HTTPStatus.OK, playground_data())
         elif path.startswith("/samples/"):
             self.send_sample(path.removeprefix("/samples/"))
+        elif path == "/synthetic":
+            self.send_json(HTTPStatus.OK, synthetic_data())
+        elif path.startswith("/synthetic/"):
+            self.send_pdf(synthetic_pdf_path(path.removeprefix("/synthetic/")), path)
         elif path == "/config":
             self.send_json(HTTPStatus.OK, {"target": self.server.target_url})
         elif self.is_forwarded(path):
@@ -237,6 +276,13 @@ class PlaygroundRequestHandler(BaseHTTPRequestHandler):
             self.send_json(HTTPStatus.NOT_FOUND, {"detail": f"No sample PDF named {file_name!r}"})
             return
         self.send_bytes(HTTPStatus.OK, sample_path.read_bytes(), "application/pdf")
+
+    def send_pdf(self, pdf_path: Path | None, requested: str) -> None:
+        """Serve a PDF found by one of the ``*_pdf_path`` functions, or 404."""
+        if pdf_path is None:
+            self.send_json(HTTPStatus.NOT_FOUND, {"detail": f"No PDF at {requested!r}"})
+            return
+        self.send_bytes(HTTPStatus.OK, pdf_path.read_bytes(), "application/pdf")
 
     def change_target(self) -> None:
         """Point the playground at another service (body: ``{"target": "http://..."}``)."""
