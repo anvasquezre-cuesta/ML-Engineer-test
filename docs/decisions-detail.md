@@ -419,8 +419,8 @@ This is the core of the service: a name without a location is not auditable.
     adapter sends `response_format` of type `json_schema` with `strict`
     (OpenAI, Ollama, vLLM), the Anthropic adapter `output_config.format`. The
     server then constrains generation to the schema instead of trusting the
-    prompt. *Checked* with Ollama; the Anthropic path is covered by tests
-    with a mocked transport. *eval:* on the 24 benchmark questions accuracy
+    prompt. *Checked* with Ollama, OpenAI and Anthropic (§12); the tests use
+    a mocked transport. *eval:* on the 24 benchmark questions accuracy
     is the same with and without it (`7b` 24/24, `3b` 22/24, no unreadable
     reply in either mode), because the JSON prompt was already followed; the
     gain is a guarantee for weaker models and other servers, not accuracy
@@ -488,7 +488,9 @@ This is the core of the service: a name without a location is not auditable.
   - Anthropic: the current Messages API no longer accepts sampling
     parameters, so no `temperature` is sent; current models think before
     answering and those tokens count towards `max_tokens`, so the limit must
-    be raised for that provider.
+    be raised for that provider. *Checked against Anthropic*
+    (`claude-haiku-5-5`, limit 4096) with the benchmark (§12), in both
+    structured-output modes.
 - **No LLM framework (LangChain, LiteLLM, Instructor).** One call shape and
   two API families do not need one: two adapters of ~100 lines are explicit
   about what is sent and easy to test with fakes. What those frameworks add
@@ -573,7 +575,7 @@ into `eval/RESULTS.md`.
 | Fuzzy matching | 8 scorers × thresholds 0.80–0.95 | `max(ratio, token_sort_ratio)` at 0.90 has the best F1 (0.84, recall 0.94); without normalisation 0.71. Errors: nicknames, and different names one or two letters apart | Kept (§8) |
 | Retrieval | MiniLM, `bge-small` × 300 / 500 / 800-character chunks | MiniLM at 500: answer in the top 3 for 18/18, MRR 0.87; `bge-small` not clearly better and slower per query; no similarity threshold separates unanswerable questions | Kept (§9) |
 | Synthetic scans | Service defaults on clean / mild / strong scans; OCR languages, median filter (§4); page-segmentation mode 3 vs 4 | Strict F1 0.87 [0.85, 0.89] (P 0.90, R 0.84); normalised F1 0.94. Recall clean / mild / strong 0.86 / 0.85 / 0.82. **Boxes:** mean IoU 0.93, 99 % at IoU >= 0.75. Steps: English OCR only F1 0.80 (accented names R 0.54 even ignoring accents); four languages 0.84; the median filter 0.87, mainly on the noisiest forms, where Tesseract had returned no words (form R 0.60 → 0.91). Mode 4 (one column) did not help those forms (0.61) and broke two-column text (R 0.89 → 0.73) | Four OCR languages and the median filter (§4); mode 3 kept |
-| Answering | `qwen2.5:3b`, `qwen2.5:7b` through Ollama and `gpt-5.4-mini` through OpenAI, with and without provider-enforced JSON | With a free-text refusal, `3b` reworded it for 3 of 6 unanswerable questions, which went out with sources. With the JSON reply and cited excerpts (§9): `7b` 24/24, ~2 s per answer, ~1.06 sources per answer, source precision 0.97; `3b` 22/24, ~0.7–1 s, precision 0.94 (one wrong fact about something the documents do not state, one right answer citing the wrong page); the same with the schema enforced. ~825 prompt and ~30 answer tokens per question. `gpt-5.4-mini`: 24/24, source precision 1.0, ~0.8 s; enforcing the schema adds ~160 prompt tokens per question (the schema is counted as input) | JSON reply with cited excerpts, enforced where supported; `7b` locally; `3b` only where memory is short (§14); an API model where data may leave the infrastructure |
+| Answering | `qwen2.5:3b`, `qwen2.5:7b` through Ollama, `gpt-5.4-mini` through OpenAI and `claude-haiku-5-5` through Anthropic, with and without provider-enforced JSON | With a free-text refusal, `3b` reworded it for 3 of 6 unanswerable questions, which went out with sources. With the JSON reply and cited excerpts (§9): `7b` 24/24, ~2 s per answer, ~1.06 sources per answer, source precision 0.97; `3b` 22/24, ~0.7–1 s, precision 0.94 (one wrong fact about something the documents do not state, one right answer citing the wrong page); the same with the schema enforced. ~825 prompt and ~30 answer tokens per question. `gpt-5.4-mini`: 24/24, source precision 1.0, ~0.8 s; enforcing the schema adds ~160 prompt tokens per question (the schema is counted as input). `claude-haiku-5-5` (Anthropic adapter): 24/24 in both modes, ~0.6 s prompt only and ~1.5 s with the schema enforced, ~1,400 / ~1,850 prompt tokens (its own tokenizer; the schema adds ~440) | JSON reply with cited excerpts, enforced where supported; `7b` locally; `3b` only where memory is short (§14); an API model where data may leave the infrastructure |
 
 - **Box positions** are reviewed in the audit viewer on the three samples,
   bounded by the end-to-end tests, and scored by IoU on the synthetic set.

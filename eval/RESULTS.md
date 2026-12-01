@@ -82,20 +82,22 @@ _Run 2026-11-30T20:07:28+00:00 on Darwin arm64, Python 3.12.13._
 
 When the highest similarity of an unanswerable question is above the lowest of an answerable one, no similarity threshold can separate them.
 
-## 4. Answering (local LLMs through Ollama, and an OpenAI model)
+## 4. Answering (local LLMs through Ollama, and two API models)
 
 Retrieval as in the service: `sentence-transformers/all-MiniLM-L6-v2`, 500-character chunks, top 5. Token counts as reported by the server. Source precision: share of cited sources that are the page holding the answer. Command: `python -m eval.run_answers`.
 
-_Run 2026-11-30T20:10:22+00:00 on Darwin arm64, Python 3.12.13._
+_Run 2026-12-01T14:02:49+00:00 on Darwin arm64, Python 3.12.13._
 
 | Model | JSON reply | Answerable correct | Unanswerable correct | Unreadable replies | Cold start ms | Answer ms p50 / p95 | Prompt tokens (mean) | Answer tokens (mean) | Sources per answer (mean) | Source precision (mean) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| qwen2.5:3b | prompt only | 17 / 18 | 5 / 6 | 0 | 2916 | 997 / 1191 | 825 | 30 | 1.0 | 0.94 |
-| qwen2.5:3b | provider-enforced schema | 17 / 18 | 5 / 6 | 0 | 991 | 671 / 1023 | 825 | 30 | 1.0 | 0.94 |
-| qwen2.5:7b | prompt only | 18 / 18 | 6 / 6 | 0 | 656 | 1945 / 2513 | 825 | 29 | 1.06 | 0.97 |
-| qwen2.5:7b | provider-enforced schema | 18 / 18 | 6 / 6 | 0 | 1831 | 1130 / 2240 | 825 | 29 | 1.06 | 0.97 |
-| gpt-5.4-mini | prompt only | 18 / 18 | 6 / 6 | 0 | 1917 | 784 / 1154 | 792 | 28 | 1.0 | 1.0 |
-| gpt-5.4-mini | provider-enforced schema | 18 / 18 | 6 / 6 | 0 | 834 | 713 / 959 | 950 | 30 | 1.0 | 1.0 |
+| qwen2.5:3b | prompt only | 17 / 18 | 5 / 6 | 0 | 3236 | 1007 / 1178 | 825 | 30 | 1.0 | 0.94 |
+| qwen2.5:3b | provider-enforced schema | 17 / 18 | 5 / 6 | 0 | 1012 | 675 / 1018 | 825 | 30 | 1.0 | 0.94 |
+| qwen2.5:7b | prompt only | 18 / 18 | 6 / 6 | 0 | 5777 | 2113 / 2553 | 825 | 29 | 1.06 | 0.97 |
+| qwen2.5:7b | provider-enforced schema | 18 / 18 | 6 / 6 | 0 | 2176 | 1457 / 2168 | 825 | 29 | 1.06 | 0.97 |
+| gpt-5.4-mini | prompt only | 18 / 18 | 6 / 6 | 0 | 2164 | 901 / 1293 | 792 | 29 | 1.0 | 1.0 |
+| gpt-5.4-mini | provider-enforced schema | 18 / 18 | 6 / 6 | 0 | 1410 | 885 / 1122 | 950 | 30 | 1.0 | 1.0 |
+| claude-haiku-5-5 | prompt only | 18 / 18 | 6 / 6 | 0 | 713 | 570 / 972 | 1405 | 56 | 1.06 | 0.97 |
+| claude-haiku-5-5 | provider-enforced schema | 18 / 18 | 6 / 6 | 0 | 1507 | 1488 / 1617 | 1849 | 46 | 1.0 | 1.0 |
 
 Wrong answers:
 

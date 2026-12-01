@@ -224,7 +224,7 @@ def answers_section() -> str:
     ]
     return "\n\n".join(
         [
-            "## 4. Answering (local LLMs through Ollama, and an OpenAI model)",
+            "## 4. Answering (local LLMs through Ollama, and two API models)",
             f"Retrieval as in the service: `{results['embedding_model']}`, "
             f"{results['chunk_size_chars']}-character chunks, top {results['retrieval_top_k']}. "
             "Token counts as reported by the server. Source precision: share of cited "

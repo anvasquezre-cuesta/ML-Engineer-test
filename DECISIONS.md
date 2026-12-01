@@ -58,9 +58,9 @@ together.
 - **Grounded answers as JSON `{found, answer, excerpts}`.** The schema is
   enforced by the provider and validated again; `sources` come from the
   metadata of the excerpts the model cites, so it can omit a source but not
-  invent one. Two thin adapters (Anthropic, OpenAI-compatible) instead of an
-  LLM framework; a local model through Ollama by default, so documents stay
-  in-house. [§9](docs/decisions-detail.md#9-retrieval-augmented-generation)
+  invent one. Two thin adapters (Anthropic, OpenAI-compatible), both checked
+  against the real APIs, instead of an LLM framework; a local model through
+  Ollama by default, so documents stay in-house. [§9](docs/decisions-detail.md#9-retrieval-augmented-generation)
 - **Errors and logs.** Domain exceptions mapped to HTTP codes in one module;
   JSON logs with a request id, per-stage timings and never document text or
   names. [§10](docs/decisions-detail.md#10-errors-and-observability)

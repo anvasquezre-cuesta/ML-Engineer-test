@@ -13,7 +13,7 @@ alternative models and parameters. It backs the choices in `DECISIONS.md`
 | `run_fuzzy.py` | Which scorer and threshold tell the same person from a different one? | 65 labelled name pairs (`data/name_pairs.csv`) | 8 scorers × thresholds 0.80–0.95 |
 | `run_retrieval.py` | Which embedding model and chunk size retrieve the right excerpt? | 18 answerable + 6 unanswerable questions (`data/questions.json`) | MiniLM and bge-small × 300 / 500 / 800-character chunks |
 | `run_synthetic.py` | How well are names found and boxed on many varied scans, and where does it fail? | 60 generated scanned documents, 95 pages, 1,217 name occurrences with exact boxes (`synthetic/generate.py`, seed 20261130) | Service defaults; breakdown by degradation level (clean / mild / strong), template (memo, minutes, form, report) and hard case (accents, wrapped, titles, possessives, tables, two columns…) |
-| `run_answers.py` | Which local LLM answers correctly and refuses when it should? | Same questions | `qwen2.5:3b`, `qwen2.5:7b` through Ollama and `gpt-5.4-mini` through OpenAI (only when `DOCINT_LLM_API_KEY` is set), each with the reply's JSON schema enforced by the server and with the prompt alone |
+| `run_answers.py` | Which local LLM answers correctly and refuses when it should? | Same questions | `qwen2.5:3b`, `qwen2.5:7b` through Ollama, `gpt-5.4-mini` through OpenAI (only when `DOCINT_LLM_API_KEY` is set) and `claude-haiku-5-5` through Anthropic (only when `ANTHROPIC_API_KEY` is set), each with the reply's JSON schema enforced by the server and with the prompt alone |
 
 Metrics:
 
@@ -114,4 +114,5 @@ for any generated document.
   LLM-based NER, hybrid BM25 retrieval and rerankers (cost, data leaving the
   infrastructure, or setup time for little expected gain on clean typed
   scans; retrieval is already saturated on 12 chunks). API LLMs are run:
-  `gpt-5.4-mini` is in the answering benchmark when a key is set.
+  `gpt-5.4-mini` and `claude-haiku-5-5` are in the answering benchmark when
+  their keys are set.

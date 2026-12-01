@@ -1,4 +1,4 @@
-"""Benchmark answering: local LLMs through Ollama and an OpenAI model, on the sample PDFs.
+"""Benchmark answering: local LLMs through Ollama and two API models, on the sample PDFs.
 
 Indexes the sample PDFs once with the service's default settings, then asks
 every question in ``eval/data/questions.json`` through the service's own
@@ -26,16 +26,19 @@ server counts them, from which the cost of an API model can be computed (see
 ``eval/README.md``).
 
 Needs a running Ollama server with the models pulled
-(``ollama pull qwen2.5:3b``, ``ollama pull qwen2.5:7b``). The OpenAI model
-runs only when ``DOCINT_LLM_API_KEY`` is set (environment or the repository's
-``.env``); it is skipped otherwise. It is called through the same
-OpenAI-compatible adapter as Ollama, with OpenAI's base URL.
+(``ollama pull qwen2.5:3b``, ``ollama pull qwen2.5:7b``). Each API model runs
+only when its key is set (environment or the repository's ``.env``) and is
+skipped otherwise: the OpenAI model reads ``DOCINT_LLM_API_KEY`` and is called
+through the same OpenAI-compatible adapter as Ollama, with OpenAI's base URL;
+the Anthropic model reads ``ANTHROPIC_API_KEY`` and is called through the
+Anthropic adapter.
 
 Usage::
 
     uv run python -m eval.run_answers
 """
 
+import os
 import sys
 import tempfile
 import time
@@ -43,7 +46,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from app.config import Settings
+from dotenv import dotenv_values
+
+from app.config import LlmProvider, Settings
 from app.container import build_llm_client
 from app.domain.errors import LlmUnavailableError
 from app.domain.models import Answer, LlmReply, ResponseSchema
@@ -62,12 +67,15 @@ ENV_FILE = EVAL_DIR.parent / ".env"
 
 @dataclass(frozen=True)
 class LlmConfig:
-    """A model and how to reach it through the OpenAI-compatible adapter."""
+    """A model and how to reach it with the service's own LLM adapters."""
 
     model: str
+    provider: LlmProvider = "openai_compatible"
     base_url: str | None = None  # None: the service default (local Ollama)
     output_limit_field: str = "max_tokens"
-    needs_api_key: bool = False
+    max_output_tokens: int | None = None  # None: the service default
+    # Environment variable holding the API key; None for a local server.
+    api_key_variable: str | None = None
 
 
 LLM_CONFIGS = [
@@ -78,22 +86,46 @@ LLM_CONFIGS = [
         "gpt-5.4-mini",
         base_url="https://api.openai.com/v1",
         output_limit_field="max_completion_tokens",
-        needs_api_key=True,
+        api_key_variable="DOCINT_LLM_API_KEY",
+    ),
+    # The model thinks before answering and those tokens count towards the
+    # output limit, so it needs more room than the service default.
+    LlmConfig(
+        "claude-haiku-5-5",
+        provider="anthropic",
+        max_output_tokens=4096,
+        api_key_variable="ANTHROPIC_API_KEY",
     ),
 ]
 
 
+def api_key_from_environment(variable: str) -> str | None:
+    """The value of ``variable`` from the environment or the repository's ``.env``.
+
+    Two API models need two different keys, so each one is read by name
+    instead of through ``DOCINT_LLM_API_KEY``. ``python-dotenv`` is what
+    ``pydantic-settings`` itself uses to read ``.env`` files.
+    """
+    if variable in os.environ:
+        return os.environ[variable]
+    return dotenv_values(ENV_FILE).get(variable) if ENV_FILE.exists() else None
+
+
 def settings_for(config: LlmConfig, structured_output: bool) -> Settings:
-    """Service settings for one model and mode; only API models read the .env file."""
+    """Service settings for one model and mode; the ``.env`` file only supplies the key."""
     overrides: dict[str, Any] = {
+        "llm_provider": config.provider,
         "llm_model": config.model,
         "llm_output_limit_field": config.output_limit_field,
         "llm_structured_output": structured_output,
     }
     if config.base_url is not None:
         overrides["llm_base_url"] = config.base_url
-    env_file = ENV_FILE if config.needs_api_key else None
-    return Settings(_env_file=env_file, **overrides)
+    if config.max_output_tokens is not None:
+        overrides["llm_max_output_tokens"] = config.max_output_tokens
+    if config.api_key_variable is not None:
+        overrides["llm_api_key"] = api_key_from_environment(config.api_key_variable)
+    return Settings(_env_file=None, **overrides)
 
 
 @dataclass
@@ -240,8 +272,12 @@ def main() -> None:
         embedder, vector_store, _ = build_indexed_store(settings, Path(store_directory))
         results = []
         for config in LLM_CONFIGS:
-            if config.needs_api_key and settings_for(config, True).llm_api_key is None:
-                print(f"skipping {config.model}: DOCINT_LLM_API_KEY is not set", file=sys.stderr)
+            key_missing = settings_for(config, True).llm_api_key is None
+            if config.api_key_variable is not None and key_missing:
+                print(
+                    f"skipping {config.model}: {config.api_key_variable} is not set",
+                    file=sys.stderr,
+                )
                 continue
             for structured_output in STRUCTURED_OUTPUT_MODES:
                 results.append(
