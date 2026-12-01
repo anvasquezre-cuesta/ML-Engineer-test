@@ -650,9 +650,12 @@ into `eval/RESULTS.md`.
     service gains no test route, no CORS setting and no access to the sample
     files, and the image does not contain it.
   - *One copy of each expectation:* the server reads the labels from
-    `tests/sample_name_labels.py` and the questions from
-    `eval/data/questions.json`; only the 14 fuzzy cases, measured on the
-    service, live with the tool.
+    `tests/sample_name_labels.py`, the questions from
+    `eval/data/questions.json`, the answer baseline from the saved benchmark
+    run and the input limits from `Settings` and the contract; only the
+    values with no other source (fuzzy cases measured on the service,
+    chunks per sample, tolerances) live with the tool, in data files. The
+    page itself holds no expected value.
   - It complements the automated tests: the end-to-end tests check the
     pipeline in-process; the playground checks a deployed service over HTTP,
     including what in-process tests cannot see (the size limit before the

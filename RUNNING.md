@@ -154,9 +154,26 @@ uv run python -m tools.playground --target http://localhost:8001   # another one
 | Log | Every call with its status, time and request id, to find it in the service's logs |
 
 Question answering is reported as WARN, not FAIL, when it is below 100 % but
-at or above the weakest validated model (`qwen2.5:3b`, 22 of 24). The
+at or above the weakest benchmarked model (`qwen2.5:3b`, 22 of 24). The
 playground is a developer tool: the service does not import it and the
 Docker image does not contain it.
+
+The page holds no expected values; its server reads each one from where it
+is defined, so changing a check means changing its source:
+
+| To change | Edit | Also used by |
+|---|---|---|
+| Labelled names on the sample pages | `tests/sample_name_labels.py` | end-to-end tests, `eval/run_extraction.py` |
+| Benchmark questions and their key facts | `eval/data/questions.json` | `eval/run_retrieval.py`, `eval/run_answers.py` |
+| WARN baseline for answers | re-run `eval/run_answers.py` (the weakest model in `eval/results/answers.json`) | `eval/RESULTS.md` |
+| Fuzzy cases | `tools/playground/fuzzy_cases.json` | — |
+| Expected chunks per sample, preset names, time and box tolerances | `tools/playground/expectations.json` | — |
+| Upload, names and question limits | the service's `Settings` defaults and `app/models/schemas.py` | the service |
+
+The error checks themselves (`ROBUSTNESS_CHECKS` in
+`tools/playground/static/index.html`) are code, like a test. The rule that
+judges an answer (`judgeAnswer`) is the same as `is_correct` in
+`eval/run_answers.py`; a change to one must be made in the other.
 
 ## Evaluation
 

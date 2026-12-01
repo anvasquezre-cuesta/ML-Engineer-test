@@ -88,8 +88,8 @@
   <div class="card">
     <h2>Run all checks</h2>
     <p class="hint">Runs every check below against the service and compares with the validated expectations:
-      55 hand-labelled names, 14 fuzzy cases measured on the service, the 24 benchmark questions (baselines:
-      <span class="mono">qwen2.5:7b</span> 24/24, <span class="mono">qwen2.5:3b</span> 22/24, <span class="mono">gpt-5.4-mini</span> 24/24),
+      the hand-labelled names, the fuzzy cases measured on the service, the benchmark questions (baselines
+      measured by <span class="mono">eval/run_answers.py</span>: <span id="baselineList"></span>),
       and the error and back-pressure contract. Takes ~2–4 minutes, mostly the LLM.</p>
     <div class="bar"><div id="allBar"></div></div>
     <div id="allStatus" class="muted">Not run yet.</div>
@@ -137,7 +137,7 @@
       </div>
       <div class="card">
         <h2>Validation against the labels</h2>
-        <div id="exValidation" class="muted">Run a sample to compare with the 55 labelled occurrences.</div>
+        <div id="exValidation" class="muted">Run a sample to compare with the labelled occurrences.</div>
       </div>
       <div class="card">
         <h2>Extracted names</h2>
@@ -171,8 +171,8 @@
 <section class="tab" id="tab-rag">
   <div class="card">
     <h2>1 · Ingest the samples</h2>
-    <p class="hint">Expected: status <span class="mono">ok</span> and 2 / 5 / 5 chunks. Re-ingesting replaces the document (content-hash ids), so the counts stay the same.</p>
-    <div class="row"><button class="primary" id="igRun">Ingest 3 samples</button><button id="igBlank">Ingest a blank scan</button><span id="igInfo" class="muted"></span></div>
+    <p class="hint">Expected: status <span class="mono">ok</span> and the chunk counts in <span class="mono">tools/playground/expectations.json</span>. Re-ingesting replaces the document (content-hash ids), so the counts stay the same.</p>
+    <div class="row"><button class="primary" id="igRun">Ingest the samples</button><button id="igBlank">Ingest a blank scan</button><span id="igInfo" class="muted"></span></div>
     <table id="igTable" style="margin-top:10px"><thead><tr><th>File</th><th>Response</th><th>Expected</th><th>ms</th><th>Verdict</th></tr></thead><tbody></tbody></table>
   </div>
   <div class="card">
@@ -181,9 +181,9 @@
     <div id="askFreeOut" style="margin-top:8px"></div>
   </div>
   <div class="card">
-    <h2>3 · Benchmark questions (24)</h2>
+    <h2>3 · Benchmark questions</h2>
     <p class="hint">Correct = mentions every key fact and cites the right file; unanswerable = no sources. Source precision = share of sources that are the exact page. Same rules as <span class="mono">eval/run_answers.py</span>.</p>
-    <div class="row"><button class="primary" id="qRunAll">Run all 24</button><span id="qInfo" class="muted"></span></div>
+    <div class="row"><button class="primary" id="qRunAll">Run all</button><span id="qInfo" class="muted"></span></div>
     <div class="stats" id="qStats"></div>
     <table id="qTable"><thead><tr><th>#</th><th>Question</th><th>Expected</th><th>Answer</th><th>Sources</th><th>ms</th><th>Verdict</th><th></th></tr></thead><tbody></tbody></table>
   </div>
@@ -257,19 +257,21 @@ pdfjsLib.GlobalWorkerOptions.workerSrc =
 
 // ---------- constants and helpers ----------
 
-const SAMPLE_FILES = ["company_memo.pdf", "meeting_minutes.pdf", "research_report.pdf"];
-// Chunks per sample at the default 500-character chunk size.
-const EXPECTED_CHUNKS = { "company_memo.pdf": 2, "meeting_minutes.pdf": 5, "research_report.pdf": 5 };
-// Correct answers of the weakest validated model (qwen2.5:3b); 7b and gpt-5.4-mini get 24.
-const QUESTION_BASELINE_CORRECT = 22;
-const UPLOAD_LIMIT_BYTES = 20 * 1024 * 1024;
-// A burst must not slow the health check: it runs outside the thread pool.
-const HEALTH_DURING_BURST_LIMIT_MS = 500;
-const BOX_TOLERANCE_PT = 0.5;
-
-// Expected results, read by the server from tests/sample_name_labels.py,
-// eval/data/questions.json and tools/playground/fuzzy_cases.json.
+// Every expected value comes from the server, which reads it from its source
+// in the repo (see playground_data() in server.py); none is written here.
 const expected = await (await fetch("/data")).json();
+
+// The sample PDFs are the labelled files.
+const SAMPLE_FILES = [...new Set(expected.labels.map((label) => label.file))];
+const EXPECTED_CHUNKS = expected.expectations.expected_chunks_by_file;
+const LIMITS = expected.service_limits;
+// A burst must not slow the health check: it runs outside the thread pool.
+const HEALTH_DURING_BURST_LIMIT_MS = expected.expectations.health_during_burst_limit_ms;
+const BOX_TOLERANCE_PT = expected.expectations.box_tolerance_pt;
+// Answers below 100 % are a WARN, not a FAIL, down to the weakest benchmarked model.
+const WEAKEST_BASELINE = expected.answer_baselines.reduce(
+  (weakest, baseline) => (baseline.correct < weakest.correct ? baseline : weakest));
+const QUESTION_BASELINE_CORRECT = WEAKEST_BASELINE.correct;
 
 const byId = (id) => document.getElementById(id);
 const escapeHtml = (value) =>
@@ -279,6 +281,9 @@ const pill = (verdict, label) => `<span class="pill ${verdict}">${label ?? verdi
 const statBoxes = (pairs) =>
   pairs.map(([value, label]) => `<div class="stat"><b>${value}</b><span>${label}</span></div>`).join("");
 const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+
+byId("baselineList").textContent = expected.answer_baselines
+  .map((baseline) => `${baseline.model} ${baseline.correct}/${baseline.total}`).join(", ");
 
 const sampleBytesCache = {};
 async function sampleBytes(fileName) {
@@ -370,15 +375,7 @@ for (const tabButton of document.querySelectorAll("#tabs button")) {
 
 // ---------- Extract ----------
 
-const PRESET_NAMES = {
-  "company_memo.pdf": [
-    { first_name: "Robert", last_name: "Chen" },
-    { first_name: "María", last_name: "García" },
-    { first_name: "Robert James", last_name: "Chen" },
-  ],
-  "meeting_minutes.pdf": [{ first_name: "Kevin", last_name: "OBrien" }, { first_name: "Jennifer", last_name: "Li" }],
-  "research_report.pdf": [{ first_name: "Fatima", last_name: "Al Rashidi" }],
-};
+const PRESET_NAMES = expected.expectations.preset_names_by_file;
 
 function loadPresetNames() {
   byId("exNames").value = JSON.stringify(PRESET_NAMES[byId("exSample").value] ?? []);
@@ -914,9 +911,9 @@ const ROBUSTNESS_CHECKS = [
     run: async () => expectStatus(await callApi("POST", "/api/extract", { form: pdfForm(new TextEncoder().encode("%PDF-1.4\n garbage"), "corrupt.pdf") }), 400),
   },
   {
-    name: "File over 20 MB", expected: "413 (rejected from Content-Length)",
+    name: `File over the ${LIMITS.upload_bytes / (1024 * 1024)} MB limit`, expected: "413 (rejected from Content-Length)",
     run: async () => {
-      const oversized = new Uint8Array(UPLOAD_LIMIT_BYTES + 2 * 1024 * 1024);
+      const oversized = new Uint8Array(LIMITS.upload_bytes + 2 * 1024 * 1024);
       oversized.set(new TextEncoder().encode("%PDF-1.4\n"));
       return expectStatus(await callApi("POST", "/api/extract", { form: pdfForm(oversized, "huge.pdf") }), 413);
     },
@@ -948,9 +945,9 @@ const ROBUSTNESS_CHECKS = [
     },
   },
   {
-    name: "Too many names (1,001)", expected: "422",
+    name: `Too many names (${LIMITS.requested_names + 1})`, expected: "422",
     run: async () => {
-      const namesJson = JSON.stringify(Array.from({ length: 1001 }, (_, index) => ({ first_name: "Name", last_name: `N${index}` })));
+      const namesJson = JSON.stringify(Array.from({ length: LIMITS.requested_names + 1 }, (_, index) => ({ first_name: "Name", last_name: `N${index}` })));
       return expectStatus(await callApi("POST", "/api/extract", { form: pdfForm(await sampleBytes("company_memo.pdf"), "company_memo.pdf", namesJson) }), 422);
     },
   },
@@ -959,8 +956,8 @@ const ROBUSTNESS_CHECKS = [
     run: async () => expectStatus(await callApi("POST", "/api/ask", { json: { question: "   " } }), 422),
   },
   {
-    name: "Question over 2,000 characters", expected: "422",
-    run: async () => expectStatus(await callApi("POST", "/api/ask", { json: { question: "x".repeat(2001) } }), 422),
+    name: `Question over ${LIMITS.question_chars} characters`, expected: "422",
+    run: async () => expectStatus(await callApi("POST", "/api/ask", { json: { question: "x".repeat(LIMITS.question_chars + 1) } }), 422),
   },
   {
     name: "Unknown route", expected: "404",
@@ -1090,11 +1087,12 @@ byId("runAll").onclick = async () => {
 
   const extraction = await checkExtractionAgainstLabels();
   advance("Extraction validated");
-  addSummaryRow("Extraction", "3 samples vs 55 labelled occurrences; every box inside its page", extraction.text, extraction.passed ? "pass" : "fail");
+  const labelledCount = expected.labels.reduce((sum, label) => sum + Object.values(label.names).reduce((a, b) => a + b, 0), 0);
+  addSummaryRow("Extraction", `${SAMPLE_FILES.length} samples vs ${labelledCount} labelled occurrences; every box inside its page`, extraction.text, extraction.passed ? "pass" : "fail");
 
   const fuzzy = await runFuzzyCases();
   advance("Fuzzy cases run");
-  addSummaryRow("Fuzzy matching", "14 measured cases, incl. 3 known limits", `${fuzzy.passed} / ${fuzzy.total} as expected`, verdictOf(fuzzy.passed, fuzzy.total));
+  addSummaryRow("Fuzzy matching", `${expected.fuzzy_cases.length} measured cases, incl. known limits`, `${fuzzy.passed} / ${fuzzy.total} as expected`, verdictOf(fuzzy.passed, fuzzy.total));
 
   const robustness = await runRobustnessChecks();
   advance("Robustness checks run");
@@ -1103,14 +1101,16 @@ byId("runAll").onclick = async () => {
 
   const ingestion = await runIngestSamples();
   advance("Samples ingested");
-  addSummaryRow("Ingestion", "3 samples → ok, 2 / 5 / 5 chunks", `${ingestion.passed} / ${ingestion.total} as expected`, verdictOf(ingestion.passed, ingestion.total));
+  const chunkCounts = SAMPLE_FILES.map((fileName) => EXPECTED_CHUNKS[fileName]).join(" / ");
+  addSummaryRow("Ingestion", `${SAMPLE_FILES.length} samples → ok, ${chunkCounts} chunks`, `${ingestion.passed} / ${ingestion.total} as expected`, verdictOf(ingestion.passed, ingestion.total));
 
   const answers = await runAllQuestions((done, total) => advance(`Question ${done} / ${total}`));
   // WARN: at or above the weakest validated model, below 100 %: LLM quality, not a service fault.
   let answersVerdict = "fail";
   if (answers.failedCalls === 0 && answers.correct === answers.total) answersVerdict = "pass";
   else if (answers.failedCalls === 0 && answers.correct >= QUESTION_BASELINE_CORRECT) answersVerdict = "warn";
-  addSummaryRow("Question answering", `24 benchmark questions (6 unanswerable); baseline ≥ ${QUESTION_BASELINE_CORRECT} correct (qwen2.5:3b)`,
+  const unanswerableCount = expected.questions.filter((question) => !isAnswerable(question)).length;
+  addSummaryRow("Question answering", `${expected.questions.length} benchmark questions (${unanswerableCount} unanswerable); baseline ≥ ${QUESTION_BASELINE_CORRECT} correct (${escapeHtml(WEAKEST_BASELINE.model)})`,
     `${answers.correct} / ${answers.total} correct · source precision ${answers.meanPrecision.toFixed(2)} · ${answers.failedCalls} non-200`, answersVerdict);
 
   byId("allBar").style.width = "100%";

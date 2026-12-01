@@ -13,9 +13,11 @@ from pathlib import Path
 
 import pytest
 
+from app.config import Settings
 from tools.playground import server as playground_server
 from tools.playground.server import (
     PlaygroundServer,
+    answer_baselines,
     create_server,
     is_valid_target_url,
     playground_data,
@@ -115,6 +117,46 @@ def test_data_comes_from_the_repo_sources() -> None:
     assert all(
         {"file", "first_name", "last_name", "why"} <= case.keys() for case in data["fuzzy_cases"]
     )
+
+
+def test_expectations_cover_every_sample_file() -> None:
+    data = playground_data()
+    sample_files = {label["file"] for label in data["labels"]}
+
+    assert set(data["expectations"]["expected_chunks_by_file"]) == sample_files
+    assert set(data["expectations"]["preset_names_by_file"]) <= sample_files
+
+
+def test_limits_come_from_the_service_defaults() -> None:
+    limits = playground_data()["service_limits"]
+    defaults = Settings(_env_file=None)
+
+    assert limits["upload_bytes"] == defaults.max_upload_size_bytes
+    assert limits["requested_names"] == defaults.max_requested_names
+    assert limits["question_chars"] == 2000  # RAGRequest.question in the fixed contract
+
+
+def test_answer_baseline_is_the_lower_of_each_models_two_runs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def run(model: str, answerable_correct: int) -> dict[str, object]:
+        return {
+            "model": model,
+            "answerable_correct": answerable_correct,
+            "answerable_count": 18,
+            "unanswerable_correct": 6,
+            "unanswerable_count": 6,
+        }
+
+    results_path = tmp_path / "answers.json"
+    runs = [run("small", 17), run("small", 18), run("large", 18), run("large", 18)]
+    results_path.write_text(json.dumps({"results": {"models": runs}}))
+    monkeypatch.setattr(playground_server, "ANSWER_RESULTS_PATH", results_path)
+
+    assert answer_baselines() == [
+        {"model": "small", "correct": 23, "total": 24},
+        {"model": "large", "correct": 24, "total": 24},
+    ]
 
 
 def test_page_and_sample_pdfs_are_served(playground: PlaygroundServer) -> None:

@@ -6,7 +6,9 @@ benchmark questions and the error contract. This server
 
 - serves the page, the sample PDFs and the expected data, read from their
   sources in the repo (``tests/sample_name_labels.py``,
-  ``eval/data/questions.json``), so there is one copy of each;
+  ``eval/data/questions.json``, ``eval/results/answers.json``, the
+  ``Settings`` defaults), so there is one copy of each; the few values with
+  no other source are in ``expectations.json`` next to this file;
 - serves the synthetic benchmark: its saved results
   (``eval/results/synthetic.json``), labels and generated PDFs
   (``eval/synthetic/out/``), when they exist;
@@ -30,6 +32,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from app.config import Settings
+from app.models.schemas import RAGRequest
 from tests.sample_name_labels import SAMPLE_NAME_LABELS
 
 logger = logging.getLogger(__name__)
@@ -38,7 +42,9 @@ PLAYGROUND_DIR = Path(__file__).resolve().parent
 REPO_ROOT = PLAYGROUND_DIR.parents[1]
 PAGE_PATH = PLAYGROUND_DIR / "static" / "index.html"
 FUZZY_CASES_PATH = PLAYGROUND_DIR / "fuzzy_cases.json"
+EXPECTATIONS_PATH = PLAYGROUND_DIR / "expectations.json"
 QUESTIONS_PATH = REPO_ROOT / "eval" / "data" / "questions.json"
+ANSWER_RESULTS_PATH = REPO_ROOT / "eval" / "results" / "answers.json"
 SAMPLE_PDF_DIR = REPO_ROOT / "sample_pdfs"
 SYNTHETIC_DIR = REPO_ROOT / "eval" / "synthetic" / "out"
 SYNTHETIC_LABELS_PATH = SYNTHETIC_DIR / "labels.json"
@@ -69,13 +75,38 @@ class ServiceResponse:
     body: bytes
 
 
+def answer_baselines() -> list[dict[str, object]]:
+    """Each benchmarked model's correct answers, from the saved benchmark run.
+
+    A model is run with and without the enforced reply schema; its baseline
+    is the lower of the two, so the page never expects more than was measured.
+
+    Returns:
+        One entry per model (``model``, ``correct``, ``total``), in the order
+        of ``eval/results/answers.json``.
+    """
+    results = json.loads(ANSWER_RESULTS_PATH.read_text(encoding="utf-8"))["results"]
+    baselines: dict[str, dict[str, object]] = {}
+    for run in results["models"]:
+        correct = run["answerable_correct"] + run["unanswerable_correct"]
+        total = run["answerable_count"] + run["unanswerable_count"]
+        previous = baselines.get(run["model"])
+        if previous is None or correct < previous["correct"]:
+            baselines[run["model"]] = {"model": run["model"], "correct": correct, "total": total}
+    return list(baselines.values())
+
+
 def playground_data() -> dict[str, object]:
     """The expected results the page checks against, read from their sources.
 
     Returns:
         ``labels``: one entry per labelled page (file, page, name counts);
         ``questions``: the benchmark questions; ``fuzzy_cases``: requested
-        names with the match and score measured on the service.
+        names with the match and score measured on the service;
+        ``answer_baselines``: each benchmarked model's correct answers;
+        ``service_limits``: the input limits the error checks probe;
+        ``expectations``: the remaining checked values
+        (``tools/playground/expectations.json``).
     """
     labels = [
         {"file": file_name, "page": page_number, "names": name_counts}
@@ -83,7 +114,30 @@ def playground_data() -> dict[str, object]:
     ]
     questions = json.loads(QUESTIONS_PATH.read_text(encoding="utf-8"))["questions"]
     fuzzy_cases = json.loads(FUZZY_CASES_PATH.read_text(encoding="utf-8"))
-    return {"labels": labels, "questions": questions, "fuzzy_cases": fuzzy_cases}
+    expectations = json.loads(EXPECTATIONS_PATH.read_text(encoding="utf-8"))
+    return {
+        "labels": labels,
+        "questions": questions,
+        "fuzzy_cases": fuzzy_cases,
+        "answer_baselines": answer_baselines(),
+        "service_limits": service_limits(),
+        "expectations": expectations,
+    }
+
+
+def service_limits() -> dict[str, int]:
+    """The input limits the error checks probe, from their sources in ``app/``.
+
+    These are the defaults: a service started with other ``DOCINT_*`` limits
+    fails the matching check, and the check's result shows the real answer.
+    """
+    defaults = Settings(_env_file=None)
+    question_schema = RAGRequest.model_json_schema()["properties"]["question"]
+    return {
+        "upload_bytes": defaults.max_upload_size_bytes,
+        "requested_names": defaults.max_requested_names,
+        "question_chars": question_schema["maxLength"],
+    }
 
 
 def read_json_if_present(path: Path) -> object | None:
