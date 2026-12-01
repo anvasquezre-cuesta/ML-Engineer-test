@@ -12,6 +12,20 @@ runs the service's own components; results in `eval/RESULTS.md`. Both are
 good enough to compare options, not to promise accuracy on real-world
 documents.
 
+**Contents.** [1. Architecture](#1-architecture) ·
+[2. Configuration](#2-configuration) ·
+[3. Input validation](#3-input-validation) · [4. OCR](#4-ocr) ·
+[5. Coordinates](#5-coordinates) ·
+[6. Locating each name](#6-locating-each-name) ·
+[7. Named-entity recognition](#7-named-entity-recognition) ·
+[8. Fuzzy matching](#8-fuzzy-matching) ·
+[9. Retrieval-augmented generation](#9-retrieval-augmented-generation) ·
+[10. Errors and observability](#10-errors-and-observability) ·
+[11. Testing](#11-testing) · [12. Evaluation](#12-evaluation-eval) ·
+[13. Dependencies and packaging](#13-dependencies-and-packaging) ·
+[14. Scope beyond the core](#14-scope-beyond-the-core) ·
+[15. Hardening after review](#15-hardening-after-review)
+
 ---
 
 ## 1. Architecture
@@ -339,6 +353,8 @@ This is the core of the service: a name without a location is not auditable.
 
 ## 9. Retrieval-augmented generation
 
+### 9.1 Ingestion: chunks, embeddings and the vector store
+
 - **Chunking per page**, about 500 characters, cut only at whitespace, with
   ~15 % overlap. Chunks carry their page, so sources can cite it. Each chunk
   is an exact slice of the page text (the same text extraction builds), so
@@ -389,6 +405,9 @@ This is the core of the service: a name without a location is not auditable.
   worst old and new chunks coexist until the ingest is repeated. Writes go
   in batches of Chroma's maximum call size (5,461 items in the installed
   version), so a very large document does not fail.
+
+### 9.2 Retrieval
+
 - **Retrieval: top `k = 5`.** If nothing is retrieved (for example, an empty
   store), the service answers that the documents do not contain the
   information, with `sources: []`, and does not call the LLM.
@@ -398,6 +417,9 @@ This is the core of the service: a name without a location is not auditable.
   ranges overlap, so any threshold drops answerable questions or lets
   unanswerable ones through. Only a low floor removes clear junk; the
   prompt makes the model say when the context does not contain the answer.
+
+### 9.3 The answer: prompt, JSON reply and sources
+
 - **Prompt:** answer only from the numbered context, in at most three
   sentences. Excerpts are wrapped in tags and declared to be data, not
   instructions, and angle brackets inside them are escaped, so a PDF cannot
@@ -464,6 +486,9 @@ This is the core of the service: a name without a location is not auditable.
   0.16–0.25 against such questions, which a larger corpus would push out of
   the top 5 (hybrid keyword search and structure-aware chunks, in
   `DECISIONS.md`, address that).
+
+### 9.4 LLM adapters
+
 - **Two LLM adapters behind `LlmClient`:** Anthropic (official SDK) and any
   OpenAI-compatible endpoint (official `openai` SDK, configurable base URL and
   key: OpenAI, Ollama, vLLM…). Using each provider's SDK keeps the two
