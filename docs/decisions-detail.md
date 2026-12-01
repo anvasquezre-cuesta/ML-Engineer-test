@@ -55,8 +55,12 @@ documents.
   runs on the event loop and still answers when the thread pool is full: a
   loaded service is not mistaken for a dead one and restarted.
 - **The skeleton's module-level functions are replaced.** The suggested
-  `app/services/*_service.py` functions would have to be global singletons.
-  The new layout:
+  `app/services/*_service.py` functions take no collaborators, so they would
+  have to use global models (singletons, which the task asks to avoid); the
+  OCR and box functions take a file path, which means writing each upload
+  to a temporary file (the service reads PDFs from memory); and finding a
+  box from the name's text picks the wrong occurrence of a repeated name
+  (§6). Each stub's job is kept. The new layout:
 
   | Skeleton file | Replaced by |
   |---|---|

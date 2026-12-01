@@ -76,6 +76,25 @@ busy); both flows use it.
 | Vector store | `chroma_store.py` |
 | LLM | `openai_compatible_llm.py`, `anthropic_llm.py`, `unconfigured_llm.py` (when none is set) |
 
+## Where the skeleton's files went
+
+The task's `app/services/*_service.py` stubs suggested module-level functions
+that take a file path. Implemented as written they need global models
+(singletons) and a temporary file per upload, and `bbox_service` would search
+for each name's text again, which picks the wrong occurrence of a repeated
+name. Each stub's job is kept, as services with injected dependencies
+([`decisions-detail.md` §1](../docs/decisions-detail.md#1-architecture)):
+
+| Skeleton file | Replaced by |
+|---|---|
+| `services/ocr_service.py` | `services/document_ocr.py`, `services/pdf_pages.py`, `services/coordinates.py`, `adapters/tesseract_ocr.py` |
+| `services/ner_service.py` | `services/name_extraction.py`, `adapters/spacy_ner.py` |
+| `services/bbox_service.py` | `services/page_text.py`, `services/name_locator.py` |
+| `services/fuzzy_service.py` | `services/name_matching.py` |
+| `services/embedding_service.py` | `adapters/st_embedder.py` |
+| `services/vector_service.py` | `adapters/chroma_store.py` |
+| `services/rag_service.py` | `services/chunking.py`, `services/ingestion.py`, `services/prompting.py`, `services/question_answering.py`, `adapters/*_llm.py` |
+
 ## Outside `app/`
 
 | Folder | What | In the Docker image |
