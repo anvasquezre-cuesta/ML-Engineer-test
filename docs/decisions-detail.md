@@ -167,7 +167,8 @@ size limit is enforced from the headers, before the body arrives.
   (their text changes in one word: `AI` read as `Al`). Accents are still
   often misread at 150 DPI (`Döring` → `Dóring`); the fuzzy matcher ignores
   accents, so matching is not affected. Deployments with English documents
-  only can set `DOCINT_OCR_LANGUAGE=eng`.
+  only can set `DOCINT_OCR_LANGUAGE=eng`. The document text itself is
+  assumed to be English (§7).
 - **A 3-pixel median filter is applied to each page image before OCR**
   (`DOCINT_OCR_MEDIAN_FILTER_PX`, 0 turns it off). Each pixel becomes the
   median of its 3 × 3 neighbourhood: isolated specks of scanner noise go,
@@ -295,8 +296,20 @@ This is the core of the service: a name without a location is not auditable.
 - **It must return character spans**, which rules out an LLM as the default
   recogniser: it returns names as text, which would force searching for them
   again (§6).
-- **Post-filters:** keep only `PERSON` entities with at least two words
-  (configurable).
+- **Post-filters:** keep only person entities with at least two words
+  (configurable). A person is labelled `PERSON` by English pipelines and
+  `PER` by the Spanish, German, French and multilingual ones; both are
+  accepted, so the model can be swapped by setting.
+- **Documents are assumed to be in English**, like the samples; the extra
+  OCR languages (§4) are for the foreign names inside them. Documents in
+  another language need that language's NER model (`DOCINT_NER_MODEL`, for
+  example `es_core_news_lg`, or `xx_ent_wiki_sm` for several), a
+  multilingual embedding model (`DOCINT_EMBEDDING_MODEL`, §9) and that
+  language's titles in `services/person_titles.py`. *Checked* with
+  `es_core_news_md` on a scanned Spanish page: the three people found with
+  their accents and boxes, the bank and the city not; with only `PERSON`
+  accepted it found none. Not benchmarked: the benchmark's documents are
+  English.
 - **Only the components the recogniser needs are loaded** (the tagger,
   parser and lemmatizer are excluded). *Measured* with `trf`: same entities,
   load time 1.9 s → 1.2 s.

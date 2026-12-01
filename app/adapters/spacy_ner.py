@@ -19,7 +19,10 @@ from app.timing import elapsed_ms
 
 logger = logging.getLogger(__name__)
 
-PERSON_LABEL = "PERSON"
+# The label a person gets depends on the pipeline's training data: English
+# pipelines use "PERSON"; the Spanish, German, French and multilingual ones
+# use "PER". Accepting both lets DOCINT_NER_MODEL select any of them.
+PERSON_LABELS = frozenset({"PERSON", "PER"})
 NER_COMPONENT = "ner"
 
 # Pipeline components that do not contribute to entity recognition. Names a
@@ -72,12 +75,12 @@ class SpacyPersonRecognizer:
         )
 
     def find_person_spans(self, text: str) -> list[CharSpan]:
-        """Return the character range of every ``PERSON`` entity in ``text``."""
+        """Return the character range of every person entity in ``text``."""
         with self._lock:
             document = self._nlp(text)
 
         return [
             CharSpan(start=entity.start_char, end=entity.end_char)
             for entity in document.ents
-            if entity.label_ == PERSON_LABEL
+            if entity.label_ in PERSON_LABELS
         ]

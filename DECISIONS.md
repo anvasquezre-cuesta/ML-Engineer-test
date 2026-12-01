@@ -44,6 +44,8 @@ together.
 - **spaCy `en_core_web_trf`.** The only model that found all 55 labelled
   names (`lg` 54, `sm` F1 0.88); a missed name is the costly error. Its cost
   is ~3 GB of memory, which sizes the workers; `lg` is one setting away.
+  Documents are assumed to be English; another language is a NER and
+  embedding model setting (both `PERSON` and `PER` labels are accepted).
   [§7](docs/decisions-detail.md#7-named-entity-recognition)
 - **Fuzzy score `max(ratio, token_sort_ratio)` ≥ 0.90 after normalisation**
   (case, accents, titles, punctuation). Full-string measures only, since
