@@ -22,9 +22,14 @@ SAMPLE_FILES = sorted({file_name for file_name, _ in SAMPLE_NAME_LABELS})
 
 
 @pytest.fixture(scope="module")
-def container() -> Container:
-    """The production container, built once for this module."""
-    return build_container(Settings(_env_file=None))
+def container(tmp_path_factory: pytest.TempPathFactory) -> Container:
+    """The production container, built once for this module.
+
+    Its vector store lives in a temporary folder, so the test never depends
+    on, or writes to, the working directory's data.
+    """
+    vector_store_path = tmp_path_factory.mktemp("chroma")
+    return build_container(Settings(_env_file=None, vector_store_path=vector_store_path))
 
 
 @pytest.fixture(scope="module")

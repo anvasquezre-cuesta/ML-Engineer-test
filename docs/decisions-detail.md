@@ -365,8 +365,8 @@ This is the core of the service: a name without a location is not auditable.
     and the service refuses to start with a different one: query vectors
     from another model are not comparable (*checked*: a different vector
     size fails every search with 503; the same size would return wrong
-    chunks silently). Collections from before this check are accepted with
-    a warning.
+    chunks silently). A collection that records no model was not written
+    by this service and is refused too.
   - `pip-audit` reports five advisories for `chromadb` 1.5.9, all in its
     server mode (HTTP API, authentication, tenants). The embedded client
     used here exposes none of those endpoints.

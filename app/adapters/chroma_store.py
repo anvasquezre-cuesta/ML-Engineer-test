@@ -99,20 +99,16 @@ class ChromaVectorStore:
     def _check_embedding_model(self, collection_name: str, embedding_model: str) -> None:
         """Refuse a collection whose vectors come from another embedding model.
 
-        Collections created before the model was recorded have no entry; they
-        are accepted with a warning.
+        Every collection this adapter creates records its model. One that
+        records none was written by something else, so its vectors cannot be
+        trusted either.
 
         Raises:
-            VectorStoreError: if the recorded model differs from ``embedding_model``.
+            VectorStoreError: if the recorded model differs from
+                ``embedding_model``, or no model is recorded.
         """
         metadata = self._collection.metadata or {}
-        recorded_model = metadata.get(EMBEDDING_MODEL_KEY)
-        if recorded_model is None:
-            logger.warning(
-                "vector store collection does not record its embedding model",
-                extra={"collection": collection_name},
-            )
-            return
+        recorded_model = metadata.get(EMBEDDING_MODEL_KEY, "an unrecorded model")
         if recorded_model != embedding_model:
             raise VectorStoreError(
                 f"The collection '{collection_name}' holds vectors from {recorded_model}, "

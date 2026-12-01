@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from app.config import Settings
-from app.container import build_container
+from app.container import build_document_ocr
 from app.domain.models import OcrPage
 
 pytestmark = pytest.mark.e2e
@@ -27,7 +27,9 @@ SampleReader = Callable[[str], list[OcrPage]]
 @pytest.fixture(scope="module")
 def read_sample() -> SampleReader:
     """OCR a sample PDF by file name, with the service built as in production."""
-    document_ocr = build_container(Settings(_env_file=None)).document_ocr
+    # Only the OCR service: building the whole container would also open the
+    # vector store in the working directory.
+    document_ocr = build_document_ocr(Settings(_env_file=None))
 
     def read(file_name: str) -> list[OcrPage]:
         return document_ocr.read((SAMPLE_PDFS_DIR / file_name).read_bytes())

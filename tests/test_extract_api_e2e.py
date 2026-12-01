@@ -17,9 +17,14 @@ SAMPLE_PDFS_DIR = Path(__file__).parent.parent / "sample_pdfs"
 
 
 @pytest.fixture(scope="module")
-def client() -> Iterator[TestClient]:
-    """A client for the application built exactly as in production."""
-    with TestClient(create_app(Settings(_env_file=None))) as test_client:
+def client(tmp_path_factory: pytest.TempPathFactory) -> Iterator[TestClient]:
+    """A client for the application built as in production.
+
+    Only the vector store moves to a temporary folder, so the test never
+    depends on, or writes to, the working directory's data.
+    """
+    settings = Settings(_env_file=None, vector_store_path=tmp_path_factory.mktemp("chroma"))
+    with TestClient(create_app(settings)) as test_client:
         yield test_client
 
 

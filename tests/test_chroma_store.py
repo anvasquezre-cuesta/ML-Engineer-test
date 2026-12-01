@@ -181,7 +181,7 @@ def test_a_collection_refuses_a_different_embedding_model(tmp_path: Path) -> Non
     assert len(open_store(path, embedding_model="model-a").search([1.0, 0.0], top_k=1)) == 1
 
 
-def test_a_collection_without_a_recorded_model_is_accepted(tmp_path: Path) -> None:
+def test_a_collection_without_a_recorded_model_is_refused(tmp_path: Path) -> None:
     path = tmp_path / "chroma"
     # Same client settings as the adapter: Chroma allows one per path.
     client = chromadb.PersistentClient(
@@ -189,6 +189,5 @@ def test_a_collection_without_a_recorded_model_is_accepted(tmp_path: Path) -> No
     )
     client.get_or_create_collection("test-chunks", metadata={"hnsw:space": "cosine"})
 
-    store = open_store(path, embedding_model="model-a")
-
-    assert store.search([1.0, 0.0], top_k=1) == []
+    with pytest.raises(VectorStoreError, match="holds vectors from an unrecorded model"):
+        open_store(path, embedding_model="model-a")
