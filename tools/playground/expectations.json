@@ -1,0 +1,30 @@
+{
+  "description": "Values the playground checks the service against that have no other source in the repo. The labelled names, benchmark questions and fuzzy cases have their own files; the question baseline comes from eval/results/answers.json and the upload limit from the service's Settings defaults.",
+  "notes": {
+    "expected_chunks_by_file": "Chunks stored per sample PDF at the default 500-character chunk size.",
+    "health_during_burst_limit_ms": "Longest GET /health may take while a burst of uploads is refused; it runs outside the thread pool.",
+    "box_tolerance_pt": "How far a box may reach past the page edge, in PDF points, before it counts as outside.",
+    "preset_names_by_file": "Requested names offered by the Extract tab's 'Load preset names' button."
+  },
+  "expected_chunks_by_file": {
+    "company_memo.pdf": 2,
+    "meeting_minutes.pdf": 5,
+    "research_report.pdf": 5
+  },
+  "health_during_burst_limit_ms": 500,
+  "box_tolerance_pt": 0.5,
+  "preset_names_by_file": {
+    "company_memo.pdf": [
+      {"first_name": "Robert", "last_name": "Chen"},
+      {"first_name": "María", "last_name": "García"},
+      {"first_name": "Robert James", "last_name": "Chen"}
+    ],
+    "meeting_minutes.pdf": [
+      {"first_name": "Kevin", "last_name": "OBrien"},
+      {"first_name": "Jennifer", "last_name": "Li"}
+    ],
+    "research_report.pdf": [
+      {"first_name": "Fatima", "last_name": "Al Rashidi"}
+    ]
+  }
+}

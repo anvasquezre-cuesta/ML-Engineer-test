@@ -1,0 +1,173 @@
+{
+  "description": "Questions over the sample PDFs. Answerable questions name the page holding the answer, a short evidence quote that a relevant chunk must contain, and the key facts a correct answer must mention. Unanswerable questions (evidence null) expect the service's 'not in the documents' answer.",
+  "questions": [
+    {
+      "question": "Who was promoted to Vice President of Engineering?",
+      "file": "company_memo.pdf",
+      "page": 0,
+      "evidence": "Robert Chen has been promoted",
+      "key_facts": ["Robert Chen"]
+    },
+    {
+      "question": "Who is the CTO that the new Chief Data Scientist reports to?",
+      "file": "company_memo.pdf",
+      "page": 0,
+      "evidence": "reporting directly to the CTO",
+      "key_facts": ["James Anderson"]
+    },
+    {
+      "question": "Who will manage the project codenamed Atlas?",
+      "file": "company_memo.pdf",
+      "page": 0,
+      "evidence": "managed by David Nakamura",
+      "key_facts": ["David Nakamura"]
+    },
+    {
+      "question": "Where did Maria Garcia previously lead the UX team?",
+      "file": "company_memo.pdf",
+      "page": 0,
+      "evidence": "London office",
+      "key_facts": ["London"]
+    },
+    {
+      "question": "Who in Human Resources should questions about the changes be directed to?",
+      "file": "company_memo.pdf",
+      "page": 0,
+      "evidence": "Patricia Okonkwo in Human Resources",
+      "key_facts": ["Patricia Okonkwo"]
+    },
+    {
+      "question": "Who was absent from the board meeting?",
+      "file": "meeting_minutes.pdf",
+      "page": 0,
+      "evidence": "Carlos Mendoza, VP of Sales",
+      "key_facts": ["Carlos Mendoza"]
+    },
+    {
+      "question": "By how much did revenue increase year-over-year in Q4?",
+      "file": "meeting_minutes.pdf",
+      "page": 0,
+      "evidence": "Revenue increased 12%",
+      "key_facts": ["12"]
+    },
+    {
+      "question": "Which expansion did Kevin O'Brien say had regulatory implications?",
+      "file": "meeting_minutes.pdf",
+      "page": 0,
+      "evidence": "expansion into Southeast Asia",
+      "key_facts": ["Southeast Asia"]
+    },
+    {
+      "question": "Who leads the machine learning team working on the natural language processing project?",
+      "file": "meeting_minutes.pdf",
+      "page": 1,
+      "evidence": "led by Dr. Yuki Tanaka",
+      "key_facts": ["Yuki Tanaka"]
+    },
+    {
+      "question": "When is the migration to AWS expected to be completed?",
+      "file": "meeting_minutes.pdf",
+      "page": 1,
+      "evidence": "completed by Q3 2024",
+      "key_facts": ["Q3 2024"]
+    },
+    {
+      "question": "Which company is the proposed strategic partnership with?",
+      "file": "meeting_minutes.pdf",
+      "page": 1,
+      "evidence": "partnership with NovaTech Solutions",
+      "key_facts": ["NovaTech"]
+    },
+    {
+      "question": "When is the next board meeting scheduled?",
+      "file": "meeting_minutes.pdf",
+      "page": 1,
+      "evidence": "scheduled for March 18, 2024",
+      "key_facts": ["March 18"]
+    },
+    {
+      "question": "How many peer-reviewed publications did the research department produce in 2024?",
+      "file": "research_report.pdf",
+      "page": 0,
+      "evidence": "23 peer-reviewed publications",
+      "key_facts": ["23"]
+    },
+    {
+      "question": "Who leads the Machine Learning Division of the research department?",
+      "file": "research_report.pdf",
+      "page": 0,
+      "evidence": "Lead: Dr. Fatima Al-Rashidi",
+      "key_facts": ["Al-Rashidi"]
+    },
+    {
+      "question": "Who co-authored a paper with Hans Weber?",
+      "file": "research_report.pdf",
+      "page": 0,
+      "evidence": "co-authored a paper with Prof. Hans Weber",
+      "key_facts": ["Priya Sharma"]
+    },
+    {
+      "question": "Who received the Young Investigator Award?",
+      "file": "research_report.pdf",
+      "page": 1,
+      "evidence": "received the Young Investigator Award",
+      "key_facts": ["Benjamin Foster"]
+    },
+    {
+      "question": "What is the total research budget?",
+      "file": "research_report.pdf",
+      "page": 1,
+      "evidence": "Total research budget: $4.2M",
+      "key_facts": ["4.2"]
+    },
+    {
+      "question": "How much is the DARPA contract worth?",
+      "file": "research_report.pdf",
+      "page": 1,
+      "evidence": "DARPA Contract",
+      "key_facts": ["750"]
+    },
+    {
+      "question": "What is the company's current stock price?",
+      "file": null,
+      "page": null,
+      "evidence": null,
+      "key_facts": []
+    },
+    {
+      "question": "What is the CEO's home address?",
+      "file": null,
+      "page": null,
+      "evidence": null,
+      "key_facts": []
+    },
+    {
+      "question": "Who won the 2022 FIFA World Cup?",
+      "file": null,
+      "page": null,
+      "evidence": null,
+      "key_facts": []
+    },
+    {
+      "question": "What was Robert Chen's job title before his promotion?",
+      "file": null,
+      "page": null,
+      "evidence": null,
+      "key_facts": []
+    },
+    {
+      "question": "How many employees work at the London office?",
+      "file": null,
+      "page": null,
+      "evidence": null,
+      "key_facts": []
+    },
+    {
+      "question": "What salary will Dr. Sarah Williams receive?",
+      "file": null,
+      "page": null,
+      "evidence": null,
+      "key_facts": []
+    }
+  ]
+}
